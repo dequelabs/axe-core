@@ -516,7 +516,7 @@ describe('label-content-name-mismatch tests', () => {
     });
   });
 
-  describe('nested group content', () => {
+  describe('nested widget content', () => {
     const treeHtml =
       '<ul role="tree" aria-label="Files">' +
       '<li id="target" role="treeitem" aria-label="Documents" aria-expanded="true" aria-selected="false">' +
@@ -533,13 +533,13 @@ describe('label-content-name-mismatch tests', () => {
       );
     });
 
-    it('returns false for the same treeitem when excludeRoles is empty', () => {
+    it('returns false for the same treeitem when excludeRoleTypes is empty', () => {
       const vNode = queryFixture(treeHtml);
       assert.isFalse(
         checkEvaluate.call(
           checkContext,
           vNode.actualNode,
-          { excludeRoles: [] },
+          { excludeRoleTypes: [] },
           vNode
         )
       );
@@ -570,11 +570,45 @@ describe('label-content-name-mismatch tests', () => {
       );
     });
 
-    it('still counts the text of a button inside a gridcell', () => {
+    it('ignores the text of a button inside a gridcell', () => {
       const vNode = queryFixture(
         '<div role="grid"><div role="row">' +
           '<div id="target" role="gridcell" aria-label="Row 1">Row 1 <button>Edit</button></div>' +
           '</div></div>'
+      );
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the text of a submenu inside a menuitem', () => {
+      const vNode = queryFixture(
+        '<ul role="menu" aria-label="Main">' +
+          '<li id="target" role="menuitem" aria-label="File" aria-haspopup="menu" aria-expanded="true">File' +
+          '<ul role="menu"><li role="menuitem">New</li><li role="menuitem">Open</li></ul>' +
+          '</li></ul>'
+      );
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the options of a native select inside a link', () => {
+      const vNode = queryFixture(
+        '<a id="target" href="#" aria-label="Size">Size ' +
+          '<select><option>Small</option><option>Large</option></select></a>'
+      );
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('still counts the text of a nested group that holds no widgets', () => {
+      const vNode = queryFixture(
+        '<ul role="tree" aria-label="Files">' +
+          '<li id="target" role="treeitem" aria-label="Documents" aria-expanded="true">Documents ' +
+          '<ul role="group"><li>Loose text</li></ul>' +
+          '</li></ul>'
       );
       assert.isFalse(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
@@ -605,9 +639,9 @@ describe('label-content-name-mismatch tests', () => {
       );
     });
 
-    it('returns true when a group holding only whitespace separates the words of the name', () => {
+    it('returns true when a widget holding only whitespace separates the words of the name', () => {
       const vNode = queryFixture(
-        '<a id="target" href="#" aria-label="Save report">Save<span role="group"> </span>report</a>'
+        '<a id="target" href="#" aria-label="Save report">Save<span role="button"> </span>report</a>'
       );
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
