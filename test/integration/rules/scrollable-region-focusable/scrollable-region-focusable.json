@@ -1,7 +1,21 @@
 {
   "description": "scrollable-region-focusable tests",
   "rule": "scrollable-region-focusable",
-  "violations": [["#fail1"], ["#fail2"], ["#fail3"], ["#fail4"]],
-  "incomplete": [["#incomplete1"], ["#incomplete2"], ["#incomplete3"]],
+  "violations": [
+    ["#fail1"],
+    ["#fail2"],
+    ["#fail3"],
+    ["#fail4"],
+    ["#fail5"],
+    ["#fail6"]
+  ],
+  "incomplete": [
+    ["#incomplete1"],
+    ["#incomplete2"],
+    ["#incomplete3"],
+    ["#incomplete4"],
+    ["#incomplete5"],
+    ["#incomplete6"]
+  ],
   "passes": [["#pass1"], ["#pass2"]]
 }
