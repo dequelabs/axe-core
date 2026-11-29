@@ -238,9 +238,21 @@
 <button id="pass-button-role-slider" role="slider"></button>
 <button id="pass-button-role-treeitem" role="treeitem"></button>
 
+<label id="pass-label-standalone" role="button" tabindex="0">Options</label>
+<label id="pass-label-missing-target" for="missing-field" role="button">
+  Options <input />
+</label>
+<label id="pass-label-hidden-input" role="button">
+  Options <input type="hidden" />
+</label>
+
 <dd id="fail-dd-no-role" role="link"></dd>
 <dt id="fail-dt-no-role" role="banner"></dt>
-<label id="fail-label-no-role" role="presentation"></label>
+<label id="fail-label-explicit-control" for="label-field" role="button">
+  Name
+</label>
+<input id="label-field" />
+<label id="fail-label-implicit-control" role="article"> Name <input /> </label>
 <ol id="fail-ol-invalid-role" role="banner"></ol>
 <a href="" role="doc-acknowledgments" id="fail-a-invalid-role"></a>
 <section id="fail-section-invalid-role" role="doc-subtitle"></section>

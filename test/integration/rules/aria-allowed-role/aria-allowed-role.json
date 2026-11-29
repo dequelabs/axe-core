@@ -99,12 +99,16 @@
     ["#pass-button-role-gridcell"],
     ["#pass-button-role-separator"],
     ["#pass-button-role-slider"],
-    ["#pass-button-role-treeitem"]
+    ["#pass-button-role-treeitem"],
+    ["#pass-label-standalone"],
+    ["#pass-label-missing-target"],
+    ["#pass-label-hidden-input"]
   ],
   "violations": [
     ["#fail-dd-no-role"],
     ["#fail-dt-no-role"],
-    ["#fail-label-no-role"],
+    ["#fail-label-explicit-control"],
+    ["#fail-label-implicit-control"],
     ["#fail-ol-invalid-role"],
     ["#fail-a-invalid-role"],
     ["#fail-section-invalid-role"],
