@@ -478,7 +478,7 @@ describe('utils.matches', () => {
 
     it('returns true for id selector in same shadow DOM', () => {
       const virtualNode = queryFixture(
-        '<section><div><span><h1 id="target">foo</h1></span</div></section>'
+        '<section><div><span><h1 id="target">foo</h1></span></div></section>'
       );
       const anchor = axe.utils.getNodeFromTree(
         fixture.querySelector('section')
