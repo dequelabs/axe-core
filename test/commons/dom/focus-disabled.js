@@ -28,12 +28,81 @@ describe('dom.focus-disabled', () => {
     assert.isTrue(focusDisabled(vNode));
   });
 
-  it('returns false if element is inside a legend inside a disabled fieldset', () => {
+  it('returns false for element which is not allowed to be disabled inside a disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><div id="target" tabindex="0"></div></fieldset>'
+    );
+
+    assert.isFalse(focusDisabled(vNode));
+  });
+
+  it('returns true for a form-associated custom element inside a disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><testutils-form-element id="target" tabindex="0"></testutils-form-element></fieldset>'
+    );
+
+    assert.isTrue(focusDisabled(vNode));
+  });
+
+  it('returns false for a custom element that is not form-associated inside a disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><x-plain id="target" tabindex="0"></x-plain></fieldset>'
+    );
+
+    assert.isFalse(focusDisabled(vNode));
+  });
+
+  it('returns true for a disabled form-associated custom element', () => {
+    const vNode = queryFixture(
+      '<testutils-form-element id="target" tabindex="0" disabled></testutils-form-element>'
+    );
+
+    assert.isTrue(focusDisabled(vNode));
+  });
+
+  it('returns false if element is inside the first legend of a disabled fieldset', () => {
     const vNode = queryFixture(
       '<fieldset disabled><legend><input id="target"/></legend></fieldset>'
     );
 
     assert.isFalse(focusDisabled(vNode));
+  });
+
+  it('returns true if element is inside a second legend of a disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><legend>A</legend><legend><input id="target"/></legend></fieldset>'
+    );
+
+    assert.isTrue(focusDisabled(vNode));
+  });
+
+  it('returns true if element is inside a legend that is not a child of the disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><div><legend><input id="target"/></legend></div></fieldset>'
+    );
+
+    assert.isTrue(focusDisabled(vNode));
+  });
+
+  it('returns true if element is inside the first legend of a fieldset nested in a disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><fieldset><legend><input id="target"/></legend></fieldset></fieldset>'
+    );
+
+    assert.isTrue(focusDisabled(vNode));
+  });
+
+  it('returns true for a sibling of the first legend after the legend content is checked', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><legend><input id="legend-input"/></legend><input id="target"/></fieldset>'
+    );
+    const legendInput = axe.utils.querySelectorAll(
+      axe._tree[0],
+      '#legend-input'
+    )[0];
+
+    assert.isFalse(focusDisabled(legendInput));
+    assert.isTrue(focusDisabled(vNode));
   });
 
   it('returns false for disabled fieldset outside shadow tree', () => {
