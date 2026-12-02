@@ -70,7 +70,7 @@ describe('data-table-matches', () => {
       </table>
     `);
 
-    const vNode = axe.commons.dom.queryDom(axe._tree[0], 'table')[0];
+    const vNode = axe.commons.dom.queryDom(axe._tree, 'table')[0];
     assert.isTrue(rule.matches(vNode.actualNode, vNode));
   });
 });

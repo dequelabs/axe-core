@@ -150,7 +150,7 @@ describe('landmark-unique-matches', () => {
       shadow.innerHTML = '<footer></footer>';
 
       axeFixtureSetup(container);
-      const vNode = axe.commons.dom.queryDom(axe._tree[0], 'footer')[0];
+      const vNode = axe.commons.dom.queryDom(axe._tree, 'footer')[0];
       assert.isTrue(rule.matches(vNode.actualNode, vNode));
     });
 
@@ -224,7 +224,7 @@ describe('landmark-unique-matches', () => {
       it('should match because aside is not scoped to a sectioning content element', () => {
         shadow.innerHTML = '<aside>an element</aside>';
         axeFixtureSetup(container);
-        const virtualNode = axe.commons.dom.queryDom(axe._tree[0], 'aside')[0];
+        const virtualNode = axe.commons.dom.queryDom(axe._tree, 'aside')[0];
         assert.isTrue(rule.matches(virtualNode.actualNode, virtualNode));
       });
     });

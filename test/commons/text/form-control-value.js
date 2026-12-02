@@ -97,18 +97,16 @@ describe('text.formControlValue', () => {
             />`;
         }, '')
       );
-      axe.commons.dom
-        .queryDom(axe._tree[0], '#fixture input')
-        .forEach(target => {
-          const expected = formData[getNodeType(target.actualNode)];
-          assert.isDefined(expected);
-          const actual = nativeTextboxValue(target);
-          assert.equal(
-            actual,
-            expected,
-            `Expected value for ${target.actualNode.outerHTML}`
-          );
-        });
+      axe.commons.dom.queryDom(axe._tree, '#fixture input').forEach(target => {
+        const expected = formData[getNodeType(target.actualNode)];
+        assert.isDefined(expected);
+        const actual = nativeTextboxValue(target);
+        assert.equal(
+          actual,
+          expected,
+          `Expected value for ${target.actualNode.outerHTML}`
+        );
+      });
     });
 
     it('returns `` for non-text input elements', () => {
@@ -124,22 +122,20 @@ describe('text.formControlValue', () => {
         <input type="submit" value="foo" />
         <input type="color" value="#000000" />
       `);
-      axe.commons.dom
-        .queryDom(axe._tree[0], '#fixture input')
-        .forEach(target => {
-          // Safari and IE11 do not support the color input type
-          // and thus treat them as text inputs. ignore fallback
-          // inputs
-          if (target.actualNode.type === 'text') {
-            return;
-          }
+      axe.commons.dom.queryDom(axe._tree, '#fixture input').forEach(target => {
+        // Safari and IE11 do not support the color input type
+        // and thus treat them as text inputs. ignore fallback
+        // inputs
+        if (target.actualNode.type === 'text') {
+          return;
+        }
 
-          assert.equal(
-            nativeTextboxValue(target),
-            '',
-            `Expected no value for ${target.actualNode.outerHTML}`
-          );
-        });
+        assert.equal(
+          nativeTextboxValue(target),
+          '',
+          `Expected no value for ${target.actualNode.outerHTML}`
+        );
+      });
     });
 
     it('returns the value of DOM nodes', () => {

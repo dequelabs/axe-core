@@ -53,7 +53,7 @@ describe('color.stackingContext', () => {
 
       assert.deepEqual(stackingContext, [
         {
-          vNode: queryDom(axe._tree[0], '#elm1')[0],
+          vNode: queryDom(axe._tree, '#elm1')[0],
           ancestor: undefined,
           opacity: 1,
           bgColor: new Color(0, 0, 0, 0),
@@ -61,7 +61,7 @@ describe('color.stackingContext', () => {
           descendants: []
         },
         {
-          vNode: queryDom(axe._tree[0], '#elm2')[0],
+          vNode: queryDom(axe._tree, '#elm2')[0],
           ancestor: undefined,
           opacity: 1,
           bgColor: new Color(0, 0, 0, 0),
@@ -92,14 +92,14 @@ describe('color.stackingContext', () => {
 
       assert.deepEqual(stackingContext, [
         {
-          vNode: queryDom(axe._tree[0], '#elm1')[0],
+          vNode: queryDom(axe._tree, '#elm1')[0],
           ancestor: undefined,
           opacity: 1,
           bgColor: new Color(0, 0, 0, 0),
           blendMode: 'normal',
           descendants: [
             {
-              vNode: queryDom(axe._tree[0], '#elm2')[0],
+              vNode: queryDom(axe._tree, '#elm2')[0],
               ancestor: stackingContext[0],
               opacity: 1,
               bgColor: new Color(0, 0, 0, 0),
@@ -152,7 +152,7 @@ describe('color.stackingContext', () => {
       assert.lengthOf(elmStack, 1);
       assert.deepEqual(stackingContext, [
         {
-          vNode: queryDom(axe._tree[0], '#elm1')[0],
+          vNode: queryDom(axe._tree, '#elm1')[0],
           ancestor: undefined,
           opacity: 0.8,
           bgColor: new Color(0, 0, 0, 0),
