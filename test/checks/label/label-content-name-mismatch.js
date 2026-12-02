@@ -439,12 +439,22 @@ describe('label-content-name-mismatch tests', () => {
       assert.isTrue(actual);
     });
 
-    it('keeps numbers that are outside the basic digits', () => {
+    it('ignores numbers that are symbols', () => {
       const vNode = queryFixture(
         '<button id="target" aria-label="items">⓫ items</button>'
       );
       const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
+      assert.isTrue(actual);
+    });
+
+    ['①', '❶', '1\uFE0F\u20E3'].forEach(number => {
+      it(`passes when ${number} is written as a digit in the name`, () => {
+        const vNode = queryFixture(
+          `<div role="link" id="target" aria-label="1 notification">${number} notification</div>`
+        );
+        const actual = checkEvaluate(vNode.actualNode, options, vNode);
+        assert.isTrue(actual);
+      });
     });
 
     it('treats a keycap emoji as non-text content', () => {
