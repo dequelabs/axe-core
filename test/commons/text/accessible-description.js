@@ -76,7 +76,7 @@ describe('text.accessibleDescription', () => {
       assert.equal(accessibleDescription(target), 'Hello world');
     });
 
-    it('falls back to aria-description when the reference is empty', () => {
+    it('falls back to aria-description when the reference does not exist', () => {
       const target = queryFixture(html`
         <input
           id="target"
@@ -85,6 +85,70 @@ describe('text.accessibleDescription', () => {
         />
       `);
       assert.equal(accessibleDescription(target), 'Hello world');
+    });
+    it('does not fall back when a resolved reference is empty', () => {
+      const target = queryFixture(html`
+        <input
+          id="target"
+          aria-label="Name"
+          aria-describedby="desc"
+          aria-description="Hint"
+          title="Tip"
+        />
+        <div id="desc"></div>
+      `);
+      assert.equal(accessibleDescription(target), '');
+    });
+
+    describe('shadow DOM', () => {
+      const fixture = document.querySelector('#fixture');
+
+      it('does not resolve a reference outside the shadow tree', () => {
+        fixture.innerHTML = html`
+          <div id="desc">Hello world</div>
+          <div id="shadow"></div>
+        `;
+        const shadow = fixture
+          .querySelector('#shadow')
+          .attachShadow({ mode: 'open' });
+        shadow.innerHTML = html`
+          <input id="target" aria-describedby="desc" aria-label="Name" />
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = axe.utils.querySelectorAll(axe._tree, 'input')[0];
+        assert.isOk(target);
+        assert.equal(accessibleDescription(target), '');
+      });
+
+      it('does not resolve a reference inside a shadow tree from outside', () => {
+        fixture.innerHTML = html`
+          <input id="target" aria-describedby="desc" aria-label="Name" />
+          <div id="shadow"></div>
+        `;
+        const shadow = fixture
+          .querySelector('#shadow')
+          .attachShadow({ mode: 'open' });
+        shadow.innerHTML = html`<div id="desc">Hello world</div>`;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = axe.utils.querySelectorAll(axe._tree, 'input')[0];
+        assert.isOk(target);
+        assert.equal(accessibleDescription(target), '');
+      });
+
+      it('resolves a reference in the same shadow tree', () => {
+        fixture.innerHTML = html`<div id="shadow"></div>`;
+        const shadow = fixture
+          .querySelector('#shadow')
+          .attachShadow({ mode: 'open' });
+        shadow.innerHTML = html`
+          <input id="target" aria-describedby="desc" aria-label="Name" />
+          <div id="desc">Hello world</div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = axe.utils.querySelectorAll(axe._tree, 'input')[0];
+        assert.isOk(target);
+        assert.equal(accessibleDescription(target), 'Hello world');
+      });
     });
   });
 
