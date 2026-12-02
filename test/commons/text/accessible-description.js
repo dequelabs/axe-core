@@ -86,6 +86,7 @@ describe('text.accessibleDescription', () => {
       `);
       assert.equal(accessibleDescription(target), 'Hello world');
     });
+
     it('does not fall back when a resolved reference is empty', () => {
       const target = queryFixture(html`
         <input
