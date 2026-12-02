@@ -170,7 +170,7 @@ describe('landmark-unique-matches', () => {
 
             axeFixtureSetup(container);
             const virtualNode = axe.commons.dom.queryDom(
-              axe._tree[0],
+              axe._tree,
               elementType
             )[0];
             assert.isFalse(rule.matches(virtualNode.actualNode, virtualNode));
@@ -181,7 +181,7 @@ describe('landmark-unique-matches', () => {
           shadow.innerHTML = `<${elementType}>an element</${elementType}>`;
           axeFixtureSetup(container);
           const virtualNode = axe.commons.dom.queryDom(
-            axe._tree[0],
+            axe._tree,
             elementType
           )[0];
           assert.isTrue(rule.matches(virtualNode.actualNode, virtualNode));
@@ -204,7 +204,7 @@ describe('landmark-unique-matches', () => {
 
           axeFixtureSetup(container);
           const virtualNode = axe.commons.dom.queryDom(
-            axe._tree[0],
+            axe._tree,
             'aside[data-test]'
           )[0];
           assert.isFalse(rule.matches(virtualNode.actualNode, virtualNode));
@@ -214,7 +214,7 @@ describe('landmark-unique-matches', () => {
           shadow.innerHTML = html`<${exclusionType}><aside aria-label="sample label" data-test>an element</aside></${exclusionType}>`;
           axeFixtureSetup(container);
           const virtualNode = axe.commons.dom.queryDom(
-            axe._tree[0],
+            axe._tree,
             'aside[data-test]'
           )[0];
           assert.isTrue(rule.matches(virtualNode.actualNode, virtualNode));
