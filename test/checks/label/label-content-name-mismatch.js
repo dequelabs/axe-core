@@ -446,6 +446,26 @@ describe('label-content-name-mismatch tests', () => {
     });
   });
 
+  describe('associated HTML labels', () => {
+    [
+      [
+        'checks external labels on buttons',
+        '<label for="target">Send form</label><button id="target" aria-label="Save">Save</button>',
+        false
+      ],
+      [
+        'preserves the button content check',
+        '<label for="target">Save</label><button id="target" aria-label="Save">Send form</button>',
+        false
+      ]
+    ].forEach(([description, markup, expected]) => {
+      it(description, () => {
+        const vNode = queryFixture(markup);
+        assert.equal(checkEvaluate(vNode.actualNode, options, vNode), expected);
+      });
+    });
+  });
+
   describe('options.valueTextRoles', () => {
     valueTextOptions.valueTextRoles.forEach(role => {
       it(`returns undefined when a ${role} has visible text outside its accessible name`, () => {

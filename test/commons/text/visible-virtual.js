@@ -241,6 +241,19 @@ describe('text.visible', () => {
   });
 
   describe('options', () => {
+    it('excludes a specified node and its descendants', () => {
+      fixture.innerHTML =
+        '<label>First<span><select><option>Option</option></select></span>name</label>';
+      const tree = axe.utils.getFlattenedTree(fixture);
+      const control = axe.utils.getNodeFromTree(
+        fixture.querySelector('select')
+      );
+      assert.equal(
+        visibleVirtual(tree[0], false, false, { excludeNode: control }),
+        'First name'
+      );
+    });
+
     (fontApiSupport ? it : it.skip)(
       'should exclude icon ligature text when ignoreIconLigature is true',
       () => {

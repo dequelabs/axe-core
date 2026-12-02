@@ -137,3 +137,25 @@
 <div id="inapplicable3" role="tooltip" aria-label="OK">Ok</div>
 <div id="inapplicable4" role="feed" aria-label="RSS Feed">RSS Feed</div>
 <div id="inapplicable5" role="marquee" aria-label="Foo">Foo Restaurant</div>
+
+<!-- Associated HTML labels -->
+<label for="fail-label-input">First name</label>
+<input id="fail-label-input" aria-label="This field is required" />
+<label for="fail-label-order">First</label>
+<label>Last <input id="fail-label-order" aria-label="Last First" /></label>
+<label>
+  Message
+  <textarea id="fail-label-textarea" aria-labelledby="message-ref"></textarea>
+</label>
+<span id="message-ref">Contact</span>
+<label for="fail-label-checkbox">Subscribe</label>
+<input type="checkbox" id="fail-label-checkbox" aria-label="Notifications" />
+
+<label for="pass-label-search">Search</label>
+<input type="search" id="pass-label-search" aria-label="Search the site" />
+<label>
+  Country
+  <select id="pass-label-select" aria-label="Country">
+    <option>Belgium</option>
+  </select>
+</label>
