@@ -276,26 +276,26 @@ describe('text.visible', () => {
     );
   });
 
-  describe('options.excludeRoleTypes', () => {
+  describe('options.excludeDescendantRoleTypes', () => {
     const queryFixture = axe.testUtils.queryFixture;
-    const excludeRoleTypes = ['widget', 'composite'];
+    const excludeDescendantRoleTypes = ['widget', 'composite'];
 
     it('omits the text of descendants whose role type is excluded', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           <span>Documents</span>
           <span role="button">Edit</span>
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Documents'
       );
     });
 
     it('omits the whole subtree of an excluded descendant', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           <span>Documents</span>
           <ul role="menu">
             <li><span>Report</span></li>
@@ -303,12 +303,12 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Documents'
       );
     });
 
-    it('keeps descendant text when excludeRoleTypes is not set', () => {
+    it('keeps descendant text when excludeDescendantRoleTypes is not set', () => {
       const vNode = queryFixture(html`
         <div id="target">
           <span>Documents</span>
@@ -318,9 +318,35 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(vNode), 'Documents Edit');
     });
 
-    it('omits excluded descendants nested below other elements', () => {
+    it('keeps descendant text when the element itself does not have an excluded role type', () => {
       const vNode = queryFixture(html`
         <div id="target">
+          <span>Documents</span>
+          <span role="button">Edit</span>
+        </div>
+      `);
+      assert.equal(
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        'Documents Edit'
+      );
+    });
+
+    it('keeps the text of excluded role types nested deeper inside an element without an excluded role type', () => {
+      const vNode = queryFixture(html`
+        <div id="target">
+          <span>Documents</span>
+          <div><span role="button">Edit</span></div>
+        </div>
+      `);
+      assert.equal(
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        'Documents Edit'
+      );
+    });
+
+    it('omits excluded descendants nested below other elements', () => {
+      const vNode = queryFixture(html`
+        <div id="target" role="link">
           <span>Documents</span>
           <div>
             <ul role="group">
@@ -330,14 +356,14 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Documents'
       );
     });
 
     it('omits native controls by their implicit role', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           Size
           <select>
             <option>Small</option>
@@ -346,7 +372,7 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Size'
       );
     });
@@ -356,42 +382,42 @@ describe('text.visible', () => {
         <div id="target" role="button">Save</div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Save'
       );
     });
 
     it('omits descendants whose fallback role list resolves to an excluded role type', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           <span>Docs</span>
           <div role="foo button">First</div>
           <div role="button foo">Second</div>
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Docs'
       );
     });
 
     it('keeps the text of a group that holds no widgets', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           <span>Docs</span>
           <div role="group">Set</div>
           <fieldset>Field</fieldset>
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Docs Set Field'
       );
     });
 
     it('keeps the body of a details element but omits its summary, a button', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           <span>Docs</span>
           <details open>
             <summary>Sum</summary>
@@ -400,39 +426,41 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Docs Body'
       );
     });
 
     it('adds a word break for a displayed excluded descendant holding whitespace', () => {
       const vNode = queryFixture(html`
-        <div id="target">Save<span role="button"> </span>report</div>
+        <div id="target" role="link">
+          Save<span role="button"> </span>report
+        </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Save report'
       );
     });
 
     it('adds a word break for a displayed empty excluded descendant', () => {
       const vNode = queryFixture(html`
-        <div id="target">Save<span role="button"></span>report</div>
+        <div id="target" role="link">Save<span role="button"></span>report</div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Save report'
       );
     });
 
     it('adds no word break for a hidden excluded descendant', () => {
       const vNode = queryFixture(html`
-        <div id="target">
+        <div id="target" role="link">
           Save<span role="button" style="display:none"> </span>report
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeRoleTypes }),
+        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
         'Savereport'
       );
     });
