@@ -276,9 +276,9 @@ describe('text.visible', () => {
     );
   });
 
-  describe('options.excludeDescendantRoleTypes', () => {
+  describe('options.excludedDescendantRoleTypesFromLabel', () => {
     const queryFixture = axe.testUtils.queryFixture;
-    const excludeDescendantRoleTypes = ['widget', 'composite'];
+    const excludedDescendantRoleTypesFromLabel = ['widget', 'composite'];
 
     it('omits the text of descendants whose role type is excluded', () => {
       const vNode = queryFixture(html`
@@ -288,7 +288,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Documents'
       );
     });
@@ -303,12 +305,14 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Documents'
       );
     });
 
-    it('keeps descendant text when excludeDescendantRoleTypes is not set', () => {
+    it('keeps descendant text when excludedDescendantRoleTypesFromLabel is not set', () => {
       const vNode = queryFixture(html`
         <div id="target">
           <span>Documents</span>
@@ -326,7 +330,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Documents Edit'
       );
     });
@@ -339,7 +345,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Documents Edit'
       );
     });
@@ -356,7 +364,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Documents'
       );
     });
@@ -372,7 +382,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Size'
       );
     });
@@ -382,7 +394,9 @@ describe('text.visible', () => {
         <div id="target" role="button">Save</div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Save'
       );
     });
@@ -396,7 +410,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Docs'
       );
     });
@@ -410,7 +426,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Docs Set Field'
       );
     });
@@ -426,7 +444,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Docs Body'
       );
     });
@@ -438,7 +458,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Save report'
       );
     });
@@ -448,7 +470,9 @@ describe('text.visible', () => {
         <div id="target" role="link">Save<span role="button"></span>report</div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Save report'
       );
     });
@@ -460,7 +484,9 @@ describe('text.visible', () => {
         </div>
       `);
       assert.equal(
-        visibleVirtual(vNode, false, false, { excludeDescendantRoleTypes }),
+        visibleVirtual(vNode, false, false, {
+          excludedDescendantRoleTypesFromLabel
+        }),
         'Savereport'
       );
     });

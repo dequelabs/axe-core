@@ -543,13 +543,13 @@ describe('label-content-name-mismatch tests', () => {
       );
     });
 
-    it('returns false for the same treeitem when excludeDescendantRoleTypes is empty', () => {
+    it('returns false for the same treeitem when excludedDescendantRoleTypesFromLabel is empty', () => {
       const vNode = queryFixture(treeHtml);
       assert.isFalse(
         checkEvaluate.call(
           checkContext,
           vNode.actualNode,
-          { excludeDescendantRoleTypes: [] },
+          { excludedDescendantRoleTypesFromLabel: [] },
           vNode
         )
       );

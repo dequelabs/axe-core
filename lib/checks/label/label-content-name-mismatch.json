@@ -4,7 +4,7 @@
   "options": {
     "pixelThreshold": 0.1,
     "occurrenceThreshold": 3,
-    "excludeDescendantRoleTypes": ["widget", "composite"],
+    "excludedDescendantRoleTypesFromLabel": ["widget", "composite"],
     "valueTextRoles": [
       "switch",
       "checkbox",
