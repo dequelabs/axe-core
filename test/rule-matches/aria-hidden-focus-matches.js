@@ -18,6 +18,22 @@ describe('aria-hidden-focus-matches', () => {
     assert.isTrue(actual);
   });
 
+  for (const root of [document.documentElement, document.body]) {
+    it(`ignores aria-hidden on ${root.localName} and checks nested hidden elements`, () => {
+      root.setAttribute('aria-hidden', 'true');
+      try {
+        document.querySelector('#fixture').innerHTML =
+          '<div id="target" aria-hidden="true"></div>';
+        axe.testUtils.flatTreeSetup(document.documentElement);
+        const target = document.getElementById('target');
+        assert.isFalse(rule.matches(root, axe.utils.getNodeFromTree(root)));
+        assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
+      } finally {
+        root.removeAttribute('aria-hidden');
+      }
+    });
+  }
+
   it('returns false if a parent has aria-hidden', () => {
     const vNode = queryFixture(html`
       <div aria-hidden="true">
