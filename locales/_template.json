@@ -456,7 +456,6 @@
         "plural": "ARIA roles ${data.values} are not allowed for given element"
       },
       "incomplete": {
-        "unknownLabelControl": "Check whether this label is associated with a control. A label with an associated control cannot have an explicit role.",
         "singular": "ARIA role ${data.values} must be removed when the element is made visible, as it is not allowed for the element",
         "plural": "ARIA roles ${data.values} must be removed when the element is made visible, as they are not allowed for the element"
       }

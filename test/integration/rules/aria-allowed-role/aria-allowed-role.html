@@ -238,6 +238,10 @@
 <button id="pass-button-role-slider" role="slider"></button>
 <button id="pass-button-role-treeitem" role="treeitem"></button>
 
+<label id="pass-label-presentation" role="presentation"></label>
+<label id="pass-label-for-div" for="label-div" role="button">Options</label>
+<div id="label-div"></div>
+<label id="pass-label-hidden" role="button" hidden>Options</label>
 <label id="pass-label-standalone" role="button" tabindex="0">Options</label>
 <label id="pass-label-missing-target" for="missing-field" role="button">
   Options <input />
@@ -252,6 +256,11 @@
   Name
 </label>
 <input id="label-field" />
+<iframe
+  id="custom-control-frame"
+  title="Form-associated custom control"
+  src="/integration/rules/aria-allowed-role/custom-control.html"
+></iframe>
 <label id="fail-label-implicit-control" role="article"> Name <input /> </label>
 <ol id="fail-ol-invalid-role" role="banner"></ol>
 <a href="" role="doc-acknowledgments" id="fail-a-invalid-role"></a>

@@ -30,39 +30,15 @@ describe('aria-allowed-role virtual-rule', () => {
     assert.lengthOf(results.incomplete, 0);
   });
 
-  it('should pass for a label with no associated control', () => {
-    const results = axe.runVirtualRule('aria-allowed-role', {
+  it('throws when the label control cannot be resolved', () => {
+    const label = new axe.SerialVirtualNode({
       nodeName: 'label',
-      hasLabelControl: false,
-      attributes: { role: 'button' }
+      attributes: { for: 'field', role: 'button' }
     });
 
-    assert.lengthOf(results.passes, 1);
-    assert.lengthOf(results.violations, 0);
-    assert.lengthOf(results.incomplete, 0);
-  });
-
-  it('should fail for a label with an associated control', () => {
-    const results = axe.runVirtualRule('aria-allowed-role', {
-      nodeName: 'label',
-      hasLabelControl: true,
-      attributes: { role: 'button' }
-    });
-
-    assert.lengthOf(results.passes, 0);
-    assert.lengthOf(results.violations, 1);
-    assert.lengthOf(results.incomplete, 0);
-  });
-
-  it('should be incomplete when the label association is unknown', () => {
-    const results = axe.runVirtualRule('aria-allowed-role', {
-      nodeName: 'label',
-      attributes: { role: 'button', for: 'field' }
-    });
-
-    assert.lengthOf(results.passes, 0);
-    assert.lengthOf(results.violations, 0);
-    assert.lengthOf(results.incomplete, 1);
+    assert.throws(() => {
+      axe.runVirtualRule('aria-allowed-role', label, { debug: true });
+    }, 'Cannot resolve label control for non-DOM nodes');
   });
 
   it('should pass for element with ignored option', () => {

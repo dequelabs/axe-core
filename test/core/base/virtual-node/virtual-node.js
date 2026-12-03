@@ -37,19 +37,6 @@ describe('VirtualNode', () => {
       assert.equal(vNode.props.type, 'text');
     });
 
-    it('should resolve a label control within its own tree', () => {
-      const vNode = axe.testUtils.queryFixture(axe.testUtils.html`
-        <input id="field" />
-        <div>
-          <template shadowrootmode="open">
-            <label id="target" for="field">Name</label>
-          </template>
-        </div>
-      `);
-
-      assert.isFalse(vNode.props.hasLabelControl);
-    });
-
     for (const [prop, tagName, examplePropValue] of [
       ['value', 'input', 'test value'],
       ['selected', 'option', true],
