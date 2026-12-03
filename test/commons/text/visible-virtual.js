@@ -148,6 +148,55 @@ describe('text.visible', () => {
     });
   });
 
+  describe('options.ignoreTrailingParentheticals', () => {
+    function visible(markup, options) {
+      fixture.innerHTML = markup;
+      const tree = axe.utils.getFlattenedTree(fixture);
+      return visibleVirtual(tree[0], false, false, options);
+    }
+    const options = { ignoreTrailingParentheticals: true };
+
+    it('keeps parentheticals when the option is not set', () => {
+      assert.equal(
+        visible('Search by date (YYYY-MM-DD)'),
+        'Search by date (YYYY-MM-DD)'
+      );
+    });
+
+    it('removes a parenthetical at the end of a text node', () => {
+      assert.equal(
+        visible('Search by date (YYYY-MM-DD)', options),
+        'Search by date'
+      );
+    });
+
+    it('removes a parenthetical that ends a text node in the middle of the text', () => {
+      assert.equal(
+        visible('Delete <span>(3)</span> items', options),
+        'Delete items'
+      );
+    });
+
+    it('keeps a parenthetical in the middle of a text node', () => {
+      assert.equal(visible('Delete (3) items', options), 'Delete (3) items');
+    });
+
+    it('removes nested parentheses as one parenthetical', () => {
+      assert.equal(
+        visible('Open report (latest (2026) draft)', options),
+        'Open report'
+      );
+    });
+
+    it('removes full-width parentheses', () => {
+      assert.equal(visible('Download（PDF）', options), 'Download');
+    });
+
+    it('keeps an unmatched closing parenthesis', () => {
+      assert.equal(visible('Save changes)', options), 'Save changes)');
+    });
+  });
+
   describe('screen reader', () => {
     it('should not return elements with visibility: hidden', () => {
       fixture.innerHTML = 'Hello<span style="visibility: hidden;">Hi</span>';

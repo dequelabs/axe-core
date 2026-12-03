@@ -306,111 +306,177 @@ describe('label-content-name-mismatch tests', () => {
     assert.isTrue(actual);
   });
   describe('parenthesised content', () => {
-    it('returns true when the visible label adds a parenthesised suffix', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="search by date">Search by date (YYYY-MM-DD)</button>'
+    function evaluate(markup) {
+      const vNode = queryFixture(markup);
+      return checkEvaluate.call(checkContext, vNode.actualNode, options, vNode);
+    }
+
+    describe('brackets removed, text kept', () => {
+      it('returns true when the visible label appears inside parentheses in the accessible name', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="Notifications (3)">3</button>'
+          )
+        );
+      });
+
+      it('returns true when identical text has a parenthetical in the middle', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="Download (PDF) report">Download (PDF) report</button>'
+          )
+        );
+      });
+
+      it('returns true when the accessible name adds a parenthesised suffix', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="download (pdf)">Download</button>'
+          )
+        );
+      });
+
+      it('returns true when the visible label is entirely parenthesised and in the accessible name', () => {
+        assert.isTrue(
+          evaluate(
+            '<a id="target" href="#" aria-label="download (pdf)">(PDF)</a>'
+          )
+        );
+      });
+
+      it('joins the letters either side of brackets inside a word', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="Delete files">Delete file(s)</button>'
+          )
+        );
+      });
+
+      it('ignores an unmatched parenthesis', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="save changes">Save changes (</button>'
+          )
+        );
+      });
+
+      (fontApiSupport ? it : it.skip)(
+        'returns true when a badge beside a ligature icon appears inside parentheses in the accessible name',
+        () => {
+          assert.isTrue(
+            evaluate(html`
+              <button id="target" aria-label="Notifications (3)">
+                <span aria-hidden="true" style="font-family: 'Material Icons'"
+                  >notifications<span
+                    aria-hidden="true"
+                    style="font-family: sans-serif"
+                    >3</span
+                  ></span
+                >
+              </button>
+            `)
+          );
+        }
       );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
     });
 
-    it('returns true when the accessible name adds a parenthesised suffix', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="download (pdf)">Download</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
+    describe('parenthetical at the end of visible text', () => {
+      it('returns undefined when the label only matches without a trailing parenthetical', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="search by date">Search by date (YYYY-MM-DD)</button>'
+          )
+        );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+      });
+
+      it('returns undefined when the parenthetical is a separate text node', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="search by date">Search by date <span>(YYYY-MM-DD)</span></button>'
+          )
+        );
+      });
+
+      it('returns undefined when a parenthetical ends a text node in the middle of the label', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="Delete items">Delete <span>(3)</span> items</button>'
+          )
+        );
+      });
+
+      it('returns undefined for nested parentheses', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="open report">Open report (latest (2026) draft)</button>'
+          )
+        );
+      });
+
+      it('returns undefined for full-width parentheses', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="download">Download（PDF）</button>'
+          )
+        );
+      });
+
+      it('returns false when the words outside the parentheses still differ', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="search by date">Filter by date (YYYY-MM-DD)</button>'
+          )
+        );
+      });
+
+      it('returns false when the visible label is entirely parenthesised and not in the accessible name', () => {
+        assert.isFalse(
+          evaluate('<a id="target" href="#" aria-label="download">(PDF)</a>')
+        );
+      });
     });
 
-    it('removes full-width parentheses and their content', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="download">Download（PDF）</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
+    describe('parenthetical in the middle of a text node', () => {
+      it('returns false when the accessible name has a parenthetical the visible label leaves out', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Delete (3) items">Delete items</button>'
+          )
+        );
+      });
 
-    it('removes characters that decompose to parenthesised content', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="download">⑴ Download</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
+      it('returns false when the visible label has a parenthetical the accessible name leaves out', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Delete items">Delete (3) items</button>'
+          )
+        );
+      });
 
-    it('removes nested parentheses', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="open report">Open report (latest (2026) draft)</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
+      it('returns false when a leading parenthetical is not in the accessible name', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="download">⑴ Download</button>'
+          )
+        );
+      });
 
-    it('returns true when the visible label is entirely parenthesised', () => {
-      const vNode = queryFixture(
-        '<a id="target" href="#" aria-label="download (pdf)">(PDF)</a>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
+      it('returns false when the visible label is not inside parentheses in the accessible name', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Notifications (3)">4</button>'
+          )
+        );
+      });
 
-    it('returns false when the words outside the parentheses still differ', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="search by date">Filter by date (YYYY-MM-DD)</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
-    });
-
-    it('returns true when the visible label appears inside parentheses in the accessible name', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="Notifications (3)">3</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
-
-    (fontApiSupport ? it : it.skip)(
-      'returns true when a badge beside a ligature icon appears inside parentheses in the accessible name',
-      () => {
-        const vNode = queryFixture(html`
-          <button id="target" aria-label="Notifications (3)">
-            <span aria-hidden="true" style="font-family: 'Material Icons'"
-              >notifications<span
-                aria-hidden="true"
-                style="font-family: sans-serif"
-                >3</span
-              ></span
-            >
-          </button>
-        `);
-        const actual = checkEvaluate(vNode.actualNode, options, vNode);
-        assert.isTrue(actual);
-      }
-    );
-
-    it('returns false when the visible label is not inside parentheses in the accessible name', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="Notifications (3)">4</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
-    });
-
-    it('returns false when the visible words appear inside parentheses but out of order', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="Inbox (3 unread)">unread 3</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
-    });
-
-    it('ignores an unmatched parenthesis', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="save changes">Save changes (</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
+      it('returns false when the visible words appear inside parentheses but out of order', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Inbox (3 unread)">unread 3</button>'
+          )
+        );
+      });
     });
   });
   describe('language-independent normalization', () => {
