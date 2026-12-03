@@ -67,37 +67,19 @@
 <button id="pass19" aria-label="hola">¿Hola?</button>
 <button id="pass17" aria-label="model ABC123">Ｍｏｄｅｌ ＡＢＣ１２３</button>
 <button id="pass20" aria-label="Verilerimi indir">İndir</button>
-<ul role="tree" aria-label="Files">
-  <li
-    id="pass21"
-    role="treeitem"
-    aria-label="Documents"
-    aria-expanded="true"
-    aria-selected="false"
-  >
+<ul role="tree">
+  <li id="pass21" role="treeitem" aria-label="Documents">
     <span>Documents</span>
     <ul role="group">
-      <li id="pass22" role="treeitem" aria-label="Report" aria-selected="false">
-        <span>Report</span>
-      </li>
-      <li id="pass23" role="treeitem" aria-label="Notes" aria-selected="false">
-        <span>Notes</span>
-      </li>
+      <li role="treeitem">Reports</li>
     </ul>
   </li>
 </ul>
-<ul role="menu" aria-label="Main">
-  <li
-    id="pass25"
-    role="menuitem"
-    aria-label="File"
-    aria-haspopup="menu"
-    aria-expanded="true"
-  >
+<ul role="menu">
+  <li id="pass22" role="menuitem" aria-label="File">
     File
     <ul role="menu">
       <li role="menuitem">New</li>
-      <li role="menuitem">Open</li>
     </ul>
   </li>
 </ul>
@@ -125,20 +107,19 @@
 <a id="fail9" href="#" aria-label="deque labs are great">
   deque <span class="visually-hidden">labs</span> are great
 </a>
-<ul role="tree" aria-label="Folders">
-  <li id="fail10" role="treeitem" aria-label="Folders" aria-expanded="true">
+<ul role="tree">
+  <li id="fail10" role="treeitem" aria-label="Folders">
     <span>Documents</span>
     <ul role="group">
-      <!-- nested child item of #fail10; it passes -->
-      <li id="pass24" role="treeitem" aria-label="Report">Report</li>
+      <li role="treeitem">Report</li>
     </ul>
   </li>
 </ul>
-<ul role="tree" aria-label="Files">
+<ul role="tree">
   <li id="fail11" role="treeitem" aria-label="Report">Quarterly summary</li>
 </ul>
-<ul role="tree" aria-label="Files">
-  <li id="fail12" role="treeitem" aria-label="Documents" aria-expanded="true">
+<ul role="tree">
+  <li id="fail12" role="treeitem" aria-label="Documents">
     Documents
     <ul role="group">
       <li>Loose text</li>

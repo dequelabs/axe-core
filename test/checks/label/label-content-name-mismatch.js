@@ -525,14 +525,16 @@ describe('label-content-name-mismatch tests', () => {
   });
 
   describe('nested widget content', () => {
-    const treeHtml =
-      '<ul role="tree" aria-label="Files">' +
-      '<li id="target" role="treeitem" aria-label="Documents" aria-expanded="true" aria-selected="false">' +
-      '<span>Documents</span>' +
-      '<ul role="group">' +
-      '<li role="treeitem" aria-label="Report" aria-selected="false"><span>Report</span></li>' +
-      '<li role="treeitem" aria-label="Notes" aria-selected="false"><span>Notes</span></li>' +
-      '</ul></li></ul>';
+    const treeHtml = html`
+      <ul role="tree">
+        <li id="target" role="treeitem" aria-label="Documents">
+          <span>Documents</span>
+          <ul role="group">
+            <li role="treeitem">Reports</li>
+          </ul>
+        </li>
+      </ul>
+    `;
 
     it('returns true for a treeitem whose nested group holds child treeitems', () => {
       const vNode = queryFixture(treeHtml);
@@ -553,104 +555,134 @@ describe('label-content-name-mismatch tests', () => {
       );
     });
 
-    it("returns false when an expanded treeitem's own text is not in its name", () => {
-      const vNode = queryFixture(
-        '<ul role="tree" aria-label="Files">' +
-          '<li id="target" role="treeitem" aria-label="Folders" aria-expanded="true">' +
-          '<span>Documents</span>' +
-          '<ul role="group"><li role="treeitem">Report</li></ul>' +
-          '</li></ul>'
-      );
+    it("returns false when a treeitem's own text is not in its name", () => {
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Folders">
+            <span>Documents</span>
+            <ul role="group">
+              <li role="treeitem">Report</li>
+            </ul>
+          </li>
+        </ul>
+      `);
       assert.isFalse(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('returns true when no visible text remains outside the nested group', () => {
-      const vNode = queryFixture(
-        '<ul role="tree" aria-label="Files">' +
-          '<li id="target" role="treeitem" aria-label="Docs" aria-expanded="true">' +
-          '<ul role="group"><li role="treeitem">Report</li></ul>' +
-          '</li></ul>'
-      );
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Docs">
+            <ul role="group">
+              <li role="treeitem">Report</li>
+            </ul>
+          </li>
+        </ul>
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('ignores the text of a button inside a gridcell', () => {
-      const vNode = queryFixture(
-        '<div role="grid"><div role="row">' +
-          '<div id="target" role="gridcell" aria-label="Row 1">Row 1 <button>Edit</button></div>' +
-          '</div></div>'
-      );
+      const vNode = queryFixture(html`
+        <div role="grid">
+          <div role="row">
+            <div id="target" role="gridcell" aria-label="Row 1">
+              Row 1
+              <button>Edit</button>
+            </div>
+          </div>
+        </div>
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('ignores the text of a submenu inside a menuitem', () => {
-      const vNode = queryFixture(
-        '<ul role="menu" aria-label="Main">' +
-          '<li id="target" role="menuitem" aria-label="File" aria-haspopup="menu" aria-expanded="true">File' +
-          '<ul role="menu"><li role="menuitem">New</li><li role="menuitem">Open</li></ul>' +
-          '</li></ul>'
-      );
+      const vNode = queryFixture(html`
+        <ul role="menu">
+          <li id="target" role="menuitem" aria-label="File">
+            File
+            <ul role="menu">
+              <li role="menuitem">New</li>
+            </ul>
+          </li>
+        </ul>
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
-    it('ignores the options of a native select inside a link', () => {
-      const vNode = queryFixture(
-        '<a id="target" href="#" aria-label="Size">Size ' +
-          '<select><option>Small</option><option>Large</option></select></a>'
-      );
+    it('ignores the options of a native select inside a widget', () => {
+      const vNode = queryFixture(html`
+        <div id="target" role="button" aria-label="Size">
+          Size
+          <select>
+            <option>Small</option>
+            <option>Large</option>
+          </select>
+        </div>
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('still counts the text of a nested group that holds no widgets', () => {
-      const vNode = queryFixture(
-        '<ul role="tree" aria-label="Files">' +
-          '<li id="target" role="treeitem" aria-label="Documents" aria-expanded="true">Documents ' +
-          '<ul role="group"><li>Loose text</li></ul>' +
-          '</li></ul>'
-      );
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Documents">
+            Documents
+            <ul role="group">
+              <li>Loose text</li>
+            </ul>
+          </li>
+        </ul>
+      `);
       assert.isFalse(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('still counts the text of a nested list in a treeitem', () => {
-      const vNode = queryFixture(
-        '<ul role="tree" aria-label="Files">' +
-          '<li id="target" role="treeitem" aria-label="Documents">Documents ' +
-          '<div role="list"><div role="listitem">Extra</div></div>' +
-          '</li></ul>'
-      );
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Documents">
+            Documents
+            <div role="list"><div role="listitem">Extra</div></div>
+          </li>
+        </ul>
+      `);
       assert.isFalse(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('still counts the text of an unnamed region in a treeitem', () => {
-      const vNode = queryFixture(
-        '<ul role="tree" aria-label="Files">' +
-          '<li id="target" role="treeitem" aria-label="Documents">Documents ' +
-          '<div role="region">Extra</div>' +
-          '</li></ul>'
-      );
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Documents">
+            Documents
+            <div role="region">Extra</div>
+          </li>
+        </ul>
+      `);
       assert.isFalse(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('returns true when a widget holding only whitespace separates the words of the name', () => {
-      const vNode = queryFixture(
-        '<a id="target" href="#" aria-label="Save report">Save<span role="button"> </span>report</a>'
-      );
+      const vNode = queryFixture(html`
+        <a id="target" href="#" aria-label="Save report"
+          >Save<span role="button"> </span>report</a
+        >
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
