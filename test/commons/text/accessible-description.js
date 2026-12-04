@@ -172,6 +172,20 @@ describe('text.accessibleDescription', () => {
       `);
       assert.equal(accessibleDescription(target), 'Hello world');
     });
+
+    it('does not fall back to title when aria-description is empty', () => {
+      const target = queryFixture(html`
+        <input id="target" aria-label="Name" aria-description="" title="Tip" />
+      `);
+      assert.equal(accessibleDescription(target), '');
+    });
+
+    it('does not fall back to title when aria-description is whitespace', () => {
+      const target = queryFixture(html`
+        <input id="target" aria-label="Name" aria-description=" " title="Tip" />
+      `);
+      assert.equal(accessibleDescription(target), '');
+    });
   });
 
   describe('title', () => {
