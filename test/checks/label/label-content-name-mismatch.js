@@ -318,6 +318,7 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="Notifications (3)">3</button>'
           )
         );
+        assert.isNull(checkContext._data);
       });
 
       it('returns true when identical text has a parenthetical in the middle', () => {
@@ -349,6 +350,20 @@ describe('label-content-name-mismatch tests', () => {
           evaluate(
             '<button id="target" aria-label="Delete files">Delete file(s)</button>'
           )
+        );
+      });
+
+      it('returns true when brackets with no space before them separate words in the accessible name', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="Inbox(3)">Inbox (3)</button>'
+          )
+        );
+      });
+
+      it('returns true when brackets with no space before them separate words in the visible label', () => {
+        assert.isTrue(
+          evaluate('<button id="target" aria-label="Inbox 3">Inbox(3)</button>')
         );
       });
 
@@ -396,6 +411,7 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="search by date">Search by date <span>(YYYY-MM-DD)</span></button>'
           )
         );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
       it('returns undefined when a parenthetical ends a text node in the middle of the label', () => {
@@ -404,6 +420,7 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="Delete items">Delete <span>(3)</span> items</button>'
           )
         );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
       it('returns undefined for nested parentheses', () => {
@@ -412,6 +429,7 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="open report">Open report (latest (2026) draft)</button>'
           )
         );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
       it('returns undefined for full-width parentheses', () => {
@@ -420,6 +438,7 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="download">Download（PDF）</button>'
           )
         );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
       it('returns false when the words outside the parentheses still differ', () => {
@@ -435,6 +454,16 @@ describe('label-content-name-mismatch tests', () => {
           evaluate('<a id="target" href="#" aria-label="download">(PDF)</a>')
         );
       });
+    });
+
+    it('checks icon ligatures once per text node when the visible label has no parentheses', () => {
+      const fontFamily = 'lcnm-single-pass-font';
+      assert.isFalse(
+        evaluate(
+          `<button id="target" aria-label="Cancel" style="font-family: ${fontFamily}">Save</button>`
+        )
+      );
+      assert.equal(axe._cache.get('fonts')[fontFamily].occurrences, 1);
     });
 
     describe('parenthetical in the middle of a text node', () => {

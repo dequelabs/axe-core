@@ -177,6 +177,14 @@ describe('text.visible', () => {
       );
     });
 
+    it('keeps the whitespace after a removed parenthetical', () => {
+      assert.equal(visible('Delete(3) <b>items</b>', options), 'Delete items');
+    });
+
+    it('removes a parenthetical followed by trailing whitespace', () => {
+      assert.equal(visible('Save (x)  ', options), 'Save');
+    });
+
     it('keeps a parenthetical in the middle of a text node', () => {
       assert.equal(visible('Delete (3) items', options), 'Delete (3) items');
     });
