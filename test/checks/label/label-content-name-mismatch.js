@@ -413,12 +413,48 @@ describe('label-content-name-mismatch tests', () => {
       });
     });
 
-    it('keeps numbers that are outside the basic digits', () => {
+    ['™', '℠', '℡', '№', '℃', 'ⓐ', '₨'].forEach(symbol => {
+      it(`ignores ${symbol} even though NFKD turns it into letters`, () => {
+        const vNode = queryFixture(
+          `<button id="target" aria-label="acme widget">Acme Widget${symbol}</button>`
+        );
+        const actual = checkEvaluate(vNode.actualNode, options, vNode);
+        assert.isTrue(actual);
+      });
+    });
+
+    it('ignores ™ in an aria-hidden superscript', () => {
+      const vNode = queryFixture(
+        '<a id="target" href="#" aria-label="Acme Widget"><em>Acme Widget<sup aria-hidden="true">™</sup></em></a>'
+      );
+      const actual = checkEvaluate(vNode.actualNode, options, vNode);
+      assert.isTrue(actual);
+    });
+
+    it('ignores № before a number', () => {
+      const vNode = queryFixture(
+        '<button id="target" aria-label="order 5">Order №5</button>'
+      );
+      const actual = checkEvaluate(vNode.actualNode, options, vNode);
+      assert.isTrue(actual);
+    });
+
+    it('ignores numbers that are symbols', () => {
       const vNode = queryFixture(
         '<button id="target" aria-label="items">⓫ items</button>'
       );
       const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
+      assert.isTrue(actual);
+    });
+
+    ['①', '❶', '1\uFE0F\u20E3'].forEach(number => {
+      it(`passes when ${number} is written as a digit in the name`, () => {
+        const vNode = queryFixture(
+          `<div role="link" id="target" aria-label="1 notification">${number} notification</div>`
+        );
+        const actual = checkEvaluate(vNode.actualNode, options, vNode);
+        assert.isTrue(actual);
+      });
     });
 
     it('treats a keycap emoji as non-text content', () => {
