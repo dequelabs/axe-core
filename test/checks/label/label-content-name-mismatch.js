@@ -473,6 +473,28 @@ describe('label-content-name-mismatch tests', () => {
       assert.isTrue(actual);
     });
 
+    [
+      ['サンプル', 'サンプルコード'],
+      ['冒険・サスペンス', '冒険・サスペンスジャンルの作品を表示'],
+      ['ｻﾝﾌﾟﾙ', 'サンプルコード']
+    ].forEach(([content, name]) => {
+      it(`keeps voiced kana whole in ${content}`, () => {
+        const vNode = queryFixture(
+          `<a id="target" href="#" aria-label="${name}">${content}</a>`
+        );
+        const actual = checkEvaluate(vNode.actualNode, options, vNode);
+        assert.isTrue(actual);
+      });
+    });
+
+    it('does not match a word that only shares unvoiced kana with the name', () => {
+      const vNode = queryFixture(
+        '<a id="target" href="#" aria-label="スペンス">ペン</a>'
+      );
+      const actual = checkEvaluate(vNode.actualNode, options, vNode);
+      assert.isFalse(actual);
+    });
+
     it('correctly casefolds Turkish İ character', () => {
       const vNode = queryFixture(
         '<button id="target" aria-label="Verilerimi indir">İndir</button>'
