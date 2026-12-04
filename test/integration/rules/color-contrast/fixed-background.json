@@ -1,0 +1,6 @@
+{
+  "description": "color contrast against a fixed backdrop",
+  "rule": "color-contrast",
+  "violations": [["#fail-fixed-background"]],
+  "passes": [["#pass-fixed-background"]]
+}
