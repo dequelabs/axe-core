@@ -90,6 +90,33 @@ describe('axe.utils.parseCrossOriginStylesheet', () => {
       });
   });
 
+  it('rejects when the server answers with an error status and a body', () => {
+    // the test server answers a missing file with 404 and a non-empty body,
+    // which must not be parsed as a stylesheet
+    const importUrl = '/test/core/utils/does-not-exist.css';
+    const options = {
+      rootNode: document,
+      shadowId: undefined,
+      convertDataToStylesheet: convertDataToStylesheet,
+      rootIndex: 1
+    };
+
+    return axe.utils
+      .parseCrossOriginStylesheet(importUrl, options, [1, 0], [], false)
+      .then(
+        () => {
+          throw new Error(
+            'Expected axe.utils.parseCrossOriginStylesheet to reject.'
+          );
+        },
+        err => {
+          // the error body, not an empty response or a network error event
+          assert.isString(err);
+          assert.isNotEmpty(err);
+        }
+      );
+  });
+
   it('returns empty results when url is nullish', function (done) {
     this.timeout(axe.constants.preload.timeout + 1000);
 
