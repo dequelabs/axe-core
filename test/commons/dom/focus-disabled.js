@@ -28,6 +28,14 @@ describe('dom.focus-disabled', () => {
     assert.isTrue(focusDisabled(vNode));
   });
 
+  it('returns false for element which is not allowed to be disabled inside a disabled fieldset', () => {
+    const vNode = queryFixture(
+      '<fieldset disabled><div id="target" tabindex="0"></div></fieldset>'
+    );
+
+    assert.isFalse(focusDisabled(vNode));
+  });
+
   it('returns false if element is inside a legend inside a disabled fieldset', () => {
     const vNode = queryFixture(
       '<fieldset disabled><legend><input id="target"/></legend></fieldset>'
