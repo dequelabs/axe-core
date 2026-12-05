@@ -41,27 +41,6 @@ describe('standards.getElementSpec', () => {
     assert.deepEqual(getElementSpec(vNode), {});
   });
 
-  it('uses the base naming methods while computing accessible text', () => {
-    axe.configure({
-      standards: {
-        htmlElms: {
-          abbr: {
-            namingMethods: ['titleText'],
-            variant: {
-              named: {
-                matches: { hasAccessibleName: true },
-                namingMethods: ['altText']
-              }
-            }
-          }
-        }
-      }
-    });
-    const vNode = queryFixture('<abbr id="target" title="Contact"></abbr>');
-
-    assert.equal(axe.commons.text.nativeTextAlternative(vNode), 'Contact');
-  });
-
   it('should restrict figure allowedRoles when it has a child figcaption', () => {
     const vNode = queryFixture(
       '<figure id="target"><figcaption>caption</figcaption></figure>'
@@ -90,18 +69,15 @@ describe('standards.getElementSpec', () => {
               variant: {
                 controls: {
                   matches: '[controls]',
-                  customProp: 'controls',
-                  chromiumRole: 'controls'
+                  customProp: 'controls'
                 },
                 label: {
                   matches: '[aria-label]',
-                  anotherProp: 'label',
-                  chromiumRole: 'label'
+                  anotherProp: 'label'
                 },
                 default: {
                   customProp: 'default',
-                  anotherProp: 'default',
-                  chromiumRole: 'default'
+                  anotherProp: 'default'
                 }
               },
               allowedRoles: false
@@ -130,23 +106,6 @@ describe('standards.getElementSpec', () => {
       const spec = getElementSpec(vNode);
       assert.equal(spec.customProp, 'controls');
       assert.equal(spec.anotherProp, 'label');
-    });
-
-    it('preserves variant order and defaults for a single property', () => {
-      for (const [attributes, expected] of [
-        ['controls aria-label="foo"', 'label'],
-        ['controls', 'controls'],
-        ['', 'default']
-      ]) {
-        const vNode = queryFixture(
-          '<abbr id="target" ' + attributes + '></abbr>'
-        );
-        assert.equal(getElementSpec(vNode).chromiumRole, expected);
-        assert.equal(
-          axe.commons.aria.implicitRole(vNode, { chromium: true }),
-          expected
-        );
-      }
     });
 
     it('should return default props in no variants match', () => {

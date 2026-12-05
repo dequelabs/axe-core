@@ -46,19 +46,16 @@ describe('matches.hasLabelControl', () => {
     assert.isTrue(hasLabelControl(vNode, false));
   });
 
-  it('can resolve an ID inside a detached element tree', () => {
+  it('matches the entire for attribute as one ID', () => {
     const vNode = queryFixture(html`
-      <div>
-        <label id="target" for="contact.email"></label>
-        <input id="contact.email" />
-      </div>
+      <label id="target" for="first second"></label>
+      <input id="first" />
     `);
-    vNode.actualNode.parentNode.remove();
 
-    assert.isTrue(hasLabelControl(vNode, true));
+    assert.isTrue(hasLabelControl(vNode, false));
   });
 
-  it('ignores a control assigned to a slot inside a label', () => {
+  it('includes a control assigned to a slot inside a label', () => {
     const vNode = queryFixture(html`
       <div>
         <template shadowrootmode="open">
@@ -68,10 +65,10 @@ describe('matches.hasLabelControl', () => {
       </div>
     `);
 
-    assert.isTrue(hasLabelControl(vNode, false));
+    assert.isTrue(hasLabelControl(vNode, true));
   });
 
-  it('includes a light DOM control even when it has no slot', () => {
+  it('ignores a light DOM control outside the flattened tree', () => {
     const vNode = queryFixture(html`
       <label id="target">
         <span>
@@ -81,6 +78,6 @@ describe('matches.hasLabelControl', () => {
       </label>
     `);
 
-    assert.isTrue(hasLabelControl(vNode, true));
+    assert.isTrue(hasLabelControl(vNode, false));
   });
 });

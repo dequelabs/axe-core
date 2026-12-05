@@ -30,7 +30,7 @@ describe('aria-allowed-role virtual-rule', () => {
     assert.lengthOf(results.incomplete, 0);
   });
 
-  it('throws when the label control cannot be resolved', () => {
+  it('throws when an explicit label target cannot be resolved', () => {
     const label = new axe.SerialVirtualNode({
       nodeName: 'label',
       attributes: { for: 'field', role: 'button' }
@@ -38,7 +38,21 @@ describe('aria-allowed-role virtual-rule', () => {
 
     assert.throws(() => {
       axe.runVirtualRule('aria-allowed-role', label, { debug: true });
-    }, 'Cannot resolve label control for non-DOM nodes');
+    }, 'Cannot resolve id references for non-DOM nodes');
+  });
+
+  it('fails a disallowed role on a label with a serialized button', () => {
+    const label = new axe.SerialVirtualNode({
+      nodeName: 'label',
+      attributes: { role: 'link' }
+    });
+    const button = new axe.SerialVirtualNode({ nodeName: 'button' });
+    label.children = [button];
+    button.parent = label;
+
+    const results = axe.runVirtualRule('aria-allowed-role', label);
+
+    assert.lengthOf(results.violations, 1);
   });
 
   it('should pass for element with ignored option', () => {

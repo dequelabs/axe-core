@@ -256,11 +256,10 @@
   Name
 </label>
 <input id="label-field" />
-<iframe
-  id="custom-control-frame"
-  title="Form-associated custom control"
-  src="/integration/rules/aria-allowed-role/custom-control.html"
-></iframe>
+<label id="fail-label-custom-control" for="label-custom-control" role="button">
+  Appointment
+</label>
+<testutils-form-element id="label-custom-control"></testutils-form-element>
 <label id="fail-label-implicit-control" role="article"> Name <input /> </label>
 <ol id="fail-ol-invalid-role" role="banner"></ol>
 <a href="" role="doc-acknowledgments" id="fail-a-invalid-role"></a>

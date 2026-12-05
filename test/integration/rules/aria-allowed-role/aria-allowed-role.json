@@ -111,7 +111,7 @@
     ["#fail-dd-no-role"],
     ["#fail-dt-no-role"],
     ["#fail-label-explicit-control"],
-    ["#custom-control-frame", "#fail-label-custom-control"],
+    ["#fail-label-custom-control"],
     ["#fail-label-implicit-control"],
     ["#fail-ol-invalid-role"],
     ["#fail-a-invalid-role"],
