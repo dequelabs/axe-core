@@ -16,6 +16,31 @@ describe('dom.isModalOpen', () => {
     assert.isTrue(isModalOpen());
   });
 
+  it('returns true if aria-modal=true is uppercase', () => {
+    fixtureSetup('<div aria-modal="TRUE">Modal</div>');
+    assert.isTrue(isModalOpen());
+  });
+
+  it('returns true if aria-modal=true is mixed case', () => {
+    fixtureSetup('<div aria-modal="True">Modal</div>');
+    assert.isTrue(isModalOpen());
+  });
+
+  it('returns true if aria-modal=true has surrounding whitespace', () => {
+    fixtureSetup('<div aria-modal=" true ">Modal</div>');
+    assert.isTrue(isModalOpen());
+  });
+
+  it('returns undefined if there is a visible element with aria-modal=false', () => {
+    fixtureSetup('<div aria-modal="false">Modal</div>');
+    assert.isUndefined(isModalOpen());
+  });
+
+  it('returns undefined if aria-modal has no valid value', () => {
+    fixtureSetup('<div aria-modal="bogus">Modal</div>');
+    assert.isUndefined(isModalOpen());
+  });
+
   (dialogElSupport ? it : xit)(
     'returns true if there is a visible dialog element',
     () => {
