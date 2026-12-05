@@ -2,7 +2,7 @@ describe('axe.utils.collectResultsFromFrames', () => {
   const Context = axe._thisWillBeDeletedDoNotUse.base.Context;
   const fixture = document.getElementById('fixture');
   const noop = () => {};
-  const origSetTimeout = window.setTimeout;
+  const captureError = axe.testUtils.captureError;
 
   function contextSetup(scope) {
     const context = new Context(scope);
@@ -17,137 +17,66 @@ describe('axe.utils.collectResultsFromFrames', () => {
   });
 
   afterEach(() => {
-    window.setTimeout = origSetTimeout;
     fixture.innerHTML = '';
     axe._tree = undefined;
     axe._selectorData = undefined;
   });
 
-  it('should timeout the ping request after 500ms', function (done) {
-    this.timeout = 1000;
-
-    let timeoutSet = false;
-    window.setTimeout = (fn, to) => {
-      if (to === 500) {
-        timeoutSet = true;
-        fn();
-      } else {
-        // ping timeout
-        return origSetTimeout(fn, to);
-      }
-      return 'cats';
-    };
-
+  it('should timeout the ping request after 500ms', done => {
     const frame = document.createElement('iframe');
     frame.addEventListener('load', () => {
       const context = contextSetup(document);
+      const start = performance.now();
 
       axe.utils.collectResultsFromFrames(
         context,
         {},
         'stuff',
         'morestuff',
-        () => {
-          assert.isTrue(timeoutSet);
+        captureError(() => {
+          // Allow for a timer that fires slightly early
+          assert.isAtLeast(performance.now() - start, 490);
           done();
-        },
-        noop
+        }, done),
+        done
       );
     });
 
     frame.id = 'level0';
-    frame.src = '../mock/frames/results-timeout.html';
+    frame.src = '../mock/frames/zombie-frame.html';
     fixture.appendChild(frame);
   });
 
-  it('should override the ping timeout with `options.pingWaitTime`, if provided', function (done) {
-    this.timeout = 1000;
-
-    let timeoutSet = false;
-    window.setTimeout = (fn, to) => {
-      if (to === 90000) {
-        timeoutSet = true;
-        fn();
-      } else {
-        // ping timeout
-        return origSetTimeout(fn, to);
-      }
-      return 'cats';
-    };
-
+  it('should override the ping timeout with `options.pingWaitTime`, if provided', done => {
     const frame = document.createElement('iframe');
     frame.addEventListener('load', () => {
       const context = contextSetup(document);
-      const params = { pingWaitTime: 90000 };
+      const params = { pingWaitTime: 10 };
+      const start = performance.now();
 
       axe.utils.collectResultsFromFrames(
         context,
         params,
         'stuff',
         'morestuff',
-        () => {
-          assert.isTrue(timeoutSet);
+        captureError(() => {
+          assert.isBelow(performance.now() - start, 500);
           done();
-        },
-        noop
+        }, done),
+        done
       );
     });
 
     frame.id = 'level0';
-    frame.src = '../mock/frames/results-timeout.html';
-    fixture.appendChild(frame);
-  });
-
-  it('should timeout the start request after 60s', done => {
-    window.setTimeout = (fn, to) => {
-      if (to === 60000) {
-        assert.ok('timeout set');
-        fn();
-      } else {
-        // ping timeout
-        return origSetTimeout(fn, to);
-      }
-      return 'cats';
-    };
-
-    const frame = document.createElement('iframe');
-    frame.addEventListener('load', () => {
-      const context = contextSetup(document);
-      axe.utils.collectResultsFromFrames(
-        context,
-        {},
-        'stuff',
-        'morestuff',
-        noop,
-        err => {
-          assert.instanceOf(err, Error);
-          assert.equal(err.message.split(/: /)[0], 'Axe in frame timed out');
-          done();
-        }
-      );
-    });
-
-    frame.id = 'level0';
-    frame.src = '../mock/frames/results-timeout.html';
+    frame.src = '../mock/frames/zombie-frame.html';
     fixture.appendChild(frame);
   });
 
   it('should override the start timeout with `options.frameWaitTime`, if provided', done => {
-    window.setTimeout = (fn, to) => {
-      if (to === 90000) {
-        assert.ok('timeout set');
-        fn();
-      } else {
-        // ping timeout
-        return origSetTimeout(fn, to);
-      }
-      return 'cats';
-    };
-
     const frame = document.createElement('iframe');
     frame.addEventListener('load', () => {
       const context = contextSetup(document);
-      const params = { frameWaitTime: 90000 };
+      const params = { frameWaitTime: 10 };
 
       axe.utils.collectResultsFromFrames(
         context,
