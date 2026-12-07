@@ -2,21 +2,21 @@ describe('matches.hasNonNativeRole', () => {
   const hasNonNativeRole = axe.commons.matches.hasNonNativeRole;
   const queryFixture = axe.testUtils.queryFixture;
 
-  it('returns true if non-native role matches', () => {
+  it('returns true if explicit roles does not match implicit one', () => {
     const virtualNode = queryFixture(
       '<a href="#" id="target" role="button"></a>'
     );
     assert.isTrue(hasNonNativeRole(virtualNode, true));
   });
 
-  it('returns true if non-native role matches array', () => {
+  it('returns true for invalid explicit role', () => {
     const virtualNode = queryFixture(
-      '<button id="target" role="link"></button>'
+      '<a href="#" id="target" role="invalid"></a>'
     );
     assert.isTrue(hasNonNativeRole(virtualNode, true));
   });
 
-  it('returns true for element without a native role', () => {
+  it('returns true for element without a native role and an explicit one', () => {
     const virtualNode = queryFixture('<div id="target" role="button"></div>');
     assert.isTrue(hasNonNativeRole(virtualNode, true));
   });

@@ -28,6 +28,13 @@ describe('matches.nonNativeRole', () => {
     assert.isTrue(nonNativeRole(virtualNode, 'button'));
   });
 
+  it('returns true for custom element with element internals role and explicit role', () => {
+    const virtualNode = queryFixture(
+      '<testutils-element id="target" role="list"></testutils-element'
+    );
+    assert.isTrue(nonNativeRole(virtualNode, 'list'));
+  });
+
   it.skip('returns true if fallback role does not match the native role', () => {
     const virtualNode = queryFixture(
       '<button id="target" role="badRole radio"></button>'
