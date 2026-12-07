@@ -466,6 +466,52 @@ describe('label-content-name-mismatch tests', () => {
       assert.equal(axe._cache.get('fonts')[fontFamily].occurrences, 1);
     });
 
+    describe('parenthetical at the start of visible text', () => {
+      it('returns undefined when the label only matches without a leading parenthetical', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="download">(1) Download</button>'
+          )
+        );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+      });
+
+      it('returns undefined when the leading parenthetical is a separate text node', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="download"><span>(1)</span> Download</button>'
+          )
+        );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+      });
+
+      it('returns undefined for full-width parentheses at the start', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="download">（1）Download</button>'
+          )
+        );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+      });
+
+      it('returns undefined when the label only matches without parentheticals at both ends', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="download">(1) Download (PDF)</button>'
+          )
+        );
+        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+      });
+
+      it('returns false when the words after the parentheses still differ', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="download">(1) Upload</button>'
+          )
+        );
+      });
+    });
+
     describe('parenthetical in the middle of a text node', () => {
       it('returns false when the accessible name has a parenthetical the visible label leaves out', () => {
         assert.isFalse(

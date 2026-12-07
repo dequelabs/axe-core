@@ -148,13 +148,13 @@ describe('text.visible', () => {
     });
   });
 
-  describe('options.ignoreTrailingParentheticals', () => {
+  describe('options.ignoreEdgeParentheticals', () => {
     function visible(markup, options) {
       fixture.innerHTML = markup;
       const tree = axe.utils.getFlattenedTree(fixture);
       return visibleVirtual(tree[0], false, false, options);
     }
-    const options = { ignoreTrailingParentheticals: true };
+    const options = { ignoreEdgeParentheticals: true };
 
     it('keeps parentheticals when the option is not set', () => {
       assert.equal(
@@ -202,6 +202,41 @@ describe('text.visible', () => {
 
     it('keeps an unmatched closing parenthesis', () => {
       assert.equal(visible('Save changes)', options), 'Save changes)');
+    });
+
+    it('removes a parenthetical at the start of a text node', () => {
+      assert.equal(visible('(1) Download', options), 'Download');
+    });
+
+    it('removes a parenthetical that starts a text node in the middle of the text', () => {
+      assert.equal(
+        visible('Download <span>(PDF) report</span>', options),
+        'Download report'
+      );
+    });
+
+    it('removes a parenthetical preceded by leading whitespace', () => {
+      assert.equal(visible('  (1) Download', options), 'Download');
+    });
+
+    it('keeps the whitespace before a removed leading parenthetical', () => {
+      assert.equal(visible('<b>Save</b> (x)changes', options), 'Save changes');
+    });
+
+    it('removes nested parentheses at the start as one parenthetical', () => {
+      assert.equal(visible('((a) b) Download', options), 'Download');
+    });
+
+    it('removes full-width parentheses at the start', () => {
+      assert.equal(visible('（1）Download', options), 'Download');
+    });
+
+    it('removes a parenthetical at both the start and the end', () => {
+      assert.equal(visible('(1) Download (PDF)', options), 'Download');
+    });
+
+    it('keeps an unmatched opening parenthesis', () => {
+      assert.equal(visible('(Save changes', options), '(Save changes');
     });
   });
 
