@@ -28,9 +28,23 @@ describe('matches.hasNonNativeRole', () => {
     assert.isTrue(hasNonNativeRole(virtualNode, true));
   });
 
-  it.skip('returns true if fallback role does not match the native role', () => {
+  it('returns true for fallback roles', () => {
     const virtualNode = queryFixture(
-      '<button id="target" role="badRole radio"></button>'
+      '<button id="target" role="badrole radio"></button>'
+    );
+    assert.isTrue(hasNonNativeRole(virtualNode, true));
+  });
+
+  it('returns true if element has multiple explicit roles even if semantic role matches native role', () => {
+    const virtualNode = queryFixture(
+      '<button id="target" role="button radio"></button>'
+    );
+    assert.isTrue(hasNonNativeRole(virtualNode, true));
+  });
+
+  it('returns true if element has multiple element internal roles even if semantic role matches native role', () => {
+    const virtualNode = queryFixture(
+      '<testutils-element id="target" with-role="button list"></testutils-element'
     );
     assert.isTrue(hasNonNativeRole(virtualNode, true));
   });
@@ -42,13 +56,6 @@ describe('matches.hasNonNativeRole', () => {
 
   it('returns false if explicit role matches the native role', () => {
     const virtualNode = queryFixture('<ul id="target" role="list"></ul>');
-    assert.isFalse(hasNonNativeRole(virtualNode, true));
-  });
-
-  it.skip('returns false if fallback role matches the native role', () => {
-    const virtualNode = queryFixture(
-      '<button id="target" role="badRole button"></button>'
-    );
     assert.isFalse(hasNonNativeRole(virtualNode, true));
   });
 
