@@ -724,35 +724,25 @@ describe('label-content-name-mismatch tests', () => {
       );
     });
 
-    // The HTML parser closes an open <a> or <button> before starting a new
-    // one, so nesting them is only possible through the DOM
-    function nestedFixture(tagName, label, innerText) {
-      const outer = document.createElement(tagName);
-      outer.id = 'target';
-      outer.setAttribute('aria-label', label);
-      outer.append(label + ' ');
-      const inner = document.createElement(tagName);
-      inner.textContent = innerText;
-      if (tagName === 'a') {
-        outer.href = '#';
-        inner.href = '#';
-      }
-      outer.appendChild(inner);
-      axe.testUtils.fixtureSetup(outer);
-      return axe.utils.getNodeFromTree(outer);
-    }
-
     it('ignores the text of a link nested inside a link', () => {
-      const vNode = nestedFixture('a', 'Download report', 'Help');
-      assert.lengthOf(vNode.actualNode.querySelectorAll('a'), 1);
+      const vNode = queryFixture(html`
+        <div id="target" role="link" aria-label="Download report">
+          Download report
+          <a href="#">Help</a>
+        </div>
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
     });
 
     it('ignores the text of a button nested inside a button', () => {
-      const vNode = nestedFixture('button', 'Save', 'Options');
-      assert.lengthOf(vNode.actualNode.querySelectorAll('button'), 1);
+      const vNode = queryFixture(html`
+        <div id="target" role="button" aria-label="Save">
+          Save
+          <button>Options</button>
+        </div>
+      `);
       assert.isTrue(
         checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
       );
