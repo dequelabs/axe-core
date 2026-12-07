@@ -54,6 +54,16 @@ describe('matches.hasNonNativeRole', () => {
     assert.isFalse(hasNonNativeRole(virtualNode, true));
   });
 
+  it('returns false for multiple roles that all match implicit one', () => {
+    const virtualNode = queryFixture('<ul id="target" role="list list"></ul>');
+    assert.isFalse(hasNonNativeRole(virtualNode, true));
+  });
+
+  it('returns false for multiple roles that all match implicit one (case insensitive)', () => {
+    const virtualNode = queryFixture('<ul id="target" role="list LIST"></ul>');
+    assert.isFalse(hasNonNativeRole(virtualNode, true));
+  });
+
   it('returns false if explicit role matches the native role', () => {
     const virtualNode = queryFixture('<ul id="target" role="list"></ul>');
     assert.isFalse(hasNonNativeRole(virtualNode, true));
