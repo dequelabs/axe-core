@@ -80,6 +80,18 @@ describe('forms.isDisabled', () => {
             'is-disabled-custom',
             class extends HTMLElement {}
           );
+          customElements.define(
+            'is-disabled-form-associated-input',
+            class extends HTMLElement {
+              static formAssociated = true;
+              connectedCallback() {
+                if (!this.shadowRoot) {
+                  this.attachShadow({ mode: 'open' }).innerHTML =
+                    '<input id="shadow-input" value="Typed text">';
+                }
+              }
+            }
+          );
         }
       });
 
@@ -122,6 +134,33 @@ describe('forms.isDisabled', () => {
         `);
 
         assert.isFalse(isDisabled(vNode));
+      });
+
+      it('returns true for a disabled form-associated custom element with aria-disabled=false', () => {
+        const vNode = queryFixture(html`
+          <is-disabled-form-associated
+            id="target"
+            disabled
+            aria-disabled="false"
+            >Hello world</is-disabled-form-associated
+          >
+        `);
+
+        assert.isTrue(isDisabled(vNode));
+      });
+
+      // The input stays operable. isDisabled still inherits, as it does for a fieldset.
+      it('returns true for an input inside a disabled form-associated custom element', () => {
+        const vFixture = fixtureSetup(html`
+          <is-disabled-form-associated-input
+            disabled
+          ></is-disabled-form-associated-input>
+        `);
+        const target = vFixture.actualNode
+          .querySelector('is-disabled-form-associated-input')
+          .shadowRoot.querySelector('#shadow-input');
+
+        assert.isTrue(isDisabled(axe.utils.getNodeFromTree(target)));
       });
     });
   });

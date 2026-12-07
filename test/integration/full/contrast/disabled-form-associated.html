@@ -29,7 +29,7 @@
             connectedCallback() {
               if (!this.shadowRoot) {
                 this.attachShadow({ mode: 'open' }).innerHTML =
-                  '<span id="shadow-text" style="color:#cccccc;background:#ffffff">Shadow text</span>';
+                  '<slot></slot><span id="shadow-text" style="color:#cccccc;background:#ffffff">Shadow text</span>';
               }
             }
           }
@@ -37,6 +37,12 @@
         customElements.define(
           'cc-non-form-associated-control',
           class extends HTMLElement {}
+        );
+        customElements.define(
+          'cc-label-control',
+          class extends HTMLElement {
+            static formAssociated = true;
+          }
         );
       }
     </script>
@@ -68,6 +74,24 @@
       >
         Not form-associated
       </cc-non-form-associated-control>
+    </div>
+    <div id="label-fixture" style="background-color: #ffffff">
+      <label id="disabled-implicit-label" style="color: #cccccc">
+        Name
+        <cc-label-control disabled></cc-label-control>
+      </label>
+      <label id="enabled-implicit-label" style="color: #cccccc">
+        Name
+        <cc-label-control></cc-label-control>
+      </label>
+      <label
+        id="disabled-explicit-label"
+        for="explicit-disabled"
+        style="color: #cccccc"
+      >
+        Name
+      </label>
+      <cc-label-control id="explicit-disabled" disabled></cc-label-control>
     </div>
     <script src="/test/testutils.js"></script>
     <script src="disabled-form-associated.js"></script>
