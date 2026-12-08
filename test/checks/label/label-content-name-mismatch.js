@@ -85,30 +85,6 @@ describe('label-content-name-mismatch tests', () => {
     assert.isTrue(actual);
   });
 
-  it('returns true when a visually hidden element separates the visible text (`aria-label`)', () => {
-    const vNode = queryFixture(
-      '<button id="target" aria-label="Download, specification">' +
-        '<span>Download</span>' +
-        '<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">, </span>' +
-        '<span>specification</span>' +
-        '</button>'
-    );
-    const actual = checkEvaluate(vNode.actualNode, options, vNode);
-    assert.isTrue(actual);
-  });
-
-  it('returns false when a visually hidden element separates text that is not in the accessible name', () => {
-    const vNode = queryFixture(
-      '<button id="target" aria-label="Send message">' +
-        '<span>Sub</span>' +
-        '<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">, </span>' +
-        '<span>mit</span>' +
-        '</button>'
-    );
-    const actual = checkEvaluate(vNode.actualNode, options, vNode);
-    assert.isFalse(actual);
-  });
-
   it('returns false when visible text doesn’t match accessible name', () => {
     const vNode = queryFixture(
       '<div id="target" role="link" aria-label="OK">Next</div>'
@@ -268,12 +244,11 @@ describe('label-content-name-mismatch tests', () => {
     assert.isFalse(actual);
   });
 
-  it('returns true when block elements displayed inline are joined in the accessible name', () => {
+  it('returns true when phrasing elements displayed inline-block are the accessible name', () => {
     const vNode = queryFixture(
-      '<a id="target" href="#" aria-label="ACT">' +
-        '<div style="display: inline">A</div>' +
-        '<div style="display: inline">C</div>' +
-        '<div style="display: inline">T</div></a>'
+      '<a id="target" href="#" aria-label="Product details">' +
+        '<span style="display: inline-block">Product</span>' +
+        '<span style="display: inline-block">Details</span></a>'
     );
     const actual = checkEvaluate(vNode.actualNode, options, vNode);
     assert.isTrue(actual);

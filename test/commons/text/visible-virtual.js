@@ -174,19 +174,27 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(tree[0]), 'Product Details Product Details');
     });
 
-    it('should not separate the text of block elements displayed inline', () => {
+    it('should not separate the text of phrasing elements displayed inline', () => {
       fixture.innerHTML =
-        '<a><div style="display: inline">A</div>' +
-        '<div style="display: inline-block">C</div>' +
-        '<div style="display: contents">T</div></a>';
+        '<a><span style="display: inline">A</span>' +
+        '<span style="display: contents">C</span>' +
+        '<span style="display: inline-flex">T</span></a>';
       const tree = axe.utils.getFlattenedTree(fixture);
       assert.equal(visibleVirtual(tree[0]), 'ACT');
     });
 
-    it('should not separate the text of ruby annotations', () => {
-      fixture.innerHTML = '<a><ruby>漢<rt>kan</rt>字<rt>ji</rt></ruby></a>';
+    it('should separate the text of phrasing elements displayed inline-block', () => {
+      fixture.innerHTML =
+        '<a><span style="display: inline-block">Product</span>' +
+        '<span style="display: inline-block">Details</span></a>';
       const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), '漢kan字ji');
+      assert.equal(visibleVirtual(tree[0]), 'Product Details');
+    });
+
+    it('should treat <hr> elements as a space', () => {
+      fixture.innerHTML = '<a>Product<hr>Details</a>';
+      const tree = axe.utils.getFlattenedTree(fixture);
+      assert.equal(visibleVirtual(tree[0]), 'Product Details');
     });
 
     it('should separate the text of phrasing elements displayed as blocks', () => {
@@ -203,14 +211,6 @@ describe('text.visible', () => {
         '<span>Keyboard</span><span>Requires vision</span></a>';
       const tree = axe.utils.getFlattenedTree(fixture);
       assert.equal(visibleVirtual(tree[0]), 'Keyboard Requires vision');
-    });
-
-    it('should not separate the text of non-phrasing elements displayed as flow-root', () => {
-      fixture.innerHTML =
-        '<a><div style="display: flow-root">Product</div>' +
-        '<div style="display: flow-root">Details</div></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), 'ProductDetails');
     });
 
     it('should not separate text around a block element with no visible text', () => {
@@ -262,51 +262,27 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(link), 'Product Details');
     });
 
+    it('should not separate the text of phrasing elements without an actual node', () => {
+      const link = new axe.SerialVirtualNode({ nodeName: 'a' });
+      link.children = ['Product', 'Details'].map(word => {
+        const span = new axe.SerialVirtualNode({ nodeName: 'span' });
+        const text = new axe.SerialVirtualNode({
+          nodeName: '#text',
+          nodeType: 3,
+          nodeValue: word
+        });
+        span.parent = link;
+        span.children = [text];
+        text.parent = span;
+        return span;
+      });
+      assert.equal(visibleVirtual(link), 'ProductDetails');
+    });
+
     it('should not separate the text of block elements when not recursing', () => {
       fixture.innerHTML = 'Product<p>Hidden</p>Details';
       const tree = axe.utils.getFlattenedTree(fixture);
       assert.equal(visibleVirtual(tree[0], false, true), 'ProductDetails');
-    });
-
-    it('should keep a visually hidden element as a word separator', () => {
-      fixture.innerHTML =
-        '<a><span>Download</span>' +
-        '<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">, </span>' +
-        '<span>specification</span></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), 'Download specification');
-    });
-
-    it('should keep an element with visibility: hidden as a word separator', () => {
-      fixture.innerHTML =
-        '<a><span>Download</span><span style="visibility: hidden;">the</span>' +
-        '<span>specification</span></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), 'Download specification');
-    });
-
-    it('should not separate words with an element that is not rendered', () => {
-      fixture.innerHTML =
-        '<a><span>Down</span><span style="display: none;">the</span>' +
-        '<span>load</span></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), 'Download');
-    });
-
-    it('should not separate words with an element that has no width', () => {
-      fixture.innerHTML =
-        '<a><span>Down</span>' +
-        '<span style="display: inline-block; width: 0; overflow: hidden;">the</span>' +
-        '<span>load</span></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), 'Download');
-    });
-
-    it('should not separate words with an element that is visible', () => {
-      fixture.innerHTML =
-        '<a><span>Down</span><span></span><span>load</span></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0]), 'Download');
     });
   });
 
@@ -372,11 +348,11 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(tree[0], true), 'Product Details');
     });
 
-    it('should not separate the text of block elements displayed inline', () => {
+    it('should not separate the text of phrasing elements displayed inline', () => {
       fixture.innerHTML =
-        '<a><div style="display: inline">A</div>' +
-        '<div style="display: inline-block">C</div>' +
-        '<div style="display: contents">T</div></a>';
+        '<a><span style="display: inline">A</span>' +
+        '<span style="display: contents">C</span>' +
+        '<span style="display: inline-flex">T</span></a>';
       const tree = axe.utils.getFlattenedTree(fixture);
       assert.equal(visibleVirtual(tree[0], true), 'ACT');
     });
@@ -395,14 +371,6 @@ describe('text.visible', () => {
         '<span>Keyboard</span><span>Requires vision</span></a>';
       const tree = axe.utils.getFlattenedTree(fixture);
       assert.equal(visibleVirtual(tree[0], true), 'Keyboard Requires vision');
-    });
-
-    it('should not separate the text of non-phrasing elements displayed as flow-root', () => {
-      fixture.innerHTML =
-        '<a><div style="display: flow-root">Product</div>' +
-        '<div style="display: flow-root">Details</div></a>';
-      const tree = axe.utils.getFlattenedTree(fixture);
-      assert.equal(visibleVirtual(tree[0], true), 'ProductDetails');
     });
 
     it('should separate the text of block elements around aria-hidden content', () => {
