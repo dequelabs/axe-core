@@ -39,14 +39,14 @@ describe('forms.isFormAssociated', () => {
 
   it('uses serialized labels when no definition is available', () => {
     const vNode = new axe.SerialVirtualNode({ nodeName: 'custom-input' });
-    vNode.elementInternals = { labels: [] };
+    vNode.elementInternals = { labels: [document.createElement('label')] };
 
     assert.isTrue(isFormAssociated(vNode));
   });
 
   it('uses serialized internals over an unrelated local definition', () => {
     const vNode = new axe.SerialVirtualNode({ nodeName: 'testutils-element' });
-    vNode.elementInternals = { labels: [] };
+    vNode.elementInternals = { labels: [document.createElement('label')] };
 
     assert.isTrue(isFormAssociated(vNode));
   });

@@ -38,7 +38,7 @@ describe('aria-allowed-role virtual-rule', () => {
 
     assert.throws(() => {
       axe.runVirtualRule('aria-allowed-role', label, { debug: true });
-    }, 'Cannot resolve id references for non-DOM nodes');
+    }, 'Cannot resolve explicit label reference for non-DOM nodes');
   });
 
   it('fails a disallowed role on a label with a serialized button', () => {

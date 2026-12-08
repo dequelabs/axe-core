@@ -55,6 +55,16 @@ describe('matches.hasLabelControl', () => {
     assert.isTrue(hasLabelControl(vNode, false));
   });
 
+  it('finds an exact ID containing a space', () => {
+    const vNode = queryFixture(html`
+      <label id="target" for="first second"></label>
+      <input id="first" />
+      <input id="first second" />
+    `);
+
+    assert.isTrue(hasLabelControl(vNode, true));
+  });
+
   it('includes a control assigned to a slot inside a label', () => {
     const vNode = queryFixture(html`
       <div>
