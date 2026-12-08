@@ -510,6 +510,7 @@ const spec3: axe.SerialDqElement = axe.utils.nodeSerializer.dqElmToSpec(
 axe.commons.aria.getRoleType('img');
 axe.commons.dom.isFocusable(document.body);
 axe.commons.dom.isNativelyFocusable(document.body);
+const isVisible: boolean = axe.commons.dom.isVisibleOnScreen(document.body);
 axe.commons.dom.getNodeGrid(document.body);
 axe.commons.text.accessibleText(document.body);
 
