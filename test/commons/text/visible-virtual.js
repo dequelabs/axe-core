@@ -183,6 +183,15 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(tree[0]), 'ACT');
     });
 
+    it('should not separate the text of non-phrasing elements displayed inline', () => {
+      fixture.innerHTML =
+        '<a><div style="display: inline">A</div>' +
+        '<div style="display: inline">C</div>' +
+        '<div style="display: inline">T</div></a>';
+      const tree = axe.utils.getFlattenedTree(fixture);
+      assert.equal(visibleVirtual(tree[0]), 'ACT');
+    });
+
     it('should separate the text of phrasing elements displayed inline-block', () => {
       fixture.innerHTML =
         '<a><span style="display: inline-block">Product</span>' +
@@ -353,6 +362,15 @@ describe('text.visible', () => {
         '<a><span style="display: inline">A</span>' +
         '<span style="display: contents">C</span>' +
         '<span style="display: inline-flex">T</span></a>';
+      const tree = axe.utils.getFlattenedTree(fixture);
+      assert.equal(visibleVirtual(tree[0], true), 'ACT');
+    });
+
+    it('should not separate the text of non-phrasing elements displayed inline', () => {
+      fixture.innerHTML =
+        '<a><div style="display: inline">A</div>' +
+        '<div style="display: inline">C</div>' +
+        '<div style="display: inline">T</div></a>';
       const tree = axe.utils.getFlattenedTree(fixture);
       assert.equal(visibleVirtual(tree[0], true), 'ACT');
     });

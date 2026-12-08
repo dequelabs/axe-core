@@ -72,6 +72,15 @@ describe('text.subtreeText', () => {
     assert.equal(subtreeText(fixture), 'foobar');
   });
 
+  it('does not add spacing around non-phrasing elements displayed inline', () => {
+    fixtureSetup(
+      '<div style="display: inline">foo</div>' +
+        '<div style="display: inline">bar</div>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foobar');
+  });
+
   it('adds spacing around br and hr elements', () => {
     fixtureSetup('foo<br>bar<hr>baz');
     const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
