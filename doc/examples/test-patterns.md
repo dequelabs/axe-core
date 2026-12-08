@@ -62,7 +62,7 @@ describe('options.ignoredTags', function () {
     const vNode = queryFixture(
       html`<article id="target" role="button"></article>`
     );
-    assert.isFalse(evaluate.call(checkContext, null, {}, vNode));
+    assert.isFalse(evaluate.call(checkContext, vNode.actualNode, {}, vNode));
     assert.deepEqual(checkContext._data, ['button']);
   });
 
@@ -71,7 +71,9 @@ describe('options.ignoredTags', function () {
       html`<article id="target" role="button"></article>`
     );
     const options = { ignoredTags: ['article'] };
-    assert.isTrue(evaluate.call(checkContext, null, options, vNode));
+    assert.isTrue(
+      evaluate.call(checkContext, vNode.actualNode, options, vNode)
+    );
     assert.isNull(checkContext._data);
   });
 });

@@ -21,7 +21,7 @@
 
 - **Package manager:** pnpm only, pinned via `packageManager` in `package.json`. Never use Corepack; it is deprecated and removed in Node 25+.
 - **Formatting:** Run `pnpm run fmt` (Prettier) and `pnpm run eslint` before every commit.
-- **Testing:** 100% coverage goal. Run `pnpm test` before completion. Behavior-changing PRs need unit and integration tests where applicable; see `doc/code-submission-guidelines.md` for exceptions.
+- **Testing:** 100% coverage goal. Run `pnpm run build`, then `pnpm test`, before completion, plus the matching command in `doc/pull-request-checklist.md` for changes under `test/integration/full/` or `test/aria-practices/`. Behavior-changing PRs need unit and integration tests where applicable; see `doc/code-submission-guidelines.md` for exceptions.
 - **Commits:** Angular commit convention is mandatory, and non-conforming commits are rejected (§3).
 - **Issues:** Tracked in [GitHub Issues](https://github.com/dequelabs/axe-core/issues).
 
@@ -68,7 +68,7 @@ Prefer direct file paths for imports within `core/utils` and `commons`; the `cor
 - **Partial trees:** A guard for a partial tree, such as a subtree passed to `axe.setup()`, never defaults to a state that skips checks. If the root can't be reached, don't assume the element is hidden.
 - **Nodes outside the Virtual Tree:** Helpers can receive one, such as from a closed shadow root. Log a fixed message with `log()` (`lib/core/log.js`), without the node or its content, and return an empty result rather than throwing.
 - **Untrusted input:** Frame messages are untrusted. The default messenger's `message-handler.js` checks origin, sending window and that the message ID is new, `parseMessage` checks only the envelope, and a custom `axe.frameMessenger()` skips both. So each message topic and reply handler validates its own payload.
-- **Unreachable states:** Don't add guards for states axe never sees, such as detached nodes.
+- **Unreachable states:** Don't add guards for states axe never sees, such as detached nodes. This doesn't cover validating untrusted input such as frame messages.
 - **Loops and size:** Hoist invariant work out of loops, and split oversized files.
 
 ### Where the Fix Lives

@@ -53,7 +53,7 @@ Axe-core
 
 Which functions can be imported and how they can be imported depends on where you are trying to import them from. The following is a list of directories and their import restrictions:
 
-- `standards` - Shouldn't use imports as they are just hard coded data objects.
+- `standards` - Data files shouldn't use imports as they are just hard coded data objects. Only `standards/index.js` imports, to merge them.
 - `core/utils` - Can import other `core/utils`, `core`, `core/base`, or `standards` functions by direct file path (no import from index files).
 - `core/public` - Can import other `core/public` by direct file path, or any import allowed by `core/utils` by direct file path.
 - `core/imports` - The only files allowed to import from node modules, but shouldn't import from any other directory.
