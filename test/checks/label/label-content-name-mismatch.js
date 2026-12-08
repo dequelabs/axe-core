@@ -414,15 +414,6 @@ describe('label-content-name-mismatch tests', () => {
         assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
-      it('returns undefined when a parenthetical ends a text node in the middle of the label', () => {
-        assert.isUndefined(
-          evaluate(
-            '<button id="target" aria-label="Delete items">Delete <span>(3)</span> items</button>'
-          )
-        );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
-      });
-
       it('returns undefined for nested parentheses', () => {
         assert.isUndefined(
           evaluate(
@@ -461,6 +452,16 @@ describe('label-content-name-mismatch tests', () => {
       assert.isFalse(
         evaluate(
           `<button id="target" aria-label="Cancel" style="font-family: ${fontFamily}">Save</button>`
+        )
+      );
+      assert.equal(axe._cache.get('fonts')[fontFamily].occurrences, 1);
+    });
+
+    it('checks icon ligatures once per text node when a parenthetical is left out', () => {
+      const fontFamily = 'lcnm-parenthetical-single-pass-font';
+      assert.isUndefined(
+        evaluate(
+          `<button id="target" aria-label="Save" style="font-family: ${fontFamily}">Save (draft)</button>`
         )
       );
       assert.equal(axe._cache.get('fonts')[fontFamily].occurrences, 1);
@@ -512,7 +513,31 @@ describe('label-content-name-mismatch tests', () => {
       });
     });
 
-    describe('parenthetical in the middle of a text node', () => {
+    describe('parenthetical in the middle of the label', () => {
+      it('returns false when the parenthetical is in its own element', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Delete items">Delete <span>(3)</span> items</button>'
+          )
+        );
+      });
+
+      it('returns false when an element in the middle of the label starts with a parenthetical', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Download report">Download <span>(PDF) report</span></button>'
+          )
+        );
+      });
+
+      it('returns false when an element in the middle of the label ends with a parenthetical', () => {
+        assert.isFalse(
+          evaluate(
+            '<button id="target" aria-label="Download report"><span>Download (PDF)</span> report</button>'
+          )
+        );
+      });
+
       it('returns false when the accessible name has a parenthetical the visible label leaves out', () => {
         assert.isFalse(
           evaluate(
