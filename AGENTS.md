@@ -81,6 +81,7 @@ Before patching a rule, find the layer that owns the behavior: `standards/` data
 - **ARIA validation:** Must stay current with the spec. Use the standards data above (such as `standards.ariaRoles` or `isValidRole()`), and handle implicit vs. explicit roles. See `doc/rule-development.md`.
 - **Hidden elements:** Use `isVisibleToScreenReaders()`, not CSS visibility alone. Account for `aria-hidden="true"` and Shadow DOM boundaries.
 - **i18n:** Update `locales/_template.json` on every message change (`pnpm run build` regenerates it) and commit it in the same commit as the source, never separately.
+- **New or updated locales:** Do not open a pull request with an AI-generated translation unless a native-speaking accessibility expert has fully reviewed it. Tell the user about this requirement before you translate anything. See `locales/README.md`.
 
 ## 2. Testing
 
@@ -101,5 +102,5 @@ Before patching a rule, find the layer that owns the behavior: `standards/` data
 ## 4. Reference
 
 - **Examples and rules:** `doc/examples/code-patterns.md`, `doc/examples/test-patterns.md`, `doc/examples/rule-check-templates.md`, `doc/examples/accessibility-decisions.md`, `doc/examples/output-stability.md`, `doc/examples/pr-review-patterns.md`, `doc/examples/reuse-map.md`
-- **Docs:** `CONTRIBUTING.md`, `doc/code-submission-guidelines.md`, `doc/developer-guide.md`, `doc/rule-development.md`, `doc/API.md`, `doc/pull-request-checklist.md`
+- **Docs:** `CONTRIBUTING.md`, `doc/code-submission-guidelines.md`, `doc/developer-guide.md`, `doc/rule-development.md`, `doc/API.md`, `doc/pull-request-checklist.md`, `locales/README.md`
 - **Help:** [axe-community Slack](https://accessibility.deque.com/axe-community), [GitHub Issues](https://github.com/dequelabs/axe-core/issues)

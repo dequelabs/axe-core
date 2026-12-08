@@ -20,6 +20,8 @@ With axe-core, you can find **on average 57% of WCAG issues automatically**. Add
 
 To catch bugs earlier in the development cycle we recommend using the [axe-linter vscode extension](https://marketplace.visualstudio.com/items?itemName=deque-systems.vscode-axe-linter). To improve test coverage even further we recommend the [intelligent guided tests](https://www.youtube.com/watch?v=AtsX0dPCG_4&feature=youtu.be&ab_channel=DequeSystems) in the [axe Extension](https://www.deque.com/axe/browser-extensions/).
 
+If you build with an AI coding agent, the [Axe MCP Server](https://docs.deque.com/devtools-server/4.0.0/en/axe-mcp-server) gives your agent the official axe-core rules to scan with as it works. It's free to use, built by the team that maintains axe-core. Paid tiers extend it with advanced rules, automated Intelligent Guided Tests, and shared configuration across teams and organizations.
+
 ## Getting started
 
 First download the package:
@@ -105,7 +107,7 @@ Axe can be built using your local language. To do so, a localization file must b
 
 This will create a new build for axe, called `axe.<lang>.js` and `axe.<lang>.min.js`. If you want to build all localized versions, simply pass in `--all-lang` instead. If you want to build multiple localized versions (but not all of them), you can pass in a comma-separated list of languages to the `--lang` flag, like `--lang=nl,ja`.
 
-To create a new translation for axe, start by running `pnpm run translate -- --lang=<langcode>`. This will create a json file in the `./locales` directory, with the default English text in it for you to translate. Alternatively, you could copy `./locales/_template.json`. We welcome any localization for axe-core. For details on how to contribute, see the Contributing section below. For details on the message syntax, see [Check Message Template](/doc/check-message-template.md).
+To create a new translation for axe, start by running `pnpm run translate -- --lang=<langcode>`. This will create a json file in the `./locales` directory, with the default English text in it for you to translate. Alternatively, you could copy `./locales/_template.json`. We welcome any localization for axe-core. New locales need a review by a native-speaking accessibility expert before we can accept them; see [locales/README.md](locales/README.md). For details on how to contribute, see the Contributing section below. For details on the message syntax, see [Check Message Template](/doc/check-message-template.md).
 
 To update an existing translation file, re-run `pnpm run translate -- --lang=<langcode>`. This will add new messages used in English and remove messages which were not used in English.
 
