@@ -53,7 +53,7 @@
 <a id="pass12" href="#" aria-label="deque are great">
   deque <span class="clip-path-hidden">labs</span> are great
 </a>
-<button id="pass22" aria-label="Download (PDF) report">
+<button id="pass24" aria-label="Download (PDF) report">
   Download (PDF) report
 </button>
 <button id="pass14" aria-label="download (pdf)">Download</button>
@@ -70,7 +70,23 @@
 <a id="pass21" href="#" aria-label="Acme Widget"
   >Acme Widget<sup aria-hidden="true">™</sup></a
 >
-<button id="pass23" aria-label="Notifications (3)">3</button>
+<ul role="tree">
+  <li id="pass22" role="treeitem" aria-label="Documents">
+    <span>Documents</span>
+    <ul role="group">
+      <li role="treeitem">Reports</li>
+    </ul>
+  </li>
+</ul>
+<ul role="menu">
+  <li id="pass23" role="menuitem" aria-label="File">
+    File
+    <ul role="menu">
+      <li role="menuitem">New</li>
+    </ul>
+  </li>
+</ul>
+<button id="pass25" aria-label="Notifications (3)">3</button>
 
 <!-- Fail -->
 <div id="fail1" role="link" aria-label="OK">Next</div>
@@ -95,8 +111,27 @@
 <a id="fail9" href="#" aria-label="deque labs are great">
   deque <span class="visually-hidden">labs</span> are great
 </a>
-<button id="fail10" aria-label="Delete (3) items">Delete items</button>
-<button id="fail11" aria-label="Delete items">Delete (3) items</button>
+<ul role="tree">
+  <li id="fail10" role="treeitem" aria-label="Folders">
+    <span>Documents</span>
+    <ul role="group">
+      <li role="treeitem">Report</li>
+    </ul>
+  </li>
+</ul>
+<ul role="tree">
+  <li id="fail11" role="treeitem" aria-label="Report">Quarterly summary</li>
+</ul>
+<ul role="tree">
+  <li id="fail12" role="treeitem" aria-label="Documents">
+    Documents
+    <ul role="group">
+      <li>Loose text</li>
+    </ul>
+  </li>
+</ul>
+<button id="fail13" aria-label="Delete (3) items">Delete items</button>
+<button id="fail14" aria-label="Delete items">Delete (3) items</button>
 
 <!-- incomplete -->
 <button id="incomplete1" aria-label="comet">☄️</button>
