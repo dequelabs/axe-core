@@ -828,7 +828,8 @@
       "fail": "Text inside the element is not included in the accessible name",
       "incomplete": {
         "default": "Unable to determine if the visible text is part of the accessible name",
-        "valueText": "Text inside the element may be value text rather than a label"
+        "valueText": "Text inside the element may be value text rather than a label",
+        "parenthetical": "Unable to determine if text in parentheses is part of the visible label"
       }
     },
     "multiple-label": {
