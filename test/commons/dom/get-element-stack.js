@@ -858,6 +858,166 @@ describe('dom.getElementStack', () => {
       const stack = mapToIDs(getElementStack(target));
       assert.deepEqual(stack, ['target', '2', '1', 'fixture']);
     });
+
+    describe('positioned floats', () => {
+      // CSS 2.1 Appendix E: step 5 only applies to non-positioned floats,
+      // positioned floats are painted with the positioned elements in step 8
+      // @see https://www.w3.org/TR/CSS2/zindex.html
+
+      it('should sort a positioned float with its positioned ancestors', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div id="2" style="overflow: hidden;">
+              <div
+                id="3"
+                style="position: relative; float: left; width: 200px;"
+              >
+                <span id="target">text</span>
+              </div>
+            </div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['target', '3', '2', '1', 'fixture']);
+      });
+
+      it('should sort a positioned float with z-index: 0 with its positioned ancestors', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div id="2" style="overflow: hidden;">
+              <div
+                id="3"
+                style="position: relative; z-index: 0; float: left; width: 200px;"
+              >
+                <span id="target">text</span>
+              </div>
+            </div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['target', '3', '2', '1', 'fixture']);
+      });
+
+      it('should sort a positioned float above an earlier positioned sibling', () => {
+        fixture.innerHTML = html`
+          <div
+            id="1"
+            style="position: absolute; top: 0; left: 0; width: 200px; height: 50px;"
+          ></div>
+          <div
+            id="2"
+            style="position: relative; float: left; width: 200px; height: 50px;"
+          >
+            <span id="target">text</span>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['target', '2', '1']);
+      });
+
+      it('should sort a positioned float above a later non-positioned float', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div
+              id="2"
+              style="position: relative; float: left; width: 200px; height: 50px;"
+            >
+              <span id="target">text</span>
+            </div>
+            <div
+              id="3"
+              style="float: left; margin-left: -200px; width: 200px; height: 50px;"
+            ></div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['target', '2', '3']);
+      });
+
+      it('should sort a positioned float below a later positioned sibling', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div
+              id="2"
+              style="position: relative; float: left; width: 200px; height: 50px;"
+            >
+              <span id="target">text</span>
+            </div>
+            <div
+              id="3"
+              style="position: absolute; top: 0; left: 0; width: 200px; height: 50px;"
+            ></div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['3', 'target', '2']);
+      });
+
+      it('should sort a positioned float with positive z-index above a later positioned sibling', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div
+              id="2"
+              style="position: relative; z-index: 1; float: left; width: 200px; height: 50px;"
+            >
+              <span id="target">text</span>
+            </div>
+            <div
+              id="3"
+              style="position: absolute; top: 0; left: 0; width: 200px; height: 50px;"
+            ></div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['target', '2', '3']);
+      });
+
+      it('should still sort a non-positioned float above its ancestors', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div id="2" style="overflow: hidden;">
+              <div id="3" style="float: left; width: 200px;">
+                <span id="target">text</span>
+              </div>
+            </div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['target', '3', '2', '1', 'fixture']);
+      });
+
+      it('should still sort a non-positioned float below a later positioned sibling', () => {
+        fixture.innerHTML = html`
+          <div id="1" style="position: relative;">
+            <div id="2" style="float: left; width: 200px; height: 50px;">
+              <span id="target">text</span>
+            </div>
+            <div
+              id="3"
+              style="position: absolute; top: 0; left: 0; width: 200px; height: 50px;"
+            ></div>
+          </div>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        const target = fixture.querySelector('#target');
+        const stack = mapToIDs(getElementStack(target));
+        assert.deepEqual(stack, ['3', 'target', '2']);
+      });
+    });
   });
 
   it('should return elements beneath a fixed element', () => {

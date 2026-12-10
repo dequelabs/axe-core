@@ -580,3 +580,42 @@ Hello world</textarea>
   value="hello"
   style="background: #fff; color: #eee"
 />
+
+<!-- positioned floats are painted with positioned elements (CSS 2.1 Appendix E step 8), not below their positioned ancestors -->
+<div style="position: relative; background: #fff">
+  <div style="overflow: hidden">
+    <div
+      style="position: relative; float: left; width: 300px; background: #eee"
+    >
+      <p id="pass31" style="color: #333; margin: 4px">
+        Positioned float, dark text on light background
+      </p>
+    </div>
+  </div>
+</div>
+<div style="position: relative">
+  <div style="height: 40px">
+    <div style="position: relative; float: left">
+      <p id="fail17" style="margin: 0; color: #fff; background: #eb704d">
+        Positioned float, bad contrast
+      </p>
+    </div>
+  </div>
+</div>
+<div style="position: relative; overflow: hidden">
+  <div style="position: relative; float: left; width: 300px; background: #eee">
+    <p id="canttell27" style="color: #333; margin: 4px">
+      Positioned float overlapped by a later positioned element
+    </p>
+  </div>
+  <div
+    style="
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.1);
+    "
+  ></div>
+</div>
