@@ -5,7 +5,10 @@ describe('text.subtreeText', () => {
   it('concatinated the accessible name for child elements', () => {
     fixtureSetup('<span>foo</span> <span>bar</span> <span>baz</span>');
     const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
-    assert.equal(subtreeText(fixture), 'foo bar baz');
+    assert.equal(
+      axe.commons.text.sanitize(subtreeText(fixture)),
+      'foo bar baz'
+    );
   });
 
   it('returns `` when the element is not named from contents', () => {
@@ -30,6 +33,61 @@ describe('text.subtreeText', () => {
     fixtureSetup(`<a>foo</a><b>bar</b><i>baz</i><s>fizz</s><u>buzz</u>`);
     const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
     assert.equal(subtreeText(fixture), 'foobarbazfizzbuzz');
+  });
+
+  it('adds spacing around phrasing elements displayed as blocks', () => {
+    fixtureSetup(
+      '<span style="display: block">foo</span>' +
+        '<b style="display: list-item">bar</b>' +
+        '<i style="display: table-cell">baz</i>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foo bar baz ');
+  });
+
+  it('adds spacing around the items of a flex column', () => {
+    fixtureSetup(
+      '<button style="display: flex; flex-direction: column">' +
+        '<span>Keyboard</span><span>Requires vision</span></button>'
+    );
+    const button = axe.commons.dom.queryDom(axe._tree, 'button')[0];
+    assert.equal(subtreeText(button), 'Keyboard Requires vision ');
+  });
+
+  it('adds spacing around phrasing elements displayed inline-block', () => {
+    fixtureSetup(
+      '<span style="display: inline-block">foo</span>' +
+        '<span style="display: inline-block">bar</span>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foo bar ');
+  });
+
+  it('does not add spacing around phrasing elements displayed inline-flex', () => {
+    fixtureSetup(
+      '<span style="display: inline-flex">foo</span>' +
+        '<span style="display: inline-flex">bar</span>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foobar');
+  });
+
+  it('does not add spacing around non-phrasing elements displayed inline', () => {
+    fixtureSetup(
+      '<div style="display: inline">foo</div>' +
+        '<div style="display: inline">bar</div>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foobar');
+  });
+
+  it('adds spacing around br and hr elements', () => {
+    fixtureSetup('foo<br>bar<hr>baz');
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(
+      axe.commons.text.sanitize(subtreeText(fixture)),
+      'foo bar baz'
+    );
   });
 
   it('returns `` for embedded content', () => {
