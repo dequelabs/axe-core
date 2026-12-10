@@ -136,6 +136,19 @@ describe('label-content-name-mismatch tests', () => {
     assert.isTrue(actual);
   });
 
+  it('returns true when a visually hidden element separates the visible text', () => {
+    const vNode = queryFixture(
+      '<label id="uploadLabel">Upload a file</label>' +
+        '<button id="target" type="button" aria-labelledby="uploadLabel uploadComma target">' +
+        '<span style="display: block;">No file chosen</span>' +
+        '<span id="uploadComma" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">, </span>' +
+        '<span style="display: block;">Choose file</span>' +
+        '</button>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
   it('returns false when visible text doesn’t match accessible name', () => {
     const vNode = queryFixture(
       '<div id="target" role="link" aria-label="OK">Next</div>'
@@ -263,6 +276,82 @@ describe('label-content-name-mismatch tests', () => {
   it('returns true when text contains <br/>', () => {
     const vNode = queryFixture(
       '<button id="target" aria-label="button label">button<br>label</button>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns true when adjacent block elements are the accessible name (`aria-labelledby`)', () => {
+    const vNode = queryFixture(
+      '<a id="target" href="#" aria-labelledby="content">' +
+        '<div id="content"><p>Product</p><p>Details</p></div></a>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns true when adjacent block elements are the accessible name (`aria-label`)', () => {
+    const vNode = queryFixture(
+      '<a id="target" href="#" aria-label="Product details">' +
+        '<h3>Product</h3><p>Details</p></a>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns false when adjacent block elements are joined in the accessible name', () => {
+    const vNode = queryFixture(
+      '<a id="target" href="#" aria-label="ProductDetails">' +
+        '<p>Product</p><p>Details</p></a>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isFalse(actual);
+  });
+
+  it('returns true when phrasing elements displayed inline-block are the accessible name', () => {
+    const vNode = queryFixture(
+      '<a id="target" href="#" aria-label="Product details">' +
+        '<span style="display: inline-block">Product</span>' +
+        '<span style="display: inline-block">Details</span></a>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns true when the items of a flex column are the accessible name (`aria-label`)', () => {
+    const vNode = queryFixture(
+      '<button id="target" aria-label="Keyboard Requires vision"' +
+        ' style="display: flex; flex-direction: column">' +
+        '<span>Keyboard</span><span>Requires vision</span></button>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns true when the items of a flex column are the accessible name (`aria-labelledby`)', () => {
+    const vNode = queryFixture(
+      '<button id="target" aria-labelledby="target"' +
+        ' style="display: flex; flex-direction: column">' +
+        '<span>Keyboard</span><span>Requires vision</span></button>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns false when the items of a flex column are joined in the accessible name', () => {
+    const vNode = queryFixture(
+      '<button id="target" aria-label="KeyboardRequires vision"' +
+        ' style="display: flex; flex-direction: column">' +
+        '<span>Keyboard</span><span>Requires vision</span></button>'
+    );
+    const actual = checkEvaluate(vNode.actualNode, options, vNode);
+    assert.isFalse(actual);
+  });
+
+  it('returns true when adjacent block elements in shadow DOM are the accessible name', () => {
+    const vNode = queryShadowFixture(
+      '<a id="target" href="#" aria-label="Product details"><span id="shadow"></span></a>',
+      '<p>Product</p><p>Details</p>'
     );
     const actual = checkEvaluate(vNode.actualNode, options, vNode);
     assert.isTrue(actual);
@@ -477,12 +566,48 @@ describe('label-content-name-mismatch tests', () => {
       });
     });
 
-    it('keeps numbers that are outside the basic digits', () => {
+    ['™', '℠', '℡', '№', '℃', 'ⓐ', '₨'].forEach(symbol => {
+      it(`ignores ${symbol} even though NFKD turns it into letters`, () => {
+        const vNode = queryFixture(
+          `<button id="target" aria-label="acme widget">Acme Widget${symbol}</button>`
+        );
+        const actual = checkEvaluate(vNode.actualNode, options, vNode);
+        assert.isTrue(actual);
+      });
+    });
+
+    it('ignores ™ in an aria-hidden superscript', () => {
+      const vNode = queryFixture(
+        '<a id="target" href="#" aria-label="Acme Widget"><em>Acme Widget<sup aria-hidden="true">™</sup></em></a>'
+      );
+      const actual = checkEvaluate(vNode.actualNode, options, vNode);
+      assert.isTrue(actual);
+    });
+
+    it('ignores № before a number', () => {
+      const vNode = queryFixture(
+        '<button id="target" aria-label="order 5">Order №5</button>'
+      );
+      const actual = checkEvaluate(vNode.actualNode, options, vNode);
+      assert.isTrue(actual);
+    });
+
+    it('ignores numbers that are symbols', () => {
       const vNode = queryFixture(
         '<button id="target" aria-label="items">⓫ items</button>'
       );
       const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
+      assert.isTrue(actual);
+    });
+
+    ['①', '❶', '1\uFE0F\u20E3'].forEach(number => {
+      it(`passes when ${number} is written as a digit in the name`, () => {
+        const vNode = queryFixture(
+          `<div role="link" id="target" aria-label="1 notification">${number} notification</div>`
+        );
+        const actual = checkEvaluate(vNode.actualNode, options, vNode);
+        assert.isTrue(actual);
+      });
     });
 
     it('treats a keycap emoji as non-text content', () => {
@@ -585,6 +710,195 @@ describe('label-content-name-mismatch tests', () => {
         vNode
       );
       assert.isFalse(actual);
+    });
+  });
+
+  describe('nested widget content', () => {
+    const treeHtml = html`
+      <ul role="tree">
+        <li id="target" role="treeitem" aria-label="Documents">
+          <span>Documents</span>
+          <ul role="group">
+            <li role="treeitem">Reports</li>
+          </ul>
+        </li>
+      </ul>
+    `;
+
+    it('returns true for a treeitem whose nested group holds child treeitems', () => {
+      const vNode = queryFixture(treeHtml);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('returns false for the same treeitem when excludedDescendantRoleTypesFromLabel is empty', () => {
+      const vNode = queryFixture(treeHtml);
+      assert.isFalse(
+        checkEvaluate.call(
+          checkContext,
+          vNode.actualNode,
+          { excludedDescendantRoleTypesFromLabel: [] },
+          vNode
+        )
+      );
+    });
+
+    it("returns false when a treeitem's own text is not in its name", () => {
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Folders">
+            <span>Documents</span>
+            <ul role="group">
+              <li role="treeitem">Report</li>
+            </ul>
+          </li>
+        </ul>
+      `);
+      assert.isFalse(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('returns true when no visible text remains outside the nested group', () => {
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Docs">
+            <ul role="group">
+              <li role="treeitem">Report</li>
+            </ul>
+          </li>
+        </ul>
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the text of a button inside a gridcell', () => {
+      const vNode = queryFixture(html`
+        <div role="grid">
+          <div role="row">
+            <div id="target" role="gridcell" aria-label="Row 1">
+              Row 1
+              <button>Edit</button>
+            </div>
+          </div>
+        </div>
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the text of a submenu inside a menuitem', () => {
+      const vNode = queryFixture(html`
+        <ul role="menu">
+          <li id="target" role="menuitem" aria-label="File">
+            File
+            <ul role="menu">
+              <li role="menuitem">New</li>
+            </ul>
+          </li>
+        </ul>
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the options of a native select inside a widget', () => {
+      const vNode = queryFixture(html`
+        <div id="target" role="button" aria-label="Size">
+          Size
+          <select>
+            <option>Small</option>
+            <option>Large</option>
+          </select>
+        </div>
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('still counts the text of a nested group that holds no widgets', () => {
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Documents">
+            Documents
+            <ul role="group">
+              <li>Loose text</li>
+            </ul>
+          </li>
+        </ul>
+      `);
+      assert.isFalse(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('still counts the text of a nested list in a treeitem', () => {
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Documents">
+            Documents
+            <div role="list"><div role="listitem">Extra</div></div>
+          </li>
+        </ul>
+      `);
+      assert.isFalse(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('still counts the text of an unnamed region in a treeitem', () => {
+      const vNode = queryFixture(html`
+        <ul role="tree">
+          <li id="target" role="treeitem" aria-label="Documents">
+            Documents
+            <div role="region">Extra</div>
+          </li>
+        </ul>
+      `);
+      assert.isFalse(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('returns true when a widget holding only whitespace separates the words of the name', () => {
+      const vNode = queryFixture(html`
+        <a id="target" href="#" aria-label="Save report"
+          >Save<span role="button"> </span>report</a
+        >
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the text of a link nested inside a link', () => {
+      const vNode = queryFixture(html`
+        <div id="target" role="link" aria-label="Download report">
+          Download report
+          <a href="#">Help</a>
+        </div>
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
+    });
+
+    it('ignores the text of a button nested inside a button', () => {
+      const vNode = queryFixture(html`
+        <div id="target" role="button" aria-label="Save">
+          Save
+          <button>Options</button>
+        </div>
+      `);
+      assert.isTrue(
+        checkEvaluate.call(checkContext, vNode.actualNode, options, vNode)
+      );
     });
   });
 });

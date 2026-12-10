@@ -14,6 +14,9 @@
     position: absolute;
     clip-path: inset(50%);
   }
+  .block {
+    display: block;
+  }
 </style>
 
 <!-- Pass -->
@@ -67,6 +70,52 @@
 <button id="pass19" aria-label="hola">¿Hola?</button>
 <button id="pass17" aria-label="model ABC123">Ｍｏｄｅｌ ＡＢＣ１２３</button>
 <button id="pass20" aria-label="Verilerimi indir">İndir</button>
+<a id="pass21" href="#" aria-label="Acme Widget"
+  >Acme Widget<sup aria-hidden="true">™</sup></a
+>
+<ul role="tree">
+  <li id="pass22" role="treeitem" aria-label="Documents">
+    <span>Documents</span>
+    <ul role="group">
+      <li role="treeitem">Reports</li>
+    </ul>
+  </li>
+</ul>
+<ul role="menu">
+  <li id="pass23" role="menuitem" aria-label="File">
+    File
+    <ul role="menu">
+      <li role="menuitem">New</li>
+    </ul>
+  </li>
+</ul>
+<a id="pass24" href="#" aria-labelledby="labelForPass24"
+  ><card-content id="labelForPass24"
+    ><card-title class="block">Product</card-title
+    ><card-text class="block">Details</card-text></card-content
+  ></a
+>
+<a id="pass25" href="#" aria-label="Product details"
+  ><card-title class="block">Product</card-title
+  ><card-text class="block">Details</card-text></a
+>
+<label id="labelForPass26">Upload a file</label>
+<button
+  id="pass26"
+  type="button"
+  aria-labelledby="labelForPass26 commaForPass26 pass26"
+>
+  <span class="block">No file chosen</span
+  ><span id="commaForPass26" class="visually-hidden">, </span
+  ><span class="block">Choose file</span>
+</button>
+<button
+  id="pass27"
+  aria-labelledby="pass27"
+  style="display: flex; flex-direction: column"
+>
+  <span>Keyboard</span><span>Requires vision</span>
+</button>
 
 <!-- Fail -->
 <div id="fail1" role="link" aria-label="OK">Next</div>
@@ -91,6 +140,33 @@
 <a id="fail9" href="#" aria-label="deque labs are great">
   deque <span class="visually-hidden">labs</span> are great
 </a>
+<ul role="tree">
+  <li id="fail10" role="treeitem" aria-label="Folders">
+    <span>Documents</span>
+    <ul role="group">
+      <li role="treeitem">Report</li>
+    </ul>
+  </li>
+</ul>
+<ul role="tree">
+  <li id="fail11" role="treeitem" aria-label="Report">Quarterly summary</li>
+</ul>
+<ul role="tree">
+  <li id="fail12" role="treeitem" aria-label="Documents">
+    Documents
+    <ul role="group">
+      <li>Loose text</li>
+    </ul>
+  </li>
+</ul>
+<a id="fail13" href="#" aria-label="ProductDetails"
+  ><card-title class="block">Product</card-title
+  ><card-text class="block">Details</card-text></a
+>
+<button id="fail14" aria-label="Send message">
+  <span class="block">Sub</span><span class="visually-hidden">, </span
+  ><span class="block">mit</span>
+</button>
 
 <!-- incomplete -->
 <button id="incomplete1" aria-label="comet">☄️</button>
