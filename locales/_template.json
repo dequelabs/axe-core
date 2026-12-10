@@ -837,7 +837,7 @@
     },
     "title-only": {
       "pass": "Form element does not solely use title attribute for its label",
-      "fail": "Only title used to generate label for form element"
+      "fail": "Form element uses only title or aria-describedby instead of a label"
     },
     "landmark-is-unique": {
       "pass": "Landmarks must have a unique role or role/label/title (i.e. accessible name) combination",
