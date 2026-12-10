@@ -57,6 +57,13 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(tree[0]), 'Hello');
     });
 
+    it('should include transparent text painted by a shadow', () => {
+      fixture.innerHTML =
+        '<span style="color: transparent; text-shadow: 0 0 0 black">Hello</span>';
+      const tree = axe.utils.getFlattenedTree(fixture);
+      assert.equal(visibleVirtual(tree[0]), 'Hello');
+    });
+
     it('should include transparent text with a visible fill', () => {
       fixture.innerHTML =
         '<span style="color: transparent; -webkit-text-fill-color: black">Hello</span>';
