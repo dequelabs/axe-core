@@ -120,4 +120,72 @@ describe('axe.utils.parseCrossOriginStylesheet', () => {
         done(err);
       });
   });
+
+  describe('with a preload controller', () => {
+    const originalXhr = window.XMLHttpRequest;
+    let sent;
+
+    // Never completes on its own, so only an abort can settle it
+    class PendingXhr extends EventTarget {
+      open() {}
+      send() {
+        sent.push(this);
+      }
+      abort() {
+        this.dispatchEvent(new Event('abort'));
+        this.dispatchEvent(new ProgressEvent('loadend', { loaded: 0 }));
+      }
+    }
+
+    function parseWith(preloadController) {
+      const options = {
+        rootNode: document,
+        convertDataToStylesheet,
+        rootIndex: 1,
+        preloadController
+      };
+      return axe.utils.parseCrossOriginStylesheet(
+        'https://example.com/styles.css',
+        options,
+        [1, 0],
+        [],
+        true
+      );
+    }
+
+    beforeEach(() => {
+      sent = [];
+      window.XMLHttpRequest = PendingXhr;
+    });
+
+    afterEach(() => {
+      window.XMLHttpRequest = originalXhr;
+    });
+
+    it('cancels a request still in flight when the preload is aborted', async () => {
+      const preloadController = axe.utils.createPreloadController();
+      const parsed = parseWith(preloadController);
+      assert.lengthOf(sent, 1);
+
+      preloadController.abort();
+
+      let rejected = false;
+      await parsed.catch(() => {
+        rejected = true;
+      });
+      assert.isTrue(rejected);
+    });
+
+    it('does not send a request after the preload is aborted', async () => {
+      const preloadController = axe.utils.createPreloadController();
+      preloadController.abort();
+
+      let rejected = false;
+      await parseWith(preloadController).catch(() => {
+        rejected = true;
+      });
+      assert.isTrue(rejected);
+      assert.lengthOf(sent, 0);
+    });
+  });
 });
