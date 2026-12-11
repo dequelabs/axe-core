@@ -637,6 +637,107 @@ describe('color-contrast-matches', () => {
     });
   }
 
+  describe('form-associated custom elements', () => {
+    before(() => {
+      if (!customElements.get('color-contrast-form-associated')) {
+        customElements.define(
+          'color-contrast-form-associated',
+          class extends HTMLElement {
+            static formAssociated = true;
+          }
+        );
+        customElements.define(
+          'color-contrast-custom',
+          class extends HTMLElement {}
+        );
+        customElements.define(
+          'color-contrast-form-associated-input',
+          class extends HTMLElement {
+            static formAssociated = true;
+            connectedCallback() {
+              if (!this.shadowRoot) {
+                this.attachShadow({ mode: 'open' }).innerHTML =
+                  '<input id="shadow-input" value="Typed text" style="color:#cccccc">';
+              }
+            }
+          }
+        );
+      }
+    });
+
+    it('should not match a disabled form-associated custom element', () => {
+      fixture.innerHTML =
+        '<color-contrast-form-associated id="target" disabled>Name</color-contrast-form-associated>';
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    it('should match an enabled form-associated custom element', () => {
+      fixture.innerHTML =
+        '<color-contrast-form-associated id="target">Name</color-contrast-form-associated>';
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    it('should match a disabled custom element that is not form-associated', () => {
+      fixture.innerHTML =
+        '<color-contrast-custom id="target" disabled>Name</color-contrast-custom>';
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    it("should not match a disabled form-associated custom element's implicit label", () => {
+      fixture.innerHTML =
+        '<label id="target" style="color:#ccc">Name <color-contrast-form-associated disabled></color-contrast-form-associated></label>';
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    it("should match an enabled form-associated custom element's implicit label", () => {
+      fixture.innerHTML =
+        '<label id="target" style="color:#ccc">Name <color-contrast-form-associated></color-contrast-form-associated></label>';
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    it('should match an implicit label when an enabled form-associated custom element precedes a disabled input', () => {
+      fixture.innerHTML = html`
+        <label id="target" style="color: #ccc">
+          Name
+          <color-contrast-form-associated></color-contrast-form-associated>
+          <input disabled />
+        </label>
+      `;
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    it("should not match a disabled form-associated custom element's explicit label", () => {
+      fixture.innerHTML =
+        '<label id="target" for="control" style="color:#ccc">Name</label><color-contrast-form-associated id="control" disabled></color-contrast-form-associated>';
+      const target = fixture.querySelector('#target');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+
+    // The input stays operable. Contrast still skips it, because isDisabled inherits.
+    it('should not match an input inside a disabled form-associated custom element', () => {
+      fixture.innerHTML =
+        '<color-contrast-form-associated-input disabled></color-contrast-form-associated-input>';
+      const target = fixture
+        .querySelector('color-contrast-form-associated-input')
+        .shadowRoot.querySelector('#shadow-input');
+      axe.testUtils.flatTreeSetup(fixture);
+      assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    });
+  });
+
   describe('with font icons', () => {
     before(async () => {
       const materialFont = new FontFace(
