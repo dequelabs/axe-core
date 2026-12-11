@@ -1,0 +1,28 @@
+<style>
+  html,
+  body {
+    background: #fafbfc;
+  }
+
+  #backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #0f1419;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+  }
+</style>
+
+<div id="backdrop" aria-hidden="true"></div>
+<main>
+  <p id="pass-fixed-background" style="color: #5fd1a7">
+    Light text on the dark fixed backdrop.
+  </p>
+  <p id="fail-fixed-background" style="color: #22303d">
+    Dark text on the dark fixed backdrop.
+  </p>
+</main>
