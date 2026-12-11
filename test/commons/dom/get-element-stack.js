@@ -858,6 +858,38 @@ describe('dom.getElementStack', () => {
       const stack = mapToIDs(getElementStack(target));
       assert.deepEqual(stack, ['target', '2', '1', 'fixture']);
     });
+
+    it('should find fixed element', () => {
+      fixture.innerHTML = html`
+        <main id="1" style="height: 100px">
+          <div id="2" style="position: fixed; top: 0; left: 0">
+            <p id="target">Hello World</p>
+          </div>
+        </main>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+      const stack = mapToIDs(getElementStack(target));
+      assert.deepEqual(stack, ['target', '2', '1', 'fixture']);
+    });
+
+    it('should correctly order fixed elements behind positioned elements with greater z-index', () => {
+      fixture.innerHTML = html`
+        <div id="1" style="background: #fafbfc">
+          <div
+            id="2"
+            style="position: fixed; inset: 0; background: #0f1419; z-index: 0;"
+          ></div>
+          <main id="3" style="position: relative; z-index: 1; padding: 40px;">
+            <p id="target" style="color: #5fd1a7">Hello World</p>
+          </main>
+        </div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+      const stack = mapToIDs(getElementStack(target));
+      assert.deepEqual(stack, ['target', '3', '2', '1', 'fixture']);
+    });
   });
 
   describe('scroll regions', () => {

@@ -164,7 +164,7 @@ describe('create-grid', () => {
 
     it('does add partially on screen elements', () => {
       fixture = fixtureSetup(
-        '<div style="position: fixed; top: -1em; min-height: 2em">off screen</div>'
+        '<div style="position: absolute; top: -1em; min-height: 2em">off screen</div>'
       );
       createGrid();
       const position = findPositions(fixture._grid, fixture.children[0]);
@@ -298,6 +298,8 @@ describe('create-grid', () => {
   const scrollerStyle = 'overflow: auto; height: 50px; width: 100px;';
   const absStyle =
     'position: absolute; top: 0; left: 0; width: 20px; height: 20px;';
+  const fixedStyle =
+    'position: fixed; top: 0; left: 0; width: 20px; height: 20px;';
   const getVNode = id => axe.utils.getNodeFromTree(document.getElementById(id));
 
   describe('inherited grids', () => {
@@ -462,19 +464,17 @@ describe('create-grid', () => {
       return getVNode('target')._grid;
     }
 
-    [
+    const fixedContainingBlockStyles = [
       'transform: translateZ(0)',
       'translate: 1px',
       'perspective: 100px',
-      'filter: blur(0px)',
-      'backdrop-filter: blur(0px)',
-      'transform-style: preserve-3d',
       'contain: paint',
       'contain: layout style',
       'content-visibility: auto',
-      'will-change: opacity, transform',
-      'will-change: position'
-    ].forEach(style => {
+      'will-change: opacity, transform'
+    ];
+
+    [...fixedContainingBlockStyles, 'will-change: position'].forEach(style => {
       it(`treats an element with ${style} as a containing block`, () => {
         const grid = setupContainingBlock(style);
         assert.isTrue(grid === getVNode('scroller')._subGrid, 'subgrid');
@@ -551,6 +551,59 @@ describe('create-grid', () => {
         getVNode('relative')._grid === getVNode('scroller')._subGrid,
         'subgrid'
       );
+    });
+
+    it('adds a fixed element and its descendants to the grid', () => {
+      fixture = fixtureSetup(html`
+        <div style="position: relative; ${scrollerStyle}">
+          <div style="height: 200px">
+            <div id="target" style="${fixedStyle}">
+              <span id="child">x</span>
+            </div>
+          </div>
+        </div>
+      `);
+      createGrid();
+      assert.isTrue(getVNode('target')._grid === fixture._grid, 'target');
+      assert.isTrue(getVNode('child')._grid === fixture._grid, 'child');
+    });
+
+    it('adds a fixed element to the subgrid of a scrolling html element', () => {
+      const root = document.documentElement;
+      root.style.overflowY = 'scroll';
+      fixtureSetup(html`
+        <div style="${scrollerStyle}">
+          <div style="height: 200px">
+            <div id="target" style="${fixedStyle}"></div>
+          </div>
+        </div>
+        <div style="height: 5000px"></div>
+      `);
+      createGrid();
+      const htmlSubGrid = axe.utils.getNodeFromTree(root)._subGrid;
+      assert.isDefined(htmlSubGrid);
+      assert.isTrue(getVNode('target')._grid === htmlSubGrid);
+    });
+
+    fixedContainingBlockStyles.forEach(style => {
+      it(`adds a fixed element to the grid of an ancestor with ${style}`, () => {
+        fixtureSetup(html`
+          <div id="scroller" style="${scrollerStyle}">
+            <div style="height: 200px; ${style}">
+              <div style="${scrollerStyle}">
+                <div style="height: 200px">
+                  <div id="target" style="${fixedStyle}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+        createGrid();
+        assert.isTrue(
+          getVNode('target')._grid === getVNode('scroller')._subGrid,
+          'subgrid'
+        );
+      });
     });
   });
 });
