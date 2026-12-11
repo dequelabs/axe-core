@@ -15,7 +15,8 @@
     ["#fail11"],
     ["#fail12"],
     ["#fail13"],
-    ["#fail14"]
+    ["#fail14"],
+    ["#fail15"]
   ],
   "passes": [
     ["#pass1"],
@@ -44,7 +45,9 @@
     ["#pass24"],
     ["#pass25"],
     ["#pass26"],
-    ["#pass27"]
+    ["#pass27"],
+    ["#pass28"],
+    ["#pass29"]
   ],
   "incomplete": [
     ["#incomplete1"],
