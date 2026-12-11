@@ -449,6 +449,95 @@ describe('color.getBackgroundColor', () => {
     );
   });
 
+  describe('subpixel rounding of the background element', () => {
+    // Firefox on Linux reported a text bottom of 732.9000244px while the
+    // coloured background element ended at 732.9000091px (~0.0000153px apart)
+    // @see https://github.com/dequelabs/axe-core/issues/5503
+    const issueTextEdge = 732.9000244;
+    const issueBgEdge = 732.9000091;
+
+    let target;
+    let parent;
+    let textRect;
+    beforeEach(() => {
+      fixture.innerHTML = html`
+        <div id="parent" style="background-color:#000;">
+          <p id="target" style="color:#333; margin:0;">Text</p>
+        </div>
+      `;
+      target = document.getElementById('target');
+      parent = document.getElementById('parent');
+      axe.testUtils.flatTreeSetup(fixture);
+      textRect = axe.commons.dom.getVisibleChildTextRects(target)[0];
+    });
+
+    function stubParentRect({
+      top = textRect.top,
+      right = textRect.right,
+      bottom = textRect.bottom,
+      left = textRect.left
+    }) {
+      sinon
+        .stub(parent, 'getBoundingClientRect')
+        .returns(new DOMRect(left, top, right - left, bottom - top));
+    }
+
+    afterEach(() => {
+      sinon.restore();
+    });
+
+    function assertNotObscured() {
+      const actual = axe.commons.color.getBackgroundColor(target, []);
+      assert.isNotNull(actual);
+      assertColorsClose(actual, new axe.commons.color.Color(0, 0, 0, 1));
+      assert.isUndefined(axe.commons.color.incompleteData.get('bgColor'));
+    }
+
+    function assertObscured() {
+      const actual = axe.commons.color.getBackgroundColor(target, []);
+      assert.isNull(actual);
+      assert.equal(
+        axe.commons.color.incompleteData.get('bgColor'),
+        'elmPartiallyObscured'
+      );
+    }
+
+    it('should not report elmPartiallyObscured when the text bottom exceeds the background bottom by a subpixel rounding error', () => {
+      stubParentRect({
+        bottom: textRect.bottom - (issueTextEdge - issueBgEdge)
+      });
+      assertNotObscured();
+    });
+
+    it('should not report elmPartiallyObscured when the text top exceeds the background top by a subpixel rounding error', () => {
+      stubParentRect({ top: textRect.top + (issueTextEdge - issueBgEdge) });
+      assertNotObscured();
+    });
+
+    it('should not report elmPartiallyObscured when the text left and right exceed the background by a subpixel rounding error', () => {
+      stubParentRect({
+        left: textRect.left + (issueTextEdge - issueBgEdge),
+        right: textRect.right - (issueTextEdge - issueBgEdge)
+      });
+      assertNotObscured();
+    });
+
+    it('should report elmPartiallyObscured when the text bottom is partially outside the background', () => {
+      stubParentRect({ bottom: textRect.bottom - 0.1 });
+      assertObscured();
+    });
+
+    it('should report elmPartiallyObscured when the text top is partially outside the background', () => {
+      stubParentRect({ top: textRect.top + 0.1 });
+      assertObscured();
+    });
+
+    it('should report elmPartiallyObscured when the text is half outside the background', () => {
+      stubParentRect({ bottom: textRect.top + textRect.height / 2 });
+      assertObscured();
+    });
+  });
+
   it('should count a TR as a background element for TD', () => {
     fixture.innerHTML = html`
       <div style="background-color:#007acc;">
