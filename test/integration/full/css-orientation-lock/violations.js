@@ -125,4 +125,50 @@ describe('css-orientation-lock violations test', () => {
       }
     );
   });
+
+  it('returns VIOLATIONS from a shadow root whose first node is slotted content', done => {
+    const fixture = document.getElementById('slotted-fixture');
+    const shadow = fixture.attachShadow({ mode: 'open' });
+    shadow.innerHTML = html`
+      <slot></slot>
+      <style>
+        @media screen and (min-width: 10px) and (max-width: 2000px) and (orientation: portrait) {
+          .slottedShadowDiv {
+            transform: rotate(90deg);
+          }
+        }
+      </style>
+      <div class="slottedShadowDiv">red</div>
+    `;
+
+    axe.run(
+      {
+        runOnly: {
+          type: 'rule',
+          values: ['css-orientation-lock']
+        }
+      },
+      (err, res) => {
+        try {
+          assert.isNull(err);
+          assert.lengthOf(res.violations, 1);
+
+          const checkResult = res.violations[0].nodes[0].all[0];
+          const targets = checkResult.relatedNodes.map(node =>
+            JSON.stringify(node.target)
+          );
+          assert.include(
+            targets,
+            JSON.stringify([['#slotted-fixture', '.slottedShadowDiv']])
+          );
+          // document styles are read once, so no element is reported twice
+          assert.lengthOf(targets, new Set(targets).size);
+
+          done();
+        } catch (e) {
+          done(e);
+        }
+      }
+    );
+  });
 });

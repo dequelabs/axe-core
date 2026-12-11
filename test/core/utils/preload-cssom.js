@@ -78,6 +78,65 @@ describe('axe.utils.preloadCssom', () => {
       });
   });
 
+  describe('with slotted content', () => {
+    const { fixtureSetup, html } = axe.testUtils;
+
+    it('reads document stylesheets once when shadow roots start with slotted content', async () => {
+      const baseline = await axe.utils.preloadCssom({ treeRoot });
+      const documentSheets = baseline.filter(o => o.root === document).length;
+
+      fixtureSetup(
+        html`
+          <div>
+            <template shadowrootmode="open"><slot></slot></template>
+            <p><span>one</span></p>
+          </div>
+          <div>
+            <template shadowrootmode="open"><slot></slot></template>
+            <p><span>two</span></p>
+          </div>
+          <div>
+            <template shadowrootmode="open"><slot></slot></template>
+            <p><span>three</span></p>
+          </div>
+        `,
+        { shadow: true }
+      );
+      const cssom = await axe.utils.preloadCssom({ treeRoot: axe._tree[0] });
+
+      assert.lengthOf(
+        cssom.filter(o => o.root === document),
+        documentSheets
+      );
+    });
+
+    it('reads the stylesheets of a shadow root whose first node is slotted', async () => {
+      fixtureSetup(
+        html`
+          <div id="host">
+            <template shadowrootmode="open">
+              <slot></slot>
+              <style>
+                p {
+                  color: red;
+                }
+              </style>
+            </template>
+            <p>slotted</p>
+          </div>
+        `,
+        { shadow: true }
+      );
+      const shadowRoot = document.querySelector('#host').shadowRoot;
+      const cssom = await axe.utils.preloadCssom({ treeRoot: axe._tree[0] });
+
+      assert.lengthOf(
+        cssom.filter(o => o.root === shadowRoot),
+        1
+      );
+    });
+  });
+
   it('returns all stylesheets and ensure each sheet has property cssRules', done => {
     const actual = axe.utils.preloadCssom({ treeRoot: treeRoot });
     actual
