@@ -21,8 +21,13 @@
     <script src="/test/integration/no-ui-reporter.js"></script>
   </head>
   <body aria-hidden="true">
-    <h2>Some title.</h2>
-    <a href="http://www.deque.com">Deque</a>
+    <main>
+      <h1>Some title.</h1>
+      <a id="visible-link" href="http://www.deque.com">Deque</a>
+      <div id="hidden-group" aria-hidden="true">
+        <button>Inconsistently hidden control</button>
+      </div>
+    </main>
     <div id="mocha"></div>
     <script src="/test/testutils.js"></script>
     <script src="fail.js"></script>
