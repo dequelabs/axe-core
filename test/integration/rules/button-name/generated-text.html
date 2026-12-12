@@ -1,0 +1,38 @@
+<style>
+  #generated::before,
+  .generated::before {
+    content: 'Hello world';
+  }
+  #suffix::after {
+    content: '?';
+  }
+  #hidden::before {
+    display: none;
+    content: 'Hidden';
+  }
+  #empty-generated::after {
+    content: '';
+  }
+</style>
+<button id="generated"></button>
+<button id="suffix"></button>
+<button id="hidden"></button>
+<button id="empty-generated"></button>
+<button
+  id="hidden-content"
+  class="generated"
+  style="content-visibility: hidden"
+></button>
+<button id="line-break"><br class="generated" /></button>
+<span id="reference" class="generated" hidden></span>
+<button id="hidden-reference" aria-labelledby="reference"></button>
+<button
+  id="image"
+  class="generated"
+  style="content: linear-gradient(black, white)"
+></button>
+<button id="reference-button" class="generated" hidden></button>
+<button
+  id="hidden-button-reference"
+  aria-labelledby="reference-button"
+></button>

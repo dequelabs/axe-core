@@ -1,0 +1,15 @@
+{
+  "description": "button names from CSS generated text",
+  "rule": "button-name",
+  "passes": [["#generated"], ["#suffix"]],
+  "violations": [
+    ["#hidden"],
+    ["#empty-generated"],
+    ["#hidden-content"],
+    ["#line-break"],
+    ["#hidden-reference"],
+    ["#image"],
+    ["#hidden-button-reference"]
+  ],
+  "incomplete": []
+}
