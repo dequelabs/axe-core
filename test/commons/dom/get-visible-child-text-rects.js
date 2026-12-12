@@ -4,6 +4,14 @@ describe('dom.getVisibleChildTextRects', () => {
   const { fixtureSetup } = axe.testUtils;
   const fixture = document.querySelector('#fixture');
 
+  const origBodyOverflow = document.body.style.overflow;
+  const origBodyHeight = document.body.style.height;
+
+  afterEach(() => {
+    document.body.style.overflow = origBodyOverflow;
+    document.body.style.height = origBodyHeight;
+  });
+
   /**
    * Get client rects of a node and filter out newline characters.
    * @param {Element} node
@@ -136,5 +144,19 @@ describe('dom.getVisibleChildTextRects', () => {
     const expected = new DOMRect(rect.left, rect.top, 25, rect.height);
 
     assertRectsEqual(actual, [expected]);
+  });
+
+  it('returns text rects outside body bounding rect when body has overflow: hidden', () => {
+    document.body.style.overflow = 'hidden';
+    document.body.style.height = '20px';
+    fixtureSetup(html`
+      <div style="position: relative; top: 200px;">
+        <span id="target">Hello World</span>
+      </div>
+    `);
+    const node = fixture.querySelector('#target');
+    const actual = getVisibleChildTextRects(node);
+
+    assertRectsEqual(actual, getClientRects(node));
   });
 });

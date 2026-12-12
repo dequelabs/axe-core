@@ -4,6 +4,8 @@ describe('color-contrast-matches', () => {
   const fixture = document.getElementById('fixture');
   const shadowSupport =
     document.body && typeof document.body.attachShadow === 'function';
+  const origBodyOverflow = document.body.style.overflow;
+  const origBodyHeight = document.body.style.height;
   let rule;
 
   beforeEach(() => {
@@ -11,6 +13,8 @@ describe('color-contrast-matches', () => {
   });
 
   afterEach(() => {
+    document.body.style.overflow = origBodyOverflow;
+    document.body.style.height = origBodyHeight;
     fixture.innerHTML = '';
     axe._tree = undefined;
   });
@@ -470,6 +474,21 @@ describe('color-contrast-matches', () => {
     const target = fixture.querySelector('#target');
     axe.testUtils.flatTreeSetup(fixture);
     assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+  });
+
+  it('should match text outside body bounding rect when body has overflow: hidden', () => {
+    document.body.style.overflow = 'hidden';
+    document.body.style.height = '20px';
+    fixture.innerHTML = html`
+      <div style="position: relative; top: 200px;">
+        <div id="target" style="color: yellow; background-color: white;">
+          Hello World
+        </div>
+      </div>
+    `;
+    const target = fixture.querySelector('#target');
+    axe.testUtils.flatTreeSetup(document.documentElement);
+    assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
   });
 
   it('should not match text with font-size: 0', () => {

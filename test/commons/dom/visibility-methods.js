@@ -217,6 +217,20 @@ describe('dom.visibility-methods', () => {
   });
 
   describe('overflowHidden', () => {
+    const origBodyOverflow = document.body.style.overflow;
+    const origBodyHeight = document.body.style.height;
+    const origBodyPosition = document.body.style.position;
+    const origHtmlOverflow = document.documentElement.style.overflow;
+    const origHtmlHeight = document.documentElement.style.height;
+
+    afterEach(() => {
+      document.body.style.overflow = origBodyOverflow;
+      document.body.style.height = origBodyHeight;
+      document.body.style.position = origBodyPosition;
+      document.documentElement.style.overflow = origHtmlOverflow;
+      document.documentElement.style.height = origHtmlHeight;
+    });
+
     it('should return true for element with "overflow:hidden" and small width', () => {
       const vNode = queryFixture(
         '<div id="target" style="overflow: hidden; width: 1px;">Hello world</div>'
@@ -421,6 +435,50 @@ describe('dom.visibility-methods', () => {
         </div>
       `);
       assert.isFalse(overflowHidden(vNode));
+    });
+
+    it('should return false when body has "overflow:hidden" and element is outside body rect', () => {
+      document.body.style.overflow = 'hidden';
+      document.body.style.height = '20px';
+      const vNode = queryFixture(html`
+        <div style="position: relative; top: 200px;">
+          <button id="target">Error</button>
+        </div>
+      `);
+      assert.isFalse(overflowHidden(vNode));
+    });
+
+    it('should return false when positioned body has "overflow:hidden" and absolute element is outside body rect', () => {
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'relative';
+      document.body.style.height = '20px';
+      const vNode = queryFixture(html`
+        <div id="target" style="position: absolute; top: 100px;">Error</div>
+      `);
+      assert.isFalse(overflowHidden(vNode));
+    });
+
+    it('should return false when html has "overflow:hidden" and element is outside html rect', () => {
+      document.documentElement.style.overflow = 'hidden';
+      document.documentElement.style.height = '20px';
+      const vNode = queryFixture(html`
+        <div style="position: relative; top: 200px;">
+          <button id="target">Error</button>
+        </div>
+      `);
+      assert.isFalse(overflowHidden(vNode));
+    });
+
+    it('should return true when html has "overflow:auto", body has "overflow:hidden", and element is outside body rect', () => {
+      document.documentElement.style.overflow = 'auto';
+      document.body.style.overflow = 'hidden';
+      document.body.style.height = '20px';
+      const vNode = queryFixture(html`
+        <div style="position: relative; top: 200px;">
+          <div id="target">Hidden</div>
+        </div>
+      `);
+      assert.isTrue(overflowHidden(vNode));
     });
   });
 
