@@ -171,6 +171,27 @@ describe('text.formControlValue', () => {
       assert.equal(nativeSelectValue(target), 'baz');
     });
 
+    it('returns the text of a transparent selected option', () => {
+      const target = queryFixture(html`
+        <select id="target">
+          <option>France</option>
+          <option value="de" style="color: transparent" selected>
+            Germany
+          </option>
+        </select>
+      `);
+      assert.equal(nativeSelectValue(target), 'Germany');
+    });
+
+    it('keeps the selected text when the option has aria-hidden', () => {
+      const target = queryFixture(html`
+        <select id="target">
+          <option aria-hidden="true" selected>Germany</option>
+        </select>
+      `);
+      assert.equal(nativeSelectValue(target), 'Germany');
+    });
+
     it('returns the selected option text after selection', () => {
       injectIntoFixture(html`
         <select id="target">
