@@ -35,6 +35,22 @@ describe('aria.getRoleType', () => {
     assert.isNull(getRoleType(undefined));
   });
 
+  it('treats a file input as a widget even without an ARIA role', () => {
+    const vNode = queryFixture('<input id="target" type="file">');
+    assert.equal(getRoleType(vNode), 'widget');
+    assert.equal(getRoleType(vNode.actualNode), 'widget');
+  });
+
+  it('does not treat a hidden input as a widget', () => {
+    const vNode = queryFixture('<input id="target" type="hidden">');
+    assert.isNull(getRoleType(vNode));
+  });
+
+  it('uses the explicit role of an input when present', () => {
+    const vNode = queryFixture('<input id="target" type="file" role="cats">');
+    assert.equal(getRoleType(vNode), 'stuff');
+  });
+
   it('returns the type from the role of a virtual node', () => {
     const vNode = queryFixture('<span id="target" role="cats"></span>');
     assert.equal(getRoleType(vNode), 'stuff');

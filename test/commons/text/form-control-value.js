@@ -27,6 +27,13 @@ describe('text.formControlValue', () => {
     assert.equal(formControlValue(target, { startNode: target }), '');
   });
 
+  it('returns the value of an embedded date input without an ARIA role', () => {
+    const target = queryFixture(
+      '<input id="target" type="date" value="2018-12-12">'
+    );
+    assert.equal(formControlValue(target), '2018-12-12');
+  });
+
   describe('unsupported accessibleNameFromFieldValue', () => {
     it('returns `` for unsupported progressbar role', () => {
       const target = queryFixture(html`

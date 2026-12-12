@@ -13,6 +13,24 @@ describe('aria-allowed-attr virtual-rule', () => {
     assert.lengthOf(results.incomplete, 0);
   });
 
+  it('should allow aria-required on file inputs', () => {
+    const results = axe.runVirtualRule('aria-allowed-attr', {
+      nodeName: 'input',
+      attributes: { type: 'file', 'aria-required': true }
+    });
+
+    assert.lengthOf(results.passes, 1);
+  });
+
+  it('should fail for aria-required on color inputs', () => {
+    const results = axe.runVirtualRule('aria-allowed-attr', {
+      nodeName: 'input',
+      attributes: { type: 'color', 'aria-required': true }
+    });
+
+    assert.lengthOf(results.violations, 1);
+  });
+
   it('should pass for allowed attributes', () => {
     const results = axe.runVirtualRule('aria-allowed-attr', {
       nodeName: 'div',

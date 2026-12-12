@@ -30,6 +30,15 @@ describe('aria-allowed-role virtual-rule', () => {
     assert.lengthOf(results.incomplete, 0);
   });
 
+  it('should fail for a file input with an explicit textbox role', () => {
+    const results = axe.runVirtualRule('aria-allowed-role', {
+      nodeName: 'input',
+      attributes: { type: 'file', role: 'textbox' }
+    });
+
+    assert.lengthOf(results.violations, 1);
+  });
+
   it('should pass for element with ignored option', () => {
     axe.configure({
       checks: [

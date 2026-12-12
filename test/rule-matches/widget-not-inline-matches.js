@@ -13,6 +13,11 @@ describe('widget-not-inline-matches', () => {
     assert.isTrue(rule.matches(node, vNode));
   });
 
+  it('returns true for a file input without an ARIA role', () => {
+    const vNode = queryFixture('<input id="target" type="file">');
+    assert.isTrue(rule.matches(vNode.actualNode, vNode));
+  });
+
   it('returns false for non-widget elements', () => {
     const vNode = queryFixture('<div role="banner" id="target"></div>');
     const node = vNode.actualNode;

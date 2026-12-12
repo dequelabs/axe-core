@@ -20,6 +20,21 @@ describe('aria-required-children', () => {
     assert.deepEqual(checkContext._data, ['listitem']);
   });
 
+  it('should reject a disabled native widget alongside a list item', () => {
+    const params = checkSetup(
+      html`<div id="target" role="list">
+        <input type="file" disabled />
+        <div role="listitem">Item</div>
+      </div>`
+    );
+
+    assert.isFalse(requiredChildrenCheck.apply(checkContext, params));
+    assert.deepEqual(checkContext._data, {
+      messageKey: 'unallowed',
+      values: 'input'
+    });
+  });
+
   it('should detect missing sole required child in shadow tree', () => {
     fixture.innerHTML = '<div id="target" role="list"></div>';
 
