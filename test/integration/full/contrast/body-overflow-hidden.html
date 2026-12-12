@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Test Page</title>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/node_modules/mocha/mocha.css"
+    />
+    <script src="/node_modules/mocha/mocha.js"></script>
+    <script src="/node_modules/chai/chai.js"></script>
+    <script src="/axe.js"></script>
+    <script>
+      mocha.setup({
+        timeout: 10000,
+        ui: 'bdd'
+      });
+      var assert = chai.assert;
+    </script>
+    <script src="/test/integration/no-ui-reporter.js"></script>
+  </head>
+  <body style="overflow: hidden">
+    <main>
+      <button>Top</button>
+      <div style="position: absolute; top: 100px">
+        <button id="fail1" style="color: #aaa; background: #fff">Error</button>
+      </div>
+      <div style="position: relative; top: 150px">
+        <div id="fail2" style="color: #aaa; background: #fff">
+          Relatively positioned outside body
+        </div>
+      </div>
+    </main>
+    <script src="body-overflow-hidden.js"></script>
+    <script src="/test/integration/adapter.js"></script>
+  </body>
+</html>
