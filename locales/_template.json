@@ -1146,7 +1146,10 @@
     },
     "scope-value": {
       "pass": "Scope attribute is used correctly",
-      "fail": "The value of the scope attribute may only be 'row' or 'col'"
+      "fail": {
+        "default": "The value of the scope attribute may only be 'row' or 'col'",
+        "notLowercase": "The value of the scope attribute must be lowercase, because some browsers ignore it otherwise"
+      }
     },
     "td-has-header": {
       "pass": "All non-empty data cells have table headers",

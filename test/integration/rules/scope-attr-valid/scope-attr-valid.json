@@ -1,5 +1,11 @@
 {
   "rule": "scope-attr-valid",
-  "violations": [["#badvalue"], ["#tdrow"], ["#tdcol"]],
+  "violations": [
+    ["#badvalue"],
+    ["#tdrow"],
+    ["#tdcol"],
+    ["#thcolupper"],
+    ["#throwmixed"]
+  ],
   "passes": [["#throw"], ["#thcol"]]
 }
