@@ -1,0 +1,7 @@
+{
+  "description": "color contrast in a row-spanning cell",
+  "rule": "color-contrast",
+  "passes": [["#high-contrast"]],
+  "violations": [["#low-contrast"]],
+  "incomplete": []
+}
