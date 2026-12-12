@@ -866,6 +866,38 @@ x
       assert.equal(checkContext._data.messageKey, 'shortTextContent');
     });
 
+    it('should return false for a single digit text with insufficient contrast', () => {
+      const params = checkSetup(html`
+        <div style="background-color: #979797;">
+          <span style="color:#FFF;" id="target">4</span>
+        </div>
+      `);
+
+      const actual = contrastEvaluate.apply(checkContext, params);
+      assert.isFalse(actual);
+      assert.notEqual(checkContext._data.messageKey, 'shortTextContent');
+    });
+
+    it('should return true for a single digit text with sufficient contrast', () => {
+      const params = checkSetup(html`
+        <div style="background-color: #FFF;">
+          <span style="color:#000;" id="target">4</span>
+        </div>
+      `);
+
+      assert.isTrue(contrastEvaluate.apply(checkContext, params));
+    });
+
+    it('should return false for a single non-ASCII digit text with insufficient contrast', () => {
+      const params = checkSetup(html`
+        <div style="background-color: #FFF;">
+          <div style="color:#DDD;" id="target">&#x0664;</div>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+    });
+
     it('should return undefined when the text only contains nonBmp unicode when the ignoreUnicode option is true', () => {
       const params = checkSetup(
         html`
