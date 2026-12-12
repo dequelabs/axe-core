@@ -1,0 +1,7 @@
+{
+  "description": "color contrast below line-clamped text",
+  "rule": "color-contrast",
+  "passes": [["#clamped"], ["#following"]],
+  "violations": [["#low-contrast"]],
+  "incomplete": []
+}

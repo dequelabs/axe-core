@@ -48,6 +48,97 @@ describe('dom.getElementStack', () => {
       assert.deepEqual(stack, ['target', '2', '1', 'fixture']);
     });
 
+    it('should only include the visible part of a clipped element in the stack', () => {
+      fixture.innerHTML = html`
+        <div id="clip" style="width: 40px; height: 20px; overflow: hidden">
+          <div id="child" style="height: 40px"></div>
+        </div>
+        <div id="target" style="width: 40px; height: 20px"></div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const clip = fixture.querySelector('#clip');
+      const target = fixture.querySelector('#target');
+
+      assert.include(mapToIDs(getElementStack(clip)), 'child');
+      assert.notInclude(mapToIDs(getElementStack(target)), 'child');
+    });
+
+    it('should not clip the contents of an inline box', () => {
+      fixture.innerHTML = html`
+        <div style="position: relative; width: 100px">
+          <span style="overflow: hidden">
+            <span
+              id="child"
+              style="display: inline-block; width: 100px; height: 50px"
+            ></span>
+          </span>
+          <span id="target" style="position: absolute; left: 0; top: 0"
+            >Hello</span
+          >
+        </div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      assert.include(mapToIDs(getElementStack(target)), 'child');
+    });
+
+    it('should keep an absolute child that escapes a static clipping ancestor', () => {
+      fixture.innerHTML = html`
+        <div style="position: relative; width: 40px">
+          <div style="height: 20px; overflow: hidden">
+            <div style="position: absolute; inset: 0; height: 40px">
+              <div id="child" style="height: 40px"></div>
+            </div>
+          </div>
+          <div id="target" style="height: 20px"></div>
+        </div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      assert.include(mapToIDs(getElementStack(target)), 'child');
+    });
+
+    it('should clip an absolute child to its containing block', () => {
+      fixture.innerHTML = html`
+        <div style="width: 40px">
+          <div style="position: relative; height: 20px; overflow: hidden">
+            <div
+              id="child"
+              style="position: absolute; inset: 0; height: 40px"
+            ></div>
+          </div>
+          <div id="target" style="height: 20px"></div>
+        </div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      assert.notInclude(mapToIDs(getElementStack(target)), 'child');
+    });
+
+    it('should keep a fixed child that escapes a clipping ancestor', () => {
+      fixture.innerHTML = html`
+        <div
+          style="position: relative; width: 40px; height: 20px; overflow: hidden"
+        >
+          <div
+            id="child"
+            style="position: fixed; top: 0; left: 0; width: 40px; height: 60px"
+          ></div>
+        </div>
+        <div
+          id="target"
+          style="position: fixed; top: 40px; left: 0; width: 40px; height: 20px"
+        ></div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      assert.include(mapToIDs(getElementStack(target)), 'child');
+    });
+
     it('should return stack in DOM order of non-positioned elements with z-index', () => {
       fixture.innerHTML = html`
         <div id="1" style=";width:40px;height:40px;">
