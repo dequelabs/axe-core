@@ -121,28 +121,29 @@ describe('axe.utils.parseCrossOriginStylesheet', () => {
       });
   });
 
-  describe('with a preload controller', () => {
+  describe('abortRequests', () => {
+    const { abortRequests } = axe._thisWillBeDeletedDoNotUse.utils;
     const originalXhr = window.XMLHttpRequest;
     let sent;
 
-    // Never completes on its own, so only an abort can settle it
+    // Never completes on its own, so only an abort or a test can settle it
     class PendingXhr extends EventTarget {
       open() {}
       send() {
         sent.push(this);
       }
       abort() {
+        this.aborted = true;
         this.dispatchEvent(new Event('abort'));
         this.dispatchEvent(new ProgressEvent('loadend', { loaded: 0 }));
       }
     }
 
-    function parseWith(preloadController) {
+    function parse() {
       const options = {
         rootNode: document,
         convertDataToStylesheet,
-        rootIndex: 1,
-        preloadController
+        rootIndex: 1
       };
       return axe.utils.parseCrossOriginStylesheet(
         'https://example.com/styles.css',
@@ -160,32 +161,35 @@ describe('axe.utils.parseCrossOriginStylesheet', () => {
 
     afterEach(() => {
       window.XMLHttpRequest = originalXhr;
+      axe._cache.clear();
     });
 
-    it('cancels a request still in flight when the preload is aborted', async () => {
-      const preloadController = axe.utils.createPreloadController();
-      const parsed = parseWith(preloadController);
+    it('cancels a request still in flight', async () => {
+      const parsed = parse();
       assert.lengthOf(sent, 1);
 
-      preloadController.abort();
+      abortRequests();
 
       let rejected = false;
       await parsed.catch(() => {
         rejected = true;
       });
       assert.isTrue(rejected);
+      assert.isTrue(sent[0].aborted);
     });
 
-    it('does not send a request after the preload is aborted', async () => {
-      const preloadController = axe.utils.createPreloadController();
-      preloadController.abort();
+    it('does not abort a request that has already finished', async () => {
+      const parsed = parse().catch(() => {});
+      sent[0].dispatchEvent(new ProgressEvent('loadend', { loaded: 0 }));
+      await parsed;
 
-      let rejected = false;
-      await parseWith(preloadController).catch(() => {
-        rejected = true;
-      });
-      assert.isTrue(rejected);
-      assert.lengthOf(sent, 0);
+      abortRequests();
+
+      assert.isUndefined(sent[0].aborted);
+    });
+
+    it('does nothing when no request has been made', () => {
+      assert.doesNotThrow(() => abortRequests());
     });
   });
 });

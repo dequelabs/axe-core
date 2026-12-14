@@ -91,6 +91,7 @@ describe('axe.utils.preload', () => {
     afterEach(() => {
       window.XMLHttpRequest = originalXhr;
       delete document.styleSheets;
+      axe._cache.clear();
     });
 
     it('cancels requests still in flight when preload times out', async () => {
@@ -122,46 +123,6 @@ describe('axe.utils.preload', () => {
       assert.isTrue(rejected);
       const pending = requests.find(r => r.url.includes('pending'));
       assert.isTrue(pending.aborted);
-    });
-  });
-
-  describe('axe.utils.createPreloadController', () => {
-    function fakeRequest() {
-      const request = new EventTarget();
-      request.abort = () => {
-        request.aborted = true;
-      };
-      return request;
-    }
-
-    it('starts out not aborted', () => {
-      const controller = axe.utils.createPreloadController();
-      assert.isFalse(controller.isAborted());
-    });
-
-    it('aborts every tracked request', () => {
-      const controller = axe.utils.createPreloadController();
-      const first = fakeRequest();
-      const second = fakeRequest();
-      controller.track(first);
-      controller.track(second);
-
-      controller.abort();
-
-      assert.isTrue(controller.isAborted());
-      assert.isTrue(first.aborted);
-      assert.isTrue(second.aborted);
-    });
-
-    it('does not abort a request that has already finished', () => {
-      const controller = axe.utils.createPreloadController();
-      const request = fakeRequest();
-      controller.track(request);
-      request.dispatchEvent(new Event('loadend'));
-
-      controller.abort();
-
-      assert.isUndefined(request.aborted);
     });
   });
 
