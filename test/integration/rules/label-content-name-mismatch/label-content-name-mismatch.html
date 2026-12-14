@@ -17,6 +17,33 @@
   .block {
     display: block;
   }
+  #pass28 {
+    display: flex;
+    position: relative;
+    height: 56px;
+    padding: 0 44px;
+    background: #101010;
+    color: #fff;
+  }
+  #pass28 .sizer {
+    display: block;
+    line-height: 54px;
+    color: transparent;
+  }
+  #pass28 .copy {
+    position: absolute;
+    left: 44px;
+    top: 54px;
+    color: #fff;
+  }
+  #pass28 .waiting {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-81px);
+  }
+  #pass28 .shown {
+    transform: translateY(-54px);
+  }
 </style>
 
 <!-- Pass -->
@@ -116,6 +143,17 @@
 >
   <span>Keyboard</span><span>Requires vision</span>
 </button>
+<a id="pass28" aria-label="Termin vereinbaren - Öffnet einen Dialog" href="#"
+  ><span
+    ><span class="sizer" aria-hidden="true"
+      >Termin vereinbaren<span class="copy waiting" aria-hidden="true"
+        >Termin vereinbaren</span
+      ><span class="copy shown" aria-hidden="true"
+        >Termin vereinbaren</span
+      ></span
+    ></span
+  ></a
+>
 
 <!-- Fail -->
 <div id="fail1" role="link" aria-label="OK">Next</div>

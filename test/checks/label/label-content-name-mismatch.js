@@ -39,6 +39,15 @@ describe('label-content-name-mismatch tests', () => {
     });
   });
 
+  it('ignores transparent text in the visible text', () => {
+    const vNode = queryFixture(html`
+      <button id="target" aria-label="Save">
+        Save<span style="color: transparent">Save</span>
+      </button>
+    `);
+    assert.isTrue(checkEvaluate(vNode.actualNode, options, vNode));
+  });
+
   it('returns true when visible text and accessible name (`aria-label`) matches (text sanitized)', () => {
     const vNode = queryFixture(
       '<div id="target" role="link" aria-label="next page &nbsp ">next page</div>'
