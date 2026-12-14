@@ -243,6 +243,50 @@ describe('dom.getResolvedRefs', () => {
     assert.deepEqual(getResolvedRefs(vNode, 'aria-labelledby'), expected);
   });
 
+  describe('single idref attribute', () => {
+    it('resolves a single idref attribute to the referenced node', () => {
+      const vNode = queryFixture(html`
+        <input id="target" aria-activedescendant="target1" />
+        <div id="target1"></div>
+      `);
+
+      const expected = [getNodeFromTree(document.getElementById('target1'))];
+
+      assert.deepEqual(
+        getResolvedRefs(vNode, 'aria-activedescendant'),
+        expected
+      );
+    });
+
+    it('does not split a single idref attribute on spaces', () => {
+      const vNode = queryFixture(html`
+        <input id="target" aria-activedescendant="target1 target2" />
+        <div id="target1"></div>
+        <div id="target2"></div>
+      `);
+
+      // "target1 target2" is looked up as one id, which does not exist
+      assert.deepEqual(getResolvedRefs(vNode, 'aria-activedescendant'), [null]);
+    });
+
+    it('resolves a single-element reflected property as one element', () => {
+      const vNode = queryFixture(html`
+        <input id="target" />
+        <div id="target1"></div>
+      `);
+
+      vNode.actualNode.ariaActiveDescendantElement =
+        document.getElementById('target1');
+
+      const expected = [getNodeFromTree(document.getElementById('target1'))];
+
+      assert.deepEqual(
+        getResolvedRefs(vNode, 'aria-activedescendant'),
+        expected
+      );
+    });
+  });
+
   describe('options.self=false', () => {
     it('should remove self id references from attribute', () => {
       const vNode = queryFixture(html`

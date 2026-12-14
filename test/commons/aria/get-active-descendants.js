@@ -2,6 +2,7 @@ describe('aria.getActiveDescendants', () => {
   const html = axe.testUtils.html;
   const getActiveDescendants = axe.commons.aria.getActiveDescendants;
   const fixtureSetup = axe.testUtils.fixtureSetup;
+  const fixture = document.getElementById('fixture');
 
   function idPairs() {
     return getActiveDescendants().map(({ owner, activeDescendant }) => [
@@ -68,5 +69,84 @@ describe('aria.getActiveDescendants', () => {
       <div id="opt1">Apple</div>
     `);
     assert.strictEqual(getActiveDescendants(), getActiveDescendants());
+  });
+
+  describe('reference resolution', () => {
+    it('pairs an owner and active descendant in the same shadow root', () => {
+      fixtureSetup(
+        html`
+          <div>
+            <template shadowrootmode="open">
+              <input id="owner" aria-activedescendant="opt1" />
+              <div id="opt1">Apple</div>
+            </template>
+          </div>
+        `,
+        { shadow: true }
+      );
+      assert.deepEqual(idPairs(), [['owner', 'opt1']]);
+    });
+
+    it('does not pair an owner in the light DOM with an ID inside a shadow root', () => {
+      fixtureSetup(
+        html`
+          <input id="owner" aria-activedescendant="opt1" />
+          <div>
+            <template shadowrootmode="open">
+              <div id="opt1">Apple</div>
+            </template>
+          </div>
+        `,
+        { shadow: true }
+      );
+      assert.deepEqual(getActiveDescendants(), []);
+    });
+
+    it('does not pair an owner in a shadow root with an ID in the light DOM', () => {
+      fixtureSetup(
+        html`
+          <div id="opt1">Apple</div>
+          <div>
+            <template shadowrootmode="open">
+              <input id="owner" aria-activedescendant="opt1" />
+            </template>
+          </div>
+        `,
+        { shadow: true }
+      );
+      assert.deepEqual(getActiveDescendants(), []);
+    });
+
+    it('pairs an owner set through the ariaActiveDescendantElement property', () => {
+      fixtureSetup(html`
+        <input id="owner" />
+        <div id="opt1">Apple</div>
+      `);
+      fixture.querySelector('#owner').ariaActiveDescendantElement =
+        fixture.querySelector('#opt1');
+      assert.deepEqual(idPairs(), [['owner', 'opt1']]);
+    });
+
+    it('pairs an owner set through ElementInternals', () => {
+      fixtureSetup(html`
+        <div id="opt1">Apple</div>
+        <testutils-element
+          id="owner"
+          with-role="combobox"
+          with-aria-activedescendant="opt1"
+          tabindex="0"
+        ></testutils-element>
+      `);
+      assert.deepEqual(idPairs(), [['owner', 'opt1']]);
+    });
+
+    it('does not split a single idref value on spaces', () => {
+      fixtureSetup(html`
+        <input id="owner" aria-activedescendant="opt1 opt2" />
+        <div id="opt1">Apple</div>
+        <div id="opt2">Banana</div>
+      `);
+      assert.deepEqual(getActiveDescendants(), []);
+    });
   });
 });
