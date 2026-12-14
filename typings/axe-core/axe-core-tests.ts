@@ -287,7 +287,9 @@ var spec: axe.Spec = {
     htmlElms: {
       'custom-elm': {
         contentTypes: ['flow'],
-        allowedRoles: false
+        allowedRoles: false,
+        ariaAttrsFromRole: 'custom-role',
+        additionalAriaAttrs: ['custom-attr']
       }
     },
     cssColors: {

@@ -50,6 +50,33 @@ describe('aria-allowed-attr', () => {
     });
   });
 
+  ['date', 'datetime-local', 'month', 'password', 'time', 'week'].forEach(
+    type => {
+      it(`allows textbox attributes on an input of type ${type}`, () => {
+        const vNode = queryFixture(
+          `<input id="target" type="${type}" aria-readonly="true" aria-required="true">`
+        );
+        assert.isTrue(
+          axe.testUtils
+            .getCheckEvaluate('aria-allowed-attr')
+            .call(checkContext, null, null, vNode)
+        );
+      });
+    }
+  );
+
+  it('reports only aria-readonly on a required file input', () => {
+    const vNode = queryFixture(
+      '<input id="target" type="file" aria-required="true" aria-readonly="true">'
+    );
+    assert.isFalse(
+      axe.testUtils
+        .getCheckEvaluate('aria-allowed-attr')
+        .call(checkContext, null, null, vNode)
+    );
+    assert.deepEqual(checkContext._data.values, ['aria-readonly="true"']);
+  });
+
   it('should return true for global attributes if there is no role', () => {
     const vNode = queryFixture(
       '<div id="target" tabindex="1" aria-busy="true" aria-owns="foo"></div>'

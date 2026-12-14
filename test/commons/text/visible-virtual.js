@@ -726,6 +726,24 @@ describe('text.visible', () => {
       );
     });
 
+    [
+      ['type="file"', 'Start end'],
+      ['type="hidden"', 'Startend'],
+      ['type="file" role="group"', 'Startend']
+    ].forEach(([attributes, expected]) => {
+      it(`respects widget boundaries for <input ${attributes}>`, () => {
+        const vNode = queryFixture(
+          `<div id="target" role="button">Start<input ${attributes}>end</div>`
+        );
+        assert.equal(
+          visibleVirtual(vNode, false, false, {
+            excludedDescendantRoleTypesFromLabel
+          }),
+          expected
+        );
+      });
+    });
+
     it('adds no word break for a hidden excluded descendant', () => {
       const vNode = queryFixture(html`
         <div id="target" role="link">
