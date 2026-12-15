@@ -90,8 +90,9 @@ describe('axe.utils.preload', () => {
 
     afterEach(() => {
       window.XMLHttpRequest = originalXhr;
+      // styleSheets is a getter on Document.prototype. The override is an own
+      // property of document, so deleting it restores the browser's getter
       delete document.styleSheets;
-      axe._cache.clear();
     });
 
     it('cancels requests still in flight when preload times out', async () => {

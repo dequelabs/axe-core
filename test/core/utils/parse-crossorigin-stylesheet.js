@@ -161,7 +161,6 @@ describe('axe.utils.parseCrossOriginStylesheet', () => {
 
     afterEach(() => {
       window.XMLHttpRequest = originalXhr;
-      axe._cache.clear();
     });
 
     it('cancels a request still in flight', async () => {
