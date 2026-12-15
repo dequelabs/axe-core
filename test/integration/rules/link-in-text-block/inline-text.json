@@ -1,0 +1,7 @@
+{
+  "description": "link contrast inside inline text at different block widths",
+  "rule": "link-in-text-block",
+  "violations": [["#narrow"], ["#wide"]],
+  "passes": [],
+  "incomplete": []
+}
