@@ -100,9 +100,16 @@ The use of `.only` for tests is supported. However Web Test Runner runs each tes
 Axe supports the following CSS selectors:
 
 - Type, Class, ID, and Universal selectors. E.g `div.main, #main`
-- Pseudo selector `not`. E.g `th:not([scope])`
+- Pseudo selector `not` and `is`. E.g `th:not([scope])`, `:is(h1)`
 - Descendant and Child combinators. E.g. `table td`, `ul > li`
+  - Because axe-core runs on a flattened DOM tree, descendant and child combinators will match nodes across shadow DOM boundaries. E.g. `#shadow-host h1` will find all `h1` elements inside the `#shadow-host` shadow DOM tree.
+  - However descendant and child combinators will only match IDs within the same shadow DOM tree. E.g. `#shadow-host #h1` will not match.
 - Attribute selectors `=`, `^=`, `$=`, `*=`. E.g `a[href^="#"]`
+
+The following CSS selectors are unsupported and will throw an error if used
+
+- Pseudo selectors other than `not` and `is`
+- Next-sibling combinator (`+`) and Subsequent sibling combinator (`~`)
 
 ## Architecture Overview
 

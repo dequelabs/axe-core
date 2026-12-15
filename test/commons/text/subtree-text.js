@@ -4,13 +4,16 @@ describe('text.subtreeText', () => {
 
   it('concatinated the accessible name for child elements', () => {
     fixtureSetup('<span>foo</span> <span>bar</span> <span>baz</span>');
-    const fixture = axe.utils.querySelectorAll(axe._tree[0], '#fixture')[0];
-    assert.equal(subtreeText(fixture), 'foo bar baz');
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(
+      axe.commons.text.sanitize(subtreeText(fixture)),
+      'foo bar baz'
+    );
   });
 
   it('returns `` when the element is not named from contents', () => {
     fixtureSetup('<main>foo bar baz</main>');
-    const main = axe.utils.querySelectorAll(axe._tree[0], 'main')[0];
+    const main = axe.commons.dom.queryDom(axe._tree, 'main')[0];
     assert.equal(subtreeText(main), '');
   });
 
@@ -22,14 +25,69 @@ describe('text.subtreeText', () => {
         `<blockquote>fizz</blockquote>` +
         `<pre>buzz</pre>`
     );
-    const fixture = axe.utils.querySelectorAll(axe._tree[0], '#fixture')[0];
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
     assert.equal(subtreeText(fixture), 'foo bar baz fizz buzz ');
   });
 
   it('does not add spacing around "inline-like" elements', () => {
     fixtureSetup(`<a>foo</a><b>bar</b><i>baz</i><s>fizz</s><u>buzz</u>`);
-    const fixture = axe.utils.querySelectorAll(axe._tree[0], '#fixture')[0];
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
     assert.equal(subtreeText(fixture), 'foobarbazfizzbuzz');
+  });
+
+  it('adds spacing around phrasing elements displayed as blocks', () => {
+    fixtureSetup(
+      '<span style="display: block">foo</span>' +
+        '<b style="display: list-item">bar</b>' +
+        '<i style="display: table-cell">baz</i>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foo bar baz ');
+  });
+
+  it('adds spacing around the items of a flex column', () => {
+    fixtureSetup(
+      '<button style="display: flex; flex-direction: column">' +
+        '<span>Keyboard</span><span>Requires vision</span></button>'
+    );
+    const button = axe.commons.dom.queryDom(axe._tree, 'button')[0];
+    assert.equal(subtreeText(button), 'Keyboard Requires vision ');
+  });
+
+  it('adds spacing around phrasing elements displayed inline-block', () => {
+    fixtureSetup(
+      '<span style="display: inline-block">foo</span>' +
+        '<span style="display: inline-block">bar</span>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foo bar ');
+  });
+
+  it('does not add spacing around phrasing elements displayed inline-flex', () => {
+    fixtureSetup(
+      '<span style="display: inline-flex">foo</span>' +
+        '<span style="display: inline-flex">bar</span>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foobar');
+  });
+
+  it('does not add spacing around non-phrasing elements displayed inline', () => {
+    fixtureSetup(
+      '<div style="display: inline">foo</div>' +
+        '<div style="display: inline">bar</div>'
+    );
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(subtreeText(fixture), 'foobar');
+  });
+
+  it('adds spacing around br and hr elements', () => {
+    fixtureSetup('foo<br>bar<hr>baz');
+    const fixture = axe.commons.dom.queryDom(axe._tree, '#fixture')[0];
+    assert.equal(
+      axe.commons.text.sanitize(subtreeText(fixture)),
+      'foo bar baz'
+    );
   });
 
   it('returns `` for embedded content', () => {
@@ -50,28 +108,28 @@ describe('text.subtreeText', () => {
   describe('name from author', () => {
     it('returns `` with default context', () => {
       fixtureSetup('<main>foo</main>');
-      const div = axe.utils.querySelectorAll(axe._tree[0], 'main')[0];
+      const div = axe.commons.dom.queryDom(axe._tree, 'main')[0];
       const context = {};
       assert.equal(subtreeText(div, context), '');
     });
 
     it('returns content with { inLabelledByContext: true }', () => {
       fixtureSetup('<main>foo</main>');
-      const div = axe.utils.querySelectorAll(axe._tree[0], 'main')[0];
+      const div = axe.commons.dom.queryDom(axe._tree, 'main')[0];
       const context = { inLabelledByContext: true };
       assert.equal(subtreeText(div, context), 'foo');
     });
 
     it('returns content with { subtreeDescendant: true }', () => {
       fixtureSetup('<main>foo</main>');
-      const div = axe.utils.querySelectorAll(axe._tree[0], 'main')[0];
+      const div = axe.commons.dom.queryDom(axe._tree, 'main')[0];
       const context = { subtreeDescendant: true };
       assert.equal(subtreeText(div, context), 'foo');
     });
 
     it('returns `` for roles that have a value, even with inLabelledByContext and subtreeDescendant', () => {
       fixtureSetup('<select><option>foo</option</select>');
-      const div = axe.utils.querySelectorAll(axe._tree[0], 'select')[0];
+      const div = axe.commons.dom.queryDom(axe._tree, 'select')[0];
       const context = { inLabelledByContext: true, subtreeDescendant: true };
       assert.equal(subtreeText(div, context), '');
     });
@@ -83,7 +141,7 @@ describe('text.subtreeText', () => {
     });
 
     it('appends the element to context.processed to prevent duplication', () => {
-      const h1 = axe.utils.querySelectorAll(axe._tree[0], 'h1')[0];
+      const h1 = axe.commons.dom.queryDom(axe._tree, 'h1')[0];
       const text = h1.children[0];
       const context = { processed: [] };
       subtreeText(h1, context);
@@ -91,7 +149,7 @@ describe('text.subtreeText', () => {
     });
 
     it('sets context.processed when it is undefined', () => {
-      const h1 = axe.utils.querySelectorAll(axe._tree[0], 'h1')[0];
+      const h1 = axe.commons.dom.queryDom(axe._tree, 'h1')[0];
       const text = h1.children[0];
       const emptyContext = {};
       subtreeText(h1, emptyContext);
@@ -99,7 +157,7 @@ describe('text.subtreeText', () => {
     });
 
     it('returns `` when the element is in the `processed` array', () => {
-      const h1 = axe.utils.querySelectorAll(axe._tree[0], 'h1')[0];
+      const h1 = axe.commons.dom.queryDom(axe._tree, 'h1')[0];
       const context = {
         processed: [h1]
       };

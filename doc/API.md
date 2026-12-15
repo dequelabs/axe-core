@@ -878,6 +878,8 @@ But if you need to query the flattened tree, the documented function below shoul
 
 ##### Description
 
+_Deprecated. Use `axe.commons.dom.queryDom` instead which maintains the same function signature._
+
 A querySelectorAll implementation that works on the virtual DOM and open Shadow DOM by manually walking the flattened tree instead of relying on DOM API methods which don’t step into Shadow DOM.
 
 Note: while there is no `axe.utils.querySelector` method, you can reproduce that behavior by accessing the first item returned in the array.

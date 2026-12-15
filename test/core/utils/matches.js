@@ -1,12 +1,7 @@
 describe('utils.matches', () => {
   const matches = axe.utils.matches;
-  const fixture = document.querySelector('#fixture');
-  const queryFixture = axe.testUtils.queryFixture;
+  const { queryFixture, html, fixture } = axe.testUtils;
   const convertSelector = axe._thisWillBeDeletedDoNotUse.utils.convertSelector;
-
-  afterEach(() => {
-    fixture.innerHTML = '';
-  });
 
   describe('tag', () => {
     it('returns true if tag matches', () => {
@@ -153,6 +148,13 @@ describe('utils.matches', () => {
   describe('id', () => {
     it('returns true if id matches', () => {
       const virtualNode = queryFixture('<h1 id="target">foo</h1>');
+      assert.isTrue(matches(virtualNode, '#target'));
+    });
+
+    it('returns true for id inside shadow DOM', () => {
+      const virtualNode = queryFixture(
+        '<div id="host"><template shadowrootmode="open"><h1 id="target">foo</h1></template></div>'
+      );
       assert.isTrue(matches(virtualNode, '#target'));
     });
 
@@ -314,9 +316,95 @@ describe('utils.matches', () => {
       assert.isTrue(matches(virtualNode, 'div tr > td h1'));
     });
 
+    it('returns true if ancestor hierarchical matches when parent does not', () => {
+      const virtualNode = queryFixture(
+        '<div><span><span><p id="target"></p></span></span></div>'
+      );
+      assert.isTrue(matches(virtualNode, 'div > span p'));
+    });
+
+    it('returns true if great ancestor hierarchical matches when parent does not', () => {
+      const virtualNode = queryFixture(
+        '<div><span><span><span><span><span><p id="target"></p></span></span></span></span></span></div>'
+      );
+      assert.isTrue(matches(virtualNode, 'div > span p'));
+    });
+
+    it('returns true if multiple direct child selectors match after an ancestor selector', () => {
+      const virtualNode = queryFixture(
+        '<main><div><span><span><span><p id="target"></p></span></span></span></div></main>'
+      );
+      assert.isTrue(matches(virtualNode, 'main div > span > span p'));
+    });
+
+    it('returns true for id outside shadow DOM selecting shadow DOM', () => {
+      const virtualNode = queryFixture(
+        '<div id="host"><template shadowrootmode="open"><h1 id="target">foo</h1></template></div>'
+      );
+      assert.isTrue(matches(virtualNode, '#host h1'));
+    });
+
+    it('returns true for id outside shadow DOM selecting shadow DOM when a duplicate id exists inside shadow DOM', () => {
+      const virtualNode = queryFixture(html`
+        <main>
+          <div id="host">
+            <template shadowrootmode="open">
+              <div id="host">
+                <h1 id="target">foo</h1>
+              </div>
+            </template>
+          </div>
+        </main>
+      `);
+      assert.isTrue(matches(virtualNode, '#host h1'));
+      assert.isTrue(matches(virtualNode, 'main > #host h1'));
+      assert.isTrue(matches(virtualNode, 'main #host h1'));
+    });
+
+    it('returns true for id inside shadow DOM when crossing shadow DOM boundary', () => {
+      const virtualNode = queryFixture(
+        '<div id="host"><template shadowrootmode="open"><h1 id="target">foo</h1></template></div>'
+      );
+      assert.isTrue(matches(virtualNode, '#host #target'));
+      assert.isTrue(matches(virtualNode, 'div #target'));
+    });
+
+    it('returns true for id inside shadow DOM when crossing shadow DOM boundary at any level', () => {
+      const virtualNode = queryFixture(html`
+        <div id="host">
+          <template shadowrootmode="open">
+            <div id="host2">
+              <template shadowrootmode="open">
+                <h1 id="target"></h1>
+              </template>
+            </div>
+          </template>
+        </div>
+      `);
+      assert.isTrue(matches(virtualNode, '#host #host2 h1'));
+      assert.isTrue(matches(virtualNode, 'div #host2 h1'));
+      assert.isTrue(matches(virtualNode, 'div div #target'));
+    });
+
+    it('returns true for id of light DOM element', () => {
+      const virtualNode = queryFixture(
+        '<div><template shadowrootmode="open"><slot></slot></template><h1 id="target">foo</h1></div>'
+      );
+      assert.isTrue(matches(virtualNode, 'div #target'));
+    });
+
+    it('returns true for light DOM element', () => {
+      const virtualNode = queryFixture(
+        '<div><template shadowrootmode="open"><slot></slot></template><h1 id="target">foo</h1></div>'
+      );
+      assert.isTrue(matches(virtualNode, 'div h1'));
+    });
+
     it('returns false if parent selector does not match', () => {
-      const virtualNode = queryFixture('<div><h1 id="target">foo</h1></div>');
-      assert.isFalse(matches(virtualNode, 'span > h1'));
+      const virtualNode = queryFixture(
+        '<section><div><h1 id="target">foo</h1></div></section>'
+      );
+      assert.isFalse(matches(virtualNode, 'p > h1'));
     });
 
     it('returns false if nested parent selector does not match', () => {
@@ -345,6 +433,13 @@ describe('utils.matches', () => {
       assert.isFalse(matches(virtualNode, 'div span > td h1'));
     });
 
+    it('returns false if multiple direct children do not match', () => {
+      const virtualNode = queryFixture(
+        '<main><div><span><span><p id="target"></p></span></span></div></main>'
+      );
+      assert.isFalse(matches(virtualNode, 'main > div > span > p'));
+    });
+
     it('throws error if combinator is not implemented', () => {
       const virtualNode = queryFixture('<div></div><h1 id="target">foo</h1>');
       assert.throws(() => {
@@ -353,6 +448,128 @@ describe('utils.matches', () => {
       assert.throws(() => {
         matches(virtualNode, 'div ~ h1');
       });
+    });
+  });
+
+  describe('anchor', () => {
+    it('returns true when selector matches descendant of anchor', () => {
+      const virtualNode = queryFixture(
+        '<section><div><span><h1 id="target">foo</h1></span></div></section>'
+      );
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('div'));
+      assert.isTrue(matches(virtualNode, 'span h1', anchor));
+    });
+
+    it('returns true when selector would match the anchor', () => {
+      const virtualNode = queryFixture(
+        '<section><div><span><h1 id="target">foo</h1></span></div></section>'
+      );
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('div'));
+      assert.isTrue(matches(virtualNode, 'div h1', anchor));
+    });
+
+    it('returns true when selector would match ancestor of anchor', () => {
+      const virtualNode = queryFixture(
+        '<section><div><span><h1 id="target">foo</h1></span></div></section>'
+      );
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('div'));
+      assert.isTrue(matches(virtualNode, 'section h1', anchor));
+    });
+
+    it('returns true for id selector in same shadow DOM', () => {
+      const virtualNode = queryFixture(
+        '<section><div><span><h1 id="target">foo</h1></span></div></section>'
+      );
+      const anchor = axe.utils.getNodeFromTree(
+        fixture.querySelector('section')
+      );
+      assert.isTrue(matches(virtualNode, 'div #target', anchor));
+    });
+
+    it('returns true for id outside shadow DOM selecting shadow DOM', () => {
+      const virtualNode = queryFixture(
+        '<main><div id="host"><template shadowrootmode="open"><h1 id="target">foo</h1></template></div></main>'
+      );
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('main'));
+      assert.isTrue(matches(virtualNode, '#host h1', anchor));
+    });
+
+    it('returns true for id outside shadow DOM selecting shadow DOM when a duplicate id exists inside shadow DOM', () => {
+      const virtualNode = queryFixture(html`
+        <main>
+          <div>
+            <div id="host">
+              <template shadowrootmode="open">
+                <div id="host">
+                  <h1 id="target">foo</h1>
+                </div>
+              </template>
+            </div>
+          </div>
+        </main>
+      `);
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('main'));
+      assert.isTrue(matches(virtualNode, '#host h1', anchor));
+      assert.isTrue(matches(virtualNode, 'div > #host h1', anchor));
+      assert.isTrue(matches(virtualNode, 'div #host h1', anchor));
+    });
+
+    it('returns false for id selector in different shadow DOM', () => {
+      const virtualNode = queryFixture(
+        '<section><div><template shadowrootmode="open"><h1 id="target">foo</h1></template></div></section>'
+      );
+      const anchor = axe.utils.getNodeFromTree(
+        fixture.querySelector('section')
+      );
+      assert.isFalse(matches(virtualNode, 'div #target', anchor));
+    });
+
+    it('returns false for id inside shadow DOM when crossing shadow DOM boundary', () => {
+      const virtualNode = queryFixture(
+        '<main><div id="host"><template shadowrootmode="open"><h1 id="target">foo</h1></template></div></main>'
+      );
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('main'));
+      assert.isFalse(matches(virtualNode, '#host #target', anchor));
+      assert.isFalse(matches(virtualNode, 'div #target', anchor));
+    });
+
+    it('returns false for id inside shadow DOM when crossing shadow DOM boundary at any level', () => {
+      const virtualNode = queryFixture(html`
+        <main>
+          <div id="host">
+            <template shadowrootmode="open">
+              <div id="host2">
+                <template shadowrootmode="open">
+                  <h1 id="target"></h1>
+                </template>
+              </div>
+            </template>
+          </div>
+        </main>
+      `);
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('main'));
+      assert.isFalse(matches(virtualNode, '#host #host2 h1', anchor));
+      assert.isFalse(matches(virtualNode, 'div #host2 h1', anchor));
+      assert.isFalse(matches(virtualNode, 'div div #target', anchor));
+    });
+
+    it('returns false for id of light DOM element', () => {
+      // this is because we add the light DOM element to the shadow DOM element and assign it a shadowID
+      const virtualNode = queryFixture(
+        '<main><div><template shadowrootmode="open"><slot></slot></template><h1 id="target">foo</h1></div></main>'
+      );
+      const anchor = axe.utils.getNodeFromTree(fixture.querySelector('main'));
+      assert.isFalse(matches(virtualNode, 'div #target', anchor));
+    });
+
+    it('returns false for id in shadow DOM using pseudo selector', () => {
+      const virtualNode = queryFixture(
+        '<section><div><template shadowrootmode="open"><h1 id="target">foo</h1></template></div></section>'
+      );
+      const anchor = axe.utils.getNodeFromTree(
+        fixture.querySelector('section')
+      );
+      assert.isFalse(matches(virtualNode, 'div :is(#target)', anchor));
     });
   });
 
