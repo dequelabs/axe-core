@@ -494,40 +494,36 @@ describe('label-content-name-mismatch tests', () => {
     });
 
     describe('parenthetical at the end of visible text', () => {
-      it('returns undefined when the label only matches without a trailing parenthetical', () => {
-        assert.isUndefined(
+      it('returns true when the label only matches without a trailing parenthetical', () => {
+        assert.isTrue(
           evaluate(
             '<button id="target" aria-label="search by date">Search by date (YYYY-MM-DD)</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
-      it('returns undefined when the parenthetical is a separate text node', () => {
-        assert.isUndefined(
+      it('returns true when the trailing parenthetical is a separate text node', () => {
+        assert.isTrue(
           evaluate(
             '<button id="target" aria-label="search by date">Search by date <span>(YYYY-MM-DD)</span></button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
-      it('returns undefined for nested parentheses', () => {
-        assert.isUndefined(
+      it('returns true for nested parentheses', () => {
+        assert.isTrue(
           evaluate(
             '<button id="target" aria-label="open report">Open report (latest (2026) draft)</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
-      it('returns undefined for full-width parentheses', () => {
-        assert.isUndefined(
+      it('returns true for full-width parentheses', () => {
+        assert.isTrue(
           evaluate(
             '<button id="target" aria-label="download">Download（PDF）</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
       });
 
       it('returns false when the words outside the parentheses still differ', () => {
@@ -557,7 +553,7 @@ describe('label-content-name-mismatch tests', () => {
 
     it('checks icon ligatures once per text node when a parenthetical is left out', () => {
       const fontFamily = 'lcnm-parenthetical-single-pass-font';
-      assert.isUndefined(
+      assert.isTrue(
         evaluate(
           `<button id="target" aria-label="Save" style="font-family: ${fontFamily}">Save (draft)</button>`
         )
@@ -572,7 +568,9 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="download">(1) Download</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+        assert.deepEqual(checkContext._data, {
+          messageKey: 'leadingParenthetical'
+        });
       });
 
       it('returns undefined when the leading parenthetical is a separate text node', () => {
@@ -581,7 +579,9 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="download"><span>(1)</span> Download</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+        assert.deepEqual(checkContext._data, {
+          messageKey: 'leadingParenthetical'
+        });
       });
 
       it('returns undefined for full-width parentheses at the start', () => {
@@ -590,7 +590,9 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="download">（1）Download</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+        assert.deepEqual(checkContext._data, {
+          messageKey: 'leadingParenthetical'
+        });
       });
 
       it('returns undefined when the label only matches without parentheticals at both ends', () => {
@@ -599,7 +601,20 @@ describe('label-content-name-mismatch tests', () => {
             '<button id="target" aria-label="download">(1) Download (PDF)</button>'
           )
         );
-        assert.deepEqual(checkContext._data, { messageKey: 'parenthetical' });
+        assert.deepEqual(checkContext._data, {
+          messageKey: 'leadingParenthetical'
+        });
+      });
+
+      it('returns undefined when the visible text starts with a parenthetical before the label', () => {
+        assert.isUndefined(
+          evaluate(
+            '<button id="target" aria-label="search by date">(YYYY-MM-DD) Search by date</button>'
+          )
+        );
+        assert.deepEqual(checkContext._data, {
+          messageKey: 'leadingParenthetical'
+        });
       });
 
       it('returns false when the words after the parentheses still differ', () => {
