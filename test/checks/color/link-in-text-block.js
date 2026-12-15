@@ -219,6 +219,25 @@ ${cssLines}
       assert.equal(checkContext._data.messageKey, 'fgContrast');
     });
 
+    it('returns false with fgContrast key if distinct text colors have contrast under 1.01 and backgrounds also differ', () => {
+      const linkElm = getLinkElm(
+        {
+          color: '#2563eb',
+          backgroundColor: '#ffffff'
+        },
+        {
+          color: '#d22626',
+          backgroundColor: '#f0f0f0'
+        }
+      );
+      assert.isFalse(
+        axe.testUtils
+          .getCheckEvaluate('link-in-text-block')
+          .call(checkContext, linkElm)
+      );
+      assert.equal(checkContext._data.messageKey, 'fgContrast');
+    });
+
     it('returns false with bgContrast key if nodes have same foreground color and insufficient background contrast', () => {
       const linkElm = getLinkElm(
         {
@@ -366,6 +385,62 @@ ${cssLines}
             .call(checkContext, linkElm, { allowSameColor: false })
         );
         assert.equal(checkContext._data.messageKey, 'fgContrast');
+        assert.equal(checkContext._relatedNodes[0], linkElm.parentNode);
+      });
+
+      it('when true, fails with fgContrast when link and text are distinct colors with contrast under 1.01', () => {
+        const linkElm = getLinkElm(
+          {
+            color: '#2563eb'
+          },
+          {
+            color: '#d22626'
+          }
+        );
+        assert.isFalse(
+          axe.testUtils
+            .getCheckEvaluate('link-in-text-block')
+            .call(checkContext, linkElm, { allowSameColor: true })
+        );
+        assert.equal(checkContext._data.messageKey, 'fgContrast');
+        assert.equal(checkContext._relatedNodes[0], linkElm.parentNode);
+      });
+
+      it('when true, fails with bgContrast when text colors match and backgrounds are distinct colors with contrast under 1.01', () => {
+        const linkElm = getLinkElm(
+          {
+            color: 'black',
+            backgroundColor: '#2563eb'
+          },
+          {
+            color: 'black',
+            backgroundColor: '#d22626'
+          }
+        );
+        assert.isFalse(
+          axe.testUtils
+            .getCheckEvaluate('link-in-text-block')
+            .call(checkContext, linkElm, { allowSameColor: true })
+        );
+        assert.equal(checkContext._data.messageKey, 'bgContrast');
+        assert.equal(checkContext._relatedNodes[0], linkElm.parentNode);
+      });
+
+      it('when true, passes when alpha-blended link color matches parent color', () => {
+        const linkElm = getLinkElm(
+          {
+            color: 'rgba(0, 0, 0, 0.5)'
+          },
+          {
+            color: '#808080',
+            backgroundColor: '#ffffff'
+          }
+        );
+        assert.isTrue(
+          axe.testUtils
+            .getCheckEvaluate('link-in-text-block')
+            .call(checkContext, linkElm, { allowSameColor: true })
+        );
         assert.equal(checkContext._relatedNodes[0], linkElm.parentNode);
       });
     });
