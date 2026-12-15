@@ -6,6 +6,14 @@ describe('dom.isVisibleOnScreen', () => {
   const isIE11 = axe.testUtils.isIE11;
   const isVisibleOnScreen = axe.commons.dom.isVisibleOnScreen;
 
+  const origBodyOverflow = document.body.style.overflow;
+  const origBodyHeight = document.body.style.height;
+
+  afterEach(() => {
+    document.body.style.overflow = origBodyOverflow;
+    document.body.style.height = origBodyHeight;
+  });
+
   it('should return true on statically-positioned, visible elements', () => {
     const vNode = queryFixture('<div id="target">Hello!</div>');
 
@@ -436,6 +444,26 @@ describe('dom.isVisibleOnScreen', () => {
     );
 
     assert.isFalse(isVisibleOnScreen(vNode));
+  });
+
+  it('should return true for element outside body rect when body has "overflow:hidden"', () => {
+    document.body.style.overflow = 'hidden';
+    const vNode = queryFixture(html`
+      <button>Top</button>
+      <div style="position: absolute; top: 100px;">
+        <button id="target" style="color: #aaa">Error</button>
+      </div>
+    `);
+
+    assert.isTrue(isVisibleOnScreen(vNode));
+  });
+
+  it('should return true on body when body has "overflow:hidden" and small height', () => {
+    document.body.style.overflow = 'hidden';
+    document.body.style.height = '1px';
+    axe.testUtils.flatTreeSetup(document.body);
+
+    assert.isTrue(isVisibleOnScreen(document.body));
   });
 
   describe('SerialVirtualNode', () => {

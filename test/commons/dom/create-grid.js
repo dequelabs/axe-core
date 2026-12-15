@@ -8,6 +8,14 @@ describe('create-grid', () => {
   const queryFixture = axe.testUtils.queryFixture;
   const gridSize = axe.constants.gridSize;
 
+  const origBodyOverflow = document.body.style.overflow;
+  const origBodyHeight = document.body.style.height;
+
+  afterEach(() => {
+    document.body.style.overflow = origBodyOverflow;
+    document.body.style.height = origBodyHeight;
+  });
+
   function findPositions(grid, vNode) {
     const positions = [];
     grid.loopGridPosition(grid.boundaries, (cell, position) => {
@@ -77,6 +85,20 @@ describe('create-grid', () => {
       { col: 0, row: 1 },
       { col: 1, row: 1 }
     ]);
+  });
+
+  it('adds elements outside body bounding rect when body has overflow: hidden', () => {
+    document.body.style.overflow = 'hidden';
+    document.body.style.height = '20px';
+    const vNode = queryFixture(html`
+      <div style="position: relative; top: 200px;">
+        <span id="target">Hello world</span>
+      </div>
+    `);
+    createGrid();
+
+    assert.isDefined(vNode._grid);
+    assert.isNotEmpty(findPositions(vNode._grid, vNode));
   });
 
   describe('stackingOrder', () => {
