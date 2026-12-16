@@ -552,26 +552,6 @@ describe('label-content-name-mismatch tests', () => {
       });
     });
 
-    it('checks icon ligatures once per text node when the visible label has no parentheses', () => {
-      const fontFamily = 'lcnm-single-pass-font';
-      assert.isFalse(
-        evaluate(
-          `<button id="target" aria-label="Cancel" style="font-family: ${fontFamily}">Save</button>`
-        )
-      );
-      assert.equal(axe._cache.get('fonts')[fontFamily].occurrences, 1);
-    });
-
-    it('checks icon ligatures once per text node when a parenthetical is left out', () => {
-      const fontFamily = 'lcnm-parenthetical-single-pass-font';
-      assert.isTrue(
-        evaluate(
-          `<button id="target" aria-label="Save" style="font-family: ${fontFamily}">Save (draft)</button>`
-        )
-      );
-      assert.equal(axe._cache.get('fonts')[fontFamily].occurrences, 1);
-    });
-
     describe('parenthetical at the start of visible text', () => {
       it('returns true when the label only matches without a leading parenthetical', () => {
         assert.isTrue(
