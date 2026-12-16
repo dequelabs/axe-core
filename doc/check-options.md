@@ -19,6 +19,7 @@
   - [page-no-duplicate-main](#page-no-duplicate-main)
   - [duplicate-img-label](#duplicate-img-label)
   - [label-content-name-mismatch](#label-content-name-mismatch)
+  - [label-content-name-exact](#label-content-name-exact)
   - [has-lang](#has-lang)
   - [valid-lang](#valid-lang)
   - [frame-tested](#frame-tested)
@@ -386,6 +387,15 @@ th</code></pre>
 | `pixelThreshold`                       | `0.1`                                      | Percent of difference in pixel data or pixel width required to determine if a font is a ligature font. Ligature fonts are ignored when comparing the label to the content |
 | `occurrenceThreshold`                  | `3`                                        | Number of times the font is encountered before auto-assigning the font as a ligature or not                                                                               |
 | `excludedDescendantRoleTypesFromLabel` | <pre lang=js>['widget', 'composite']</pre> | Role types of nested elements whose content is not counted as part of the element's visible text, for example the child tree items of an expanded tree item               |
+
+### label-content-name-exact
+
+| Option                                 | Default                                                                                 | Description                                                                                                                                                               |
+| -------------------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pixelThreshold`                       | `0.1`                                                                                   | Percent of difference in pixel data or pixel width required to determine if a font is a ligature font. Ligature fonts are ignored when comparing the label to the content |
+| `occurrenceThreshold`                  | `3`                                                                                     | Number of times the font is encountered before auto-assigning the font as a ligature or not                                                                               |
+| `excludedDescendantRoleTypesFromLabel` | <pre lang=js>['widget', 'composite']</pre>                                              | Role types of nested elements whose content is not counted as part of the element's visible text, for example the child tree items of an expanded tree item               |
+| `valueTextRoles`                       | <pre lang=js>['switch', 'checkbox', 'radio', 'menuitemcheckbox', 'menuitemradio']</pre> | Roles that may carry visible value text rather than a label, marked as incomplete when the visible text is contained in but does not match the accessible name            |
 
 ### has-lang
 
