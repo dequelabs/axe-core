@@ -829,7 +829,7 @@
       "incomplete": {
         "default": "Unable to determine if the visible text is part of the accessible name",
         "valueText": "Text inside the element may be value text rather than a label",
-        "leadingParenthetical": "Visible text starts with text in parentheses, so unable to determine if it is part of the visible label"
+        "leadingParenthetical": "Label text that starts with parentheses is not well supported"
       }
     },
     "multiple-label": {
