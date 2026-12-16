@@ -518,6 +518,20 @@ describe('label-content-name-mismatch tests', () => {
         );
       });
 
+      it('returns true when identical text has a parenthetical glued to the last word', () => {
+        assert.isTrue(
+          evaluate(
+            '<button id="target" aria-label="People(s)">People(s)</button>'
+          )
+        );
+      });
+
+      it('returns true when the label only matches without a parenthetical glued to the last word', () => {
+        assert.isTrue(
+          evaluate('<button id="target" aria-label="People">People(s)</button>')
+        );
+      });
+
       it('returns true for full-width parentheses', () => {
         assert.isTrue(
           evaluate(
