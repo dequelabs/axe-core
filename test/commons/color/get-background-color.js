@@ -668,6 +668,117 @@ describe('color.getBackgroundColor', () => {
     assert.notEqual(bgNodes, [parent]);
   });
 
+  describe('cells spanning multiple rows', () => {
+    it('keeps a later row behind an opaque cell', () => {
+      fixture.innerHTML = html`
+        <table cellspacing="0">
+          <tr>
+            <td rowspan="2" style="background: black">
+              <span id="target">Text</span>
+            </td>
+          </tr>
+          <tr style="background: #fdfdfd"></tr>
+        </table>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      const color = axe.commons.color.getBackgroundColor(target);
+
+      assert.equal(color?.toHexString(), '#000000');
+    });
+
+    it('uses the originating row behind a transparent header cell', () => {
+      fixture.innerHTML = html`
+        <table cellspacing="0">
+          <tr style="background: #333" id="origin">
+            <th rowspan="0" id="target">Text</th>
+          </tr>
+          <tr style="background: white"></tr>
+        </table>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+      const backgrounds = [];
+
+      const color = axe.commons.color.getBackgroundColor(target, backgrounds);
+
+      assert.equal(color?.toHexString(), '#333333');
+      assert.deepEqual(backgrounds, [fixture.querySelector('#origin')]);
+    });
+
+    it('keeps a later row beneath its own overlapping cell', () => {
+      fixture.innerHTML = html`
+        <table cellspacing="0" style="table-layout: fixed; width: 240px">
+          <tr>
+            <td rowspan="2" style="background: black">
+              <span>First</span>
+            </td>
+          </tr>
+          <tr style="background: #eee; transform: translateX(-120px)">
+            <td><span id="target">Other</span></td>
+          </tr>
+        </table>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      const color = axe.commons.color.getBackgroundColor(target);
+
+      assert.equal(color?.toHexString(), '#eeeeee');
+    });
+
+    it('keeps partial coverage detection when CSS removes table layout', () => {
+      fixture.innerHTML = html`
+        <table style="display: block; width: 120px; font: 14px/16px Arial">
+          <tbody style="display: block">
+            <tr style="display: block; height: 9px; background: #345">
+              <td
+                rowspan="2"
+                style="display: block; position: relative; padding: 0 12px"
+              >
+                <span id="target">Text</span>
+              </td>
+            </tr>
+            <tr style="display: block; height: 9px; background: #eee"></tr>
+          </tbody>
+        </table>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      const color = axe.commons.color.getBackgroundColor(target);
+
+      assert.isNull(color);
+      assert.equal(
+        axe.commons.color.incompleteData.get('bgColor'),
+        'elmPartiallyObscured'
+      );
+    });
+
+    it('blends a partially transparent cell with its own row', () => {
+      fixture.innerHTML = html`
+        <table cellspacing="0">
+          <tr style="background: white">
+            <td rowspan="2" style="background: rgba(0,0,0,0.5)">
+              <span id="target">Text</span>
+            </td>
+          </tr>
+          <tr style="background: black"></tr>
+        </table>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+
+      const color = axe.commons.color.getBackgroundColor(target);
+
+      assertColorsClose(
+        color,
+        new axe.commons.color.Color(127.5, 127.5, 127.5, 1)
+      );
+    });
+  });
+
   it('should handle multiple ancestors of the same name', () => {
     fixture.innerHTML = html`
       <div style="background-color: #007acc;">
