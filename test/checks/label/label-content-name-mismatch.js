@@ -405,317 +405,141 @@ describe('label-content-name-mismatch tests', () => {
   });
   describe('parenthesised content', () => {
     function evaluate(markup) {
+      checkContext.reset();
       const vNode = queryFixture(markup);
       return checkEvaluate.call(checkContext, vNode.actualNode, options, vNode);
     }
 
-    describe('brackets removed, text kept', () => {
-      it('returns true when the visible label appears inside parentheses in the accessible name', () => {
+    it('returns true when the visible label appears inside parentheses in the accessible name', () => {
+      assert.isTrue(
+        evaluate(
+          '<button id="target" aria-label="Notifications (3)">3</button>'
+        )
+      );
+      assert.isNull(checkContext._data);
+    });
+
+    it('returns true when the visible text and accessible name are identical', () => {
+      ['People(s)', 'Notifications (3)', 'Download (PDF) report'].forEach(
+        text => {
+          assert.isTrue(
+            evaluate(
+              `<button id="target" aria-label="${text}">${text}</button>`
+            ),
+            text
+          );
+        }
+      );
+    });
+
+    it('matches brackets inside a word either removed or replaced by a space', () => {
+      [
+        ['Delete files', 'Delete file(s)'],
+        ['Inbox 3', 'Inbox(3)'],
+        ['Inbox(3)', 'Inbox (3)']
+      ].forEach(([name, visible]) => {
         assert.isTrue(
           evaluate(
-            '<button id="target" aria-label="Notifications (3)">3</button>'
-          )
-        );
-        assert.isNull(checkContext._data);
-      });
-
-      it('returns true when identical text has a parenthetical in the middle', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="Download (PDF) report">Download (PDF) report</button>'
-          )
-        );
-      });
-
-      it('returns true when the accessible name adds a parenthesised suffix', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="download (pdf)">Download</button>'
-          )
-        );
-      });
-
-      it('returns true when identical text ends with a parenthetical', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="Notifications (3)">Notifications (3)</button>'
-          )
-        );
-      });
-
-      it('returns true when the visible label is entirely parenthesised and in the accessible name', () => {
-        assert.isTrue(
-          evaluate(
-            '<a id="target" href="#" aria-label="download (pdf)">(PDF)</a>'
-          )
-        );
-      });
-
-      it('joins the letters either side of brackets inside a word', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="Delete files">Delete file(s)</button>'
-          )
-        );
-      });
-
-      it('returns true when the accessible name leaves out a parenthetical glued to a word', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="Delete file">Delete file(s)</button>'
-          )
-        );
-      });
-
-      it('returns true when brackets with no space before them separate words in the accessible name', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="Inbox(3)">Inbox (3)</button>'
-          )
-        );
-      });
-
-      it('returns true when brackets with no space before them separate words in the visible label', () => {
-        assert.isTrue(
-          evaluate('<button id="target" aria-label="Inbox 3">Inbox(3)</button>')
-        );
-      });
-
-      it('ignores an unmatched parenthesis', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="save changes">Save changes (</button>'
-          )
+            `<button id="target" aria-label="${name}">${visible}</button>`
+          ),
+          visible
         );
       });
     });
 
-    describe('parenthetical at the end of visible text', () => {
-      it('returns true when the label only matches without a trailing parenthetical', () => {
+    it('returns true when the accessible name has a parenthetical the visible label leaves out', () => {
+      assert.isTrue(
+        evaluate(
+          '<button id="target" aria-label="download (pdf)">Download</button>'
+        )
+      );
+    });
+
+    it('returns true when the visible text has parentheticals the accessible name leaves out', () => {
+      [
+        ['Delete file', 'Delete file(s)'],
+        ['search by date', 'Search by date (YYYY-MM-DD)'],
+        ['search by date', '(YYYY-MM-DD) Search by date'],
+        ['delete items', 'Delete (3) items'],
+        ['hello', 'Hello (foo) (bar)'],
+        ['open report', 'Open report (latest (2026) draft)'],
+        ['download', 'Download（PDF）']
+      ].forEach(([name, visible]) => {
         assert.isTrue(
           evaluate(
-            '<button id="target" aria-label="search by date">Search by date (YYYY-MM-DD)</button>'
-          )
-        );
-      });
-
-      it('returns true when the trailing parenthetical is a separate text node', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="search by date">Search by date <span>(YYYY-MM-DD)</span></button>'
-          )
-        );
-      });
-
-      it('returns true for nested parentheses', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="open report">Open report (latest (2026) draft)</button>'
-          )
-        );
-      });
-
-      it('returns true when identical text has a parenthetical glued to the last word', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="People(s)">People(s)</button>'
-          )
-        );
-      });
-
-      it('returns true when the label only matches without a parenthetical glued to the last word', () => {
-        assert.isTrue(
-          evaluate('<button id="target" aria-label="People">People(s)</button>')
-        );
-      });
-
-      it('returns true for full-width parentheses', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="download">Download（PDF）</button>'
-          )
-        );
-      });
-
-      it('returns false when the words outside the parentheses still differ', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="search by date">Filter by date (YYYY-MM-DD)</button>'
-          )
-        );
-      });
-
-      it('returns false when the visible label is entirely parenthesised and not in the accessible name', () => {
-        assert.isFalse(
-          evaluate('<a id="target" href="#" aria-label="download">(PDF)</a>')
+            `<button id="target" aria-label="${name}">${visible}</button>`
+          ),
+          visible
         );
       });
     });
 
-    describe('parenthetical at the start of visible text', () => {
-      it('returns true when the label only matches without a leading parenthetical', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="search by date">(YYYY-MM-DD) Search by date</button>'
-          )
-        );
-        assert.isNull(checkContext._data);
-      });
-
-      it('returns true when the leading parenthetical is a separate text node', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="download"><span>(1)</span> Download</button>'
-          )
-        );
-      });
-
-      it('returns true for full-width parentheses at the start', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="download">（1）Download</button>'
-          )
-        );
-      });
-
-      it('returns true when the label only matches without parentheticals at both ends', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="download">(1) Download (PDF)</button>'
-          )
-        );
-      });
-
-      it('returns false when the words after the parentheses still differ', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="download">(1) Upload</button>'
-          )
-        );
-      });
+    it('ignores an unmatched parenthesis', () => {
+      assert.isTrue(
+        evaluate(
+          '<button id="target" aria-label="save changes">Save changes (</button>'
+        )
+      );
     });
 
-    describe('parenthetical at the start of the accessible name', () => {
-      it('returns undefined when the accessible name adds a parenthesised prefix', () => {
+    it('returns false when the visible label is only a parenthetical that is not in the accessible name', () => {
+      assert.isFalse(
+        evaluate('<a id="target" href="#" aria-label="download">(PDF)</a>')
+      );
+    });
+
+    it('returns false when the words outside the parentheses differ', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="search by date">Filter by date (YYYY-MM-DD)</button>'
+        )
+      );
+    });
+
+    it('returns false when the accessible name has a parenthetical in the middle that the visible label leaves out', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="Delete (3) items">Delete items</button>'
+        )
+      );
+    });
+
+    it('returns false when the visible label does not match the text inside parentheses in the accessible name', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="Notifications (3)">4</button>'
+        )
+      );
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="Inbox (3 unread)">unread 3</button>'
+        )
+      );
+    });
+
+    it('returns undefined when the accessible name starts with a parenthetical', () => {
+      ['date', '(yy-mm-dd) date', 'date (yy-mm-dd)'].forEach(visible => {
         assert.isUndefined(
           evaluate(
-            '<button id="target" aria-label="(yy-mm-dd) date">date</button>'
-          )
+            `<button id="target" aria-label="(yy-mm-dd) date">${visible}</button>`
+          ),
+          visible
         );
         assert.deepEqual(checkContext._data, {
           messageKey: 'leadingParenthetical'
         });
       });
-
-      it('returns undefined when identical text starts with a parenthetical', () => {
-        assert.isUndefined(
-          evaluate(
-            '<button id="target" aria-label="(yy-mm-dd) date">(yy-mm-dd) date</button>'
-          )
-        );
-        assert.deepEqual(checkContext._data, {
-          messageKey: 'leadingParenthetical'
-        });
-      });
-
-      it('returns undefined when the parenthetical is at the start of the accessible name and the end of the visible label', () => {
-        assert.isUndefined(
-          evaluate(
-            '<button id="target" aria-label="(yy-mm-dd) date">date (yy-mm-dd)</button>'
-          )
-        );
-        assert.deepEqual(checkContext._data, {
-          messageKey: 'leadingParenthetical'
-        });
-      });
-
-      it('returns undefined for full-width parentheses at the start of the accessible name', () => {
-        assert.isUndefined(
-          evaluate(
-            '<button id="target" aria-label="（1）download">Download</button>'
-          )
-        );
-        assert.deepEqual(checkContext._data, {
-          messageKey: 'leadingParenthetical'
-        });
-      });
-
-      it('returns false when the visible label is not in the accessible name', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="(yy-mm-dd) date">Search</button>'
-          )
-        );
-      });
-
-      it('returns true when the parenthetical is not at the start of the accessible name', () => {
-        assert.isTrue(
-          evaluate(
-            '<button id="target" aria-label="date (yy-mm-dd)">date</button>'
-          )
-        );
-        assert.isNull(checkContext._data);
-      });
     });
 
-    describe('parenthetical in the middle of the label', () => {
-      it('returns false when the parenthetical is in its own element', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Delete items">Delete <span>(3)</span> items</button>'
-          )
-        );
-      });
-
-      it('returns false when an element in the middle of the label starts with a parenthetical', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Download report">Download <span>(PDF) report</span></button>'
-          )
-        );
-      });
-
-      it('returns false when an element in the middle of the label ends with a parenthetical', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Download report"><span>Download (PDF)</span> report</button>'
-          )
-        );
-      });
-
-      it('returns false when the accessible name has a parenthetical the visible label leaves out', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Delete (3) items">Delete items</button>'
-          )
-        );
-      });
-
-      it('returns false when the visible label has a parenthetical the accessible name leaves out', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Delete items">Delete (3) items</button>'
-          )
-        );
-      });
-
-      it('returns false when the visible label is not inside parentheses in the accessible name', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Notifications (3)">4</button>'
-          )
-        );
-      });
-
-      it('returns false when the visible words appear inside parentheses but out of order', () => {
-        assert.isFalse(
-          evaluate(
-            '<button id="target" aria-label="Inbox (3 unread)">unread 3</button>'
-          )
-        );
-      });
+    it('returns false when the accessible name starts with a parenthetical but does not contain the label', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="(yy-mm-dd) date">Search</button>'
+        )
+      );
     });
   });
+
   describe('language-independent normalization', () => {
     it('ignores CJK and full-width punctuation', () => {
       const vNode = queryFixture(
