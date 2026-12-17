@@ -52,6 +52,42 @@ describe('aria-hidden-focus-matches', () => {
     assert.isFalse(actual);
   });
 
+  it('returns true if the only aria-hidden ancestor is uppercase', () => {
+    const vNode = queryFixture(html`
+      <div aria-hidden="TRUE">
+        <div id="target" aria-hidden="true">
+          <button>btn</button>
+        </div>
+      </div>
+    `);
+    const actual = rule.matches(vNode.actualNode, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns true if the only aria-hidden ancestor has surrounding whitespace', () => {
+    const vNode = queryFixture(html`
+      <div aria-hidden=" true ">
+        <div id="target" aria-hidden="true">
+          <button>btn</button>
+        </div>
+      </div>
+    `);
+    const actual = rule.matches(vNode.actualNode, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns false if an exact aria-hidden ancestor sits above an uppercase one', () => {
+    const vNode = queryFixture(html`
+      <div aria-hidden="true">
+        <div aria-hidden="TRUE">
+          <div id="target" aria-hidden="true"></div>
+        </div>
+      </div>
+    `);
+    const actual = rule.matches(vNode.actualNode, vNode);
+    assert.isFalse(actual);
+  });
+
   it('returns false if a custom element ancestor has internals aria-hidden', () => {
     const vNode = queryFixture(html`
       <testutils-element with-aria-hidden="true">
