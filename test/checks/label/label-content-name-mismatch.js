@@ -404,70 +404,142 @@ describe('label-content-name-mismatch tests', () => {
     assert.isTrue(actual);
   });
   describe('parenthesised content', () => {
-    it('returns true when the visible label adds a parenthesised suffix', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="search by date">Search by date (YYYY-MM-DD)</button>'
+    function evaluate(markup) {
+      checkContext.reset();
+      const vNode = queryFixture(markup);
+      return checkEvaluate.call(checkContext, vNode.actualNode, options, vNode);
+    }
+
+    it('returns true when the visible label appears inside parentheses in the accessible name', () => {
+      assert.isTrue(
+        evaluate(
+          '<button id="target" aria-label="Notifications (3)">3</button>'
+        )
       );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
+      assert.isNull(checkContext._data);
     });
 
-    it('returns true when the accessible name adds a parenthesised suffix', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="download (pdf)">Download</button>'
+    it('returns true when the visible text and accessible name are identical', () => {
+      ['People(s)', 'Notifications (3)', 'Download (PDF) report'].forEach(
+        text => {
+          assert.isTrue(
+            evaluate(
+              `<button id="target" aria-label="${text}">${text}</button>`
+            ),
+            text
+          );
+        }
       );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
     });
 
-    it('removes full-width parentheses and their content', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="download">Download（PDF）</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
+    it('matches brackets inside a word either removed or replaced by a space', () => {
+      [
+        ['Delete files', 'Delete file(s)'],
+        ['Inbox 3', 'Inbox(3)'],
+        ['Inbox(3)', 'Inbox (3)']
+      ].forEach(([name, visible]) => {
+        assert.isTrue(
+          evaluate(
+            `<button id="target" aria-label="${name}">${visible}</button>`
+          ),
+          visible
+        );
+      });
     });
 
-    it('removes characters that decompose to parenthesised content', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="download">⑴ Download</button>'
+    it('returns true when the accessible name has a parenthetical the visible label leaves out', () => {
+      assert.isTrue(
+        evaluate(
+          '<button id="target" aria-label="download (pdf)">Download</button>'
+        )
       );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
     });
 
-    it('removes nested parentheses', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="open report">Open report (latest (2026) draft)</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
-
-    it('returns true when the visible label is entirely parenthesised', () => {
-      const vNode = queryFixture(
-        '<a id="target" href="#" aria-label="download (pdf)">(PDF)</a>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
-    });
-
-    it('returns false when the words outside the parentheses still differ', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="search by date">Filter by date (YYYY-MM-DD)</button>'
-      );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isFalse(actual);
+    it('returns true when the visible text has parentheticals the accessible name leaves out', () => {
+      [
+        ['Delete file', 'Delete file(s)'],
+        ['search by date', 'Search by date (YYYY-MM-DD)'],
+        ['search by date', '(YYYY-MM-DD) Search by date'],
+        ['delete items', 'Delete (3) items'],
+        ['hello', 'Hello (foo) (bar)'],
+        ['open report', 'Open report (latest (2026) draft)'],
+        ['download', 'Download（PDF）']
+      ].forEach(([name, visible]) => {
+        assert.isTrue(
+          evaluate(
+            `<button id="target" aria-label="${name}">${visible}</button>`
+          ),
+          visible
+        );
+      });
     });
 
     it('ignores an unmatched parenthesis', () => {
-      const vNode = queryFixture(
-        '<button id="target" aria-label="save changes">Save changes (</button>'
+      assert.isTrue(
+        evaluate(
+          '<button id="target" aria-label="save changes">Save changes (</button>'
+        )
       );
-      const actual = checkEvaluate(vNode.actualNode, options, vNode);
-      assert.isTrue(actual);
+    });
+
+    it('returns false when the visible label is only a parenthetical that is not in the accessible name', () => {
+      assert.isFalse(
+        evaluate('<a id="target" href="#" aria-label="download">(PDF)</a>')
+      );
+    });
+
+    it('returns false when the words outside the parentheses differ', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="search by date">Filter by date (YYYY-MM-DD)</button>'
+        )
+      );
+    });
+
+    it('returns false when the accessible name has a parenthetical in the middle that the visible label leaves out', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="Delete (3) items">Delete items</button>'
+        )
+      );
+    });
+
+    it('returns false when the visible label does not match the text inside parentheses in the accessible name', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="Notifications (3)">4</button>'
+        )
+      );
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="Inbox (3 unread)">unread 3</button>'
+        )
+      );
+    });
+
+    it('returns undefined when the accessible name starts with a parenthetical', () => {
+      ['date', '(yy-mm-dd) date', 'date (yy-mm-dd)'].forEach(visible => {
+        assert.isUndefined(
+          evaluate(
+            `<button id="target" aria-label="(yy-mm-dd) date">${visible}</button>`
+          ),
+          visible
+        );
+        assert.deepEqual(checkContext._data, {
+          messageKey: 'leadingParenthetical'
+        });
+      });
+    });
+
+    it('returns false when the accessible name starts with a parenthetical but does not contain the label', () => {
+      assert.isFalse(
+        evaluate(
+          '<button id="target" aria-label="(yy-mm-dd) date">Search</button>'
+        )
+      );
     });
   });
+
   describe('language-independent normalization', () => {
     it('ignores CJK and full-width punctuation', () => {
       const vNode = queryFixture(
@@ -511,7 +583,7 @@ describe('label-content-name-mismatch tests', () => {
       });
     });
 
-    ['™', '℠', '℡', '№', '℃', 'ⓐ', '₨'].forEach(symbol => {
+    ['™', '℠', '℡', '№', '℃', 'ⓐ', '⑴', '₨'].forEach(symbol => {
       it(`ignores ${symbol} even though NFKD turns it into letters`, () => {
         const vNode = queryFixture(
           `<button id="target" aria-label="acme widget">Acme Widget${symbol}</button>`

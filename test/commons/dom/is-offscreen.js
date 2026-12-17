@@ -270,5 +270,16 @@ describe('dom.isOffscreen', () => {
       );
       assert.isTrue(isOffscreen(vNode));
     });
+
+    it('should return false for a fixed position element that is not anchored to the viewport', () => {
+      const vNode = queryFixture(html`
+        <div style="transform: translateZ(0);">
+          <div id="target" style="position: fixed; width: 50px; left: -50px;">
+            Not offscreen
+          </div>
+        </div>
+      `);
+      assert.isFalse(isOffscreen(vNode));
+    });
   });
 });
