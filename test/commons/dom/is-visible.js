@@ -607,6 +607,19 @@ describe('dom.isVisible', () => {
       assert.isFalse(axe.commons.dom.isVisible(el, true));
     });
 
+    for (const root of [document.documentElement, document.body]) {
+      it(`should ignore aria-hidden on ${root.localName}`, () => {
+        fixture.innerHTML = '<p id="target">Visible content</p>';
+        root.setAttribute('aria-hidden', 'true');
+        try {
+          const el = fixture.querySelector('#target');
+          assert.isTrue(axe.commons.dom.isVisible(el, true));
+        } finally {
+          root.removeAttribute('aria-hidden');
+        }
+      });
+    }
+
     it('should not calculate position on parents', () => {
       fixture.innerHTML = html`
         <div style="position: absolute; top: -400px; left: -400px;">

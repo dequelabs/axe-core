@@ -3,7 +3,15 @@ describe(`aria-hidden on body test ${window.location.pathname}`, () => {
   before(done => {
     axe.testUtils.awaitNestedLoad(() => {
       axe.run(
-        { runOnly: { type: 'rule', values: ['aria-hidden-body'] } },
+        {
+          runOnly: [
+            'aria-hidden-body',
+            'aria-hidden-focus',
+            'landmark-one-main',
+            'page-has-heading-one',
+            'link-name'
+          ]
+        },
         (err, r) => {
           assert.isNull(err);
           results = r;
@@ -15,7 +23,21 @@ describe(`aria-hidden on body test ${window.location.pathname}`, () => {
 
   describe('violations', () => {
     it('should find some', () => {
-      assert.lengthOf(results.violations, 1);
+      const violations = results.violations.map(rule => [
+        rule.id,
+        rule.nodes.map(node => node.target)
+      ]);
+      assert.deepEqual(violations, [
+        ['aria-hidden-body', [['body']]],
+        ['aria-hidden-focus', [['#hidden-group']]]
+      ]);
     });
+  });
+
+  it('still audits the main landmark, heading and visible link', () => {
+    assert.sameMembers(
+      results.passes.map(rule => rule.id),
+      ['landmark-one-main', 'link-name', 'page-has-heading-one']
+    );
   });
 });
