@@ -497,6 +497,28 @@ describe('text.accessibleTextVirtual', () => {
     );
   });
 
+  it('includes a transparent selected option in a referenced label', () => {
+    fixture.innerHTML = html`
+      <span id="region">
+        Region
+        <select>
+          <option>France</option>
+          <option value="de" style="color: transparent" selected>
+            Germany
+          </option>
+        </select>
+      </span>
+      <button aria-labelledby="region">Apply</button>
+    `;
+    axe.testUtils.flatTreeSetup(fixture);
+
+    const target = axe.commons.dom.queryDom(axe._tree, 'button')[0];
+    assert.equal(
+      axe.commons.text.accessibleTextVirtual(target),
+      'Region Germany'
+    );
+  });
+
   it('should use handle nested textareas properly in labelledby context', () => {
     fixture.innerHTML = html`
       <div id="t2label">
