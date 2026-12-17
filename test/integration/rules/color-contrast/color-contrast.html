@@ -550,6 +550,58 @@ Hello world</textarea>
   </div>
 </div>
 
+<div style="position: relative; transform: translateZ(0)">
+  <div
+    class="backdrop"
+    style="position: fixed; inset: 0; background: #0f1419; z-index: 0"
+  ></div>
+  <div style="position: relative; z-index: 1; padding: 40px">
+    <div id="pass31" style="color: #5fd1a7">
+      Light text on a dark fixed backdrop
+    </div>
+  </div>
+</div>
+
+<style>
+  .dialog[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dialog-sheet {
+    width: 300px;
+    padding: 24px;
+    background: #fff;
+    color: #000;
+  }
+</style>
+<div style="position: relative; transform: translateZ(0); height: 200px">
+  <main><p id="pass32">Page content</p></main>
+  <!-- Earlier in the DOM, opened second: rendered on top (top layer order). -->
+  <div class="dialog" open style="z-index: 90">
+    <div class="dialog-sheet">
+      <p id="pass33">Text in the dialog opened second</p>
+    </div>
+  </div>
+  <!-- Later in the DOM, opened first: rendered underneath. -->
+  <div class="dialog" open>
+    <div class="dialog-sheet">
+      <p id="pass34">Text in the dialog opened first</p>
+    </div>
+  </div>
+</div>
+
 <!-- empty text inputs: filled-state contrast cannot be known yet -->
 <input id="canttell24" type="text" style="background: #fff; color: #eee" />
 <style>
