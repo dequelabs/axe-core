@@ -1,0 +1,27 @@
+{
+  "id": "label-content-name-exact",
+  "evaluate": "label-content-name-exact-evaluate",
+  "options": {
+    "pixelThreshold": 0.1,
+    "occurrenceThreshold": 3,
+    "excludedDescendantRoleTypesFromLabel": ["widget", "composite"],
+    "valueTextRoles": [
+      "switch",
+      "checkbox",
+      "radio",
+      "menuitemcheckbox",
+      "menuitemradio"
+    ]
+  },
+  "metadata": {
+    "impact": "moderate",
+    "messages": {
+      "pass": "Element's accessible name matches its visible text",
+      "fail": "Element's accessible name does not exactly match its visible text",
+      "incomplete": {
+        "default": "Unable to determine if the visible text matches the accessible name",
+        "valueText": "Text inside the element may be value text rather than a label"
+      }
+    }
+  }
+}

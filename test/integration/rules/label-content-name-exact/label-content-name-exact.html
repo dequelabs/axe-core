@@ -1,0 +1,50 @@
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+</style>
+
+<!-- Pass: exact matches (ignoring case, whitespace, punctuation, parentheticals, symbols) -->
+<div id="pass1" role="link" aria-label="next page ">next page</div>
+<div id="pass2" role="link" aria-label="Next Page">next pAge</div>
+<div id="labelForPass3">uNtIl the very end &nbsp;</div>
+<div id="pass3" role="button" aria-labelledby="labelForPass3">
+  UNTIL THE VeRy EnD
+</div>
+<button id="pass4" aria-label="search by date">
+  Search by date (YYYY-MM-DD)
+</button>
+<button id="pass5" aria-label="download (pdf)">Download</button>
+<button id="pass6" aria-label="hola">¿Hola?</button>
+<a id="pass7" href="#" aria-label="Acme Widget"
+  >Acme Widget<sup aria-hidden="true">™</sup></a
+>
+<a id="pass8" href="#" aria-label="deque are great">
+  deque <span class="visually-hidden">labs</span> are great
+</a>
+<!-- Pass (no duplicate violation): label-content-name-mismatch already flags these -->
+<div id="pass9" role="link" aria-label="OK">Next</div>
+<button id="pass10" aria-label="the full">The full label</button>
+<button id="pass11" aria-label="Next great Page">Next Page</button>
+
+<!-- Fail: visible text is contained in accessible name, but not an exact match -->
+<button id="fail1" aria-label="Next Page in the list">Next Page</button>
+<button id="fail2" aria-label="Go to Next Page">Next Page</button>
+<a id="fail3" href="#" aria-label="Open Settings menu">Settings</a>
+<span id="extraLabel">Read more about</span>
+<a id="fail4" href="#" aria-labelledby="extraLabel fail4">Accessibility</a>
+
+<!-- Incomplete -->
+<button id="incomplete1" aria-label="Close">×</button>
+<button
+  id="incomplete2"
+  role="switch"
+  aria-checked="true"
+  aria-label="Dark mode On"
+>
+  On
+</button>
