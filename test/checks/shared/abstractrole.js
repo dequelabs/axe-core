@@ -70,7 +70,7 @@ describe('abstractrole', () => {
 
   it('should return true if applied to at least one abstract role', () => {
     const virtualNode = queryFixture(
-      '<div id="target" role="alert widget structure">Contents</div>'
+      '<div id="target" role="alert Widget structure">Contents</div>'
     );
     assert.isTrue(
       checks.abstractrole.evaluate.call(
@@ -80,6 +80,6 @@ describe('abstractrole', () => {
         virtualNode
       )
     );
-    assert.deepEqual(checkContext._data, ['widget', 'structure']);
+    assert.deepEqual(checkContext._data, ['Widget', 'structure']);
   });
 });

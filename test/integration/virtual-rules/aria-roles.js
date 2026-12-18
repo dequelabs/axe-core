@@ -12,18 +12,20 @@ describe('aria-roles virtual-rule', () => {
     assert.lengthOf(results.incomplete, 0);
   });
 
-  it('should fail for abstract role', () => {
-    const results = axe.runVirtualRule('aria-roles', {
-      nodeName: 'div',
-      attributes: {
-        role: 'command'
-      }
-    });
+  for (const role of ['command', 'Command']) {
+    it(`should fail for abstract role ${role}`, () => {
+      const results = axe.runVirtualRule('aria-roles', {
+        nodeName: 'div',
+        attributes: {
+          role
+        }
+      });
 
-    assert.lengthOf(results.passes, 0);
-    assert.lengthOf(results.violations, 1);
-    assert.lengthOf(results.incomplete, 0);
-  });
+      assert.lengthOf(results.passes, 0);
+      assert.lengthOf(results.violations, 1);
+      assert.lengthOf(results.incomplete, 0);
+    });
+  }
 
   it('should fail for invalid role', () => {
     const results = axe.runVirtualRule('aria-roles', {
