@@ -6,7 +6,10 @@
     "impact": "critical",
     "messages": {
       "pass": "Document has no elements referenced with ARIA or labels that share the same id attribute",
-      "fail": "Document has multiple elements referenced with ARIA with the same id attribute: ${data}"
+      "fail": {
+        "default": "Document has multiple elements referenced with ARIA with the same id attribute: ${data.id}",
+        "mixedHidden": "Document has multiple elements referenced with ARIA with the same id attribute: ${data.id}. Some of these elements are hidden, but hidden elements still count as duplicates"
+      }
     }
   }
 }

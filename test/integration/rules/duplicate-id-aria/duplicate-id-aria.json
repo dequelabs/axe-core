@@ -2,6 +2,6 @@
   "description": "duplicate-id-aria test",
   "rule": "duplicate-id-aria",
   "violations": [],
-  "incomplete": [[".incomplete1"]],
+  "incomplete": [[".incomplete1"], [".incomplete2"]],
   "passes": [["#pass1"], ["#pass2"]]
 }
