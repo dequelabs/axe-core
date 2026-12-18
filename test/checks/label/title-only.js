@@ -79,6 +79,29 @@ describe('title-only', () => {
     );
   });
 
+  it('reports a missing label accurately for title and aria-describedby', async () => {
+    fixture.innerHTML = html`
+      <input id="title-only" title="Name" />
+      <input id="description-only" aria-describedby="description" />
+      <span id="description">Description</span>
+    `;
+
+    const { violations } = await axe.run(fixture, {
+      runOnly: ['label-title-only']
+    });
+    assert.lengthOf(violations, 1);
+    assert.sameMembers(
+      violations[0].nodes.map(node => node.target[0]),
+      ['#title-only', '#description-only']
+    );
+    for (const node of violations[0].nodes) {
+      assert.include(
+        node.failureSummary,
+        'Form element uses only title or aria-describedby instead of a label'
+      );
+    }
+  });
+
   describe('ElementInternals', () => {
     it('should return true if an element only has elementInternals aria-describedby', () => {
       const params = checkSetup(html`
