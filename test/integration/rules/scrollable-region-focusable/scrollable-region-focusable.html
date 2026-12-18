@@ -10,6 +10,29 @@
   <p style="height: 200px" tabindex="0"></p>
 </div>
 
+<fieldset disabled>
+  <div id="pass3" style="height: 50px; overflow: auto" tabindex="0">
+    <div style="height: 500px"></div>
+    <p>Content</p>
+  </div>
+</fieldset>
+
+<fieldset disabled>
+  <div id="pass4" style="height: 50px; overflow: auto">
+    <a href="#">Link</a>
+    <div style="height: 500px"></div>
+    <p>Content</p>
+  </div>
+</fieldset>
+
+<fieldset disabled>
+  <div id="pass5" style="height: 50px; overflow: auto">
+    <details><summary>More</summary></details>
+    <div style="height: 500px"></div>
+    <p>Content</p>
+  </div>
+</fieldset>
+
 <!-- incomplete -->
 <ul id="incomplete1" tabindex="-1" style="height: 20px; overflow-y: auto">
   <li><button tabindex="-1">Keyboards</button></li>
@@ -56,6 +79,22 @@
   </p>
   <button tabindex="-1" disabled>Disabled</button>
 </div>
+
+<fieldset disabled>
+  <div id="fail5" style="height: 50px; overflow: auto">
+    <input aria-label="x" />
+    <div style="height: 500px"></div>
+    <p>Content</p>
+  </div>
+</fieldset>
+
+<fieldset disabled>
+  <div id="fail6" style="height: 50px; overflow: auto">
+    <testutils-form-element tabindex="0">x</testutils-form-element>
+    <div style="height: 500px"></div>
+    <p>Content</p>
+  </div>
+</fieldset>
 
 <!-- inapplicable -->
 <section id="inapplicable1">This element is not scrollable</section>
