@@ -504,6 +504,7 @@ declare namespace axe {
   interface Dom {
     isFocusable: (node: Element | VirtualNode) => boolean;
     isNativelyFocusable: (node: Element | VirtualNode) => boolean;
+    isVisibleOnScreen: (node: Element | VirtualNode) => boolean;
     getNodeGrid: (node: Node | VirtualNode) => Grid;
   }
 
