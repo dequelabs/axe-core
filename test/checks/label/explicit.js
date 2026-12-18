@@ -39,10 +39,55 @@ describe('explicit-label', () => {
     assert.isTrue(checkEvaluate.apply(checkContext, params));
   });
 
-  it('returns true if an invisible non-empty label is present, to defer to hidden-explicit-label', () => {
+  it('returns false if the only label is hidden with display: none', () => {
     const params = checkSetup(
       '<label for="target" style="display: none;">Text</label><input type="text" id="target">'
     );
+    assert.isFalse(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns false if the only label is hidden with aria-hidden', () => {
+    const params = checkSetup(
+      '<label for="target" aria-hidden="true">Text</label><input type="text" id="target">'
+    );
+    assert.isFalse(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns false if the only label is hidden and empty', () => {
+    const params = checkSetup(
+      '<label for="target" style="display: none;"></label><input type="text" id="target">'
+    );
+    assert.isFalse(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns false if a button only has a hidden label', () => {
+    const params = checkSetup(
+      '<label for="target" style="display: none;">Text</label><button id="target"></button>'
+    );
+    assert.isFalse(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns false if the label is visually hidden with opacity and empty', () => {
+    const params = checkSetup(
+      '<label for="target" style="opacity: 0;"></label><input type="text" id="target">'
+    );
+    assert.isFalse(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns true if the label is visually hidden with opacity and non-empty', () => {
+    const params = checkSetup(
+      '<label for="target" style="opacity: 0;">Text</label><input type="text" id="target">'
+    );
+    assert.isTrue(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns true if the label is visually hidden off-screen and non-empty', () => {
+    const params = checkSetup(html`
+      <label for="target" style="position: absolute; left: -9999px;">
+        Text
+      </label>
+      <input type="text" id="target" />
+    `);
     assert.isTrue(checkEvaluate.apply(checkContext, params));
   });
 
@@ -56,6 +101,31 @@ describe('explicit-label', () => {
       '<label for="target"></label><label for="target">Text</label><input type="text" id="target">'
     );
     assert.isTrue(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns true if a visible non-empty label is present after a hidden one', () => {
+    const params = checkSetup(html`
+      <label for="target" style="display: none;">Hidden</label>
+      <label for="target">Text</label>
+      <input type="text" id="target" />
+    `);
+    assert.isTrue(checkEvaluate.apply(checkContext, params));
+  });
+
+  it('returns false for an empty visible label and a hidden label, in either order', () => {
+    const emptyFirst = checkSetup(html`
+      <label for="target"></label>
+      <label for="target" style="display: none;">Hidden</label>
+      <input type="text" id="target" />
+    `);
+    assert.isFalse(checkEvaluate.apply(checkContext, emptyFirst));
+
+    const hiddenFirst = checkSetup(html`
+      <label for="target" style="display: none;">Hidden</label>
+      <label for="target"></label>
+      <input type="text" id="target" />
+    `);
+    assert.isFalse(checkEvaluate.apply(checkContext, hiddenFirst));
   });
 
   describe('.data', () => {
