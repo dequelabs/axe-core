@@ -78,17 +78,7 @@ describe('axe.utils.sendCommandToFrame', () => {
   });
 
   it('should timeout if there is no response from frame', done => {
-    const orig = window.setTimeout;
-    window.setTimeout = (fn, to) => {
-      if (to === 30000) {
-        assert.ok('timeout set');
-        fn();
-      } else {
-        // ping timeout
-        return orig(fn, to);
-      }
-      return 'cats';
-    };
+    params.options = { pingWaitTime: 10 };
 
     const frame = document.createElement('iframe');
     frame.addEventListener('load', () => {
@@ -102,7 +92,6 @@ describe('axe.utils.sendCommandToFrame', () => {
         },
         assertNotCalled
       );
-      window.setTimeout = orig;
     });
 
     frame.id = 'level0';

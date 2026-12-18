@@ -13,3 +13,7 @@
   // A window reference is required to access the axe object in a "global".
   var global = window;
   var document = window.document;
+  // Keep the timers from when axe loaded, so fake timers installed later
+  // (Jest, Sinon) cannot stall axe. globalThis is for Node without a window.
+  var setTimeout = window.setTimeout || globalThis.setTimeout;
+  var clearTimeout = window.clearTimeout || globalThis.clearTimeout;

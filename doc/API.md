@@ -71,6 +71,7 @@ For a full listing of API offered by axe, clone the repository and run `pnpm run
 - A Rule test is made up of sub-tests. Each sub-test is returned in an array of 'checks'
 - The `"helpUrl"` in the results object is a link to a broader description of the accessibility issue and suggested remediation. These links point to Deque University help pages, which do not require a login.
 - Axe does not test hidden regions, such as inactive menus or modal windows. To test those for accessibility, write tests that activate or render the regions visible and run the analysis again.
+- Axe uses the `setTimeout` and `clearTimeout` functions that exist when axe-core loads. Fake timers, such as `jest.useFakeTimers()` or `sinon.useFakeTimers()`, need to be installed after axe-core has loaded. If they are installed before axe-core loads, for example with Jest's `fakeTimers: { enableGlobally: true }` option, `axe.run` does not resolve.
 
 ### Axe-core Tags
 
