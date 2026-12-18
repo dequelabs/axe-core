@@ -11,6 +11,34 @@ describe('text.subtreeText', () => {
     );
   });
 
+  it('uses generated text when a button has no text children', () => {
+    const button = axe.testUtils.queryFixture(`
+      <style>
+        #target::before { content: "Open " }
+        #target::after { content: "settings" }
+      </style>
+      <button id="target"></button>
+    `);
+
+    assert.equal(subtreeText(button), 'Open settings');
+    assert.equal(
+      axe.commons.text.accessibleTextVirtual(button),
+      'Open settings'
+    );
+  });
+
+  it('ignores generated text that is not displayed', () => {
+    const button = axe.testUtils.queryFixture(`
+      <style>
+        #target::before { display: none; content: "Hidden" }
+        #target::after { visibility: hidden; content: "Hidden" }
+      </style>
+      <button id="target"></button>
+    `);
+
+    assert.equal(subtreeText(button), '');
+  });
+
   it('returns `` when the element is not named from contents', () => {
     fixtureSetup('<main>foo bar baz</main>');
     const main = axe.commons.dom.queryDom(axe._tree, 'main')[0];
