@@ -417,6 +417,99 @@ An absolute target would stay inside the positioned scroll region -->
   </span>
 </p>
 
+<!-- Targets cut by an overflow container. Only 8px of each target is
+visible. The neighbouring button is in the DOM inside the container
+but laid out beside it, so it only overlaps the clipped part of the
+target and does not obscure the visible part. -->
+<div style="position: relative; width: 400px; margin: 30px 0">
+  <div style="overflow-x: hidden; margin-inline-end: 52px">
+    <div style="display: flex; width: 600px; height: 44px">
+      <div style="flex: 0 0 340px"></div>
+      <button
+        id="pass-clipped-by-overflow-hidden"
+        style="flex: 0 0 auto; width: 62px; height: 44px"
+      >
+        Sort
+      </button>
+      <button
+        id="pass-clipped-by-overflow-hidden-neighbour"
+        aria-label="Options"
+        style="
+          position: absolute;
+          top: 0;
+          right: 4px;
+          width: 44px;
+          height: 44px;
+        "
+      >
+        x
+      </button>
+    </div>
+  </div>
+</div>
+
+<div style="position: relative; width: 400px; margin: 30px 0">
+  <div style="overflow-x: auto; margin-inline-end: 52px">
+    <div style="display: flex; width: 600px; height: 44px">
+      <div style="flex: 0 0 340px"></div>
+      <button
+        id="pass-clipped-by-scroll-container"
+        style="flex: 0 0 auto; width: 62px; height: 44px"
+      >
+        Sort
+      </button>
+      <button
+        id="pass-clipped-by-scroll-container-neighbour"
+        aria-label="Options"
+        style="
+          position: absolute;
+          top: 0;
+          right: 4px;
+          width: 44px;
+          height: 44px;
+        "
+      >
+        x
+      </button>
+    </div>
+  </div>
+</div>
+
+<div style="position: relative; width: 400px; margin: 30px 0">
+  <div style="overflow-x: hidden; margin-inline-end: 52px">
+    <div style="display: flex; width: 600px; height: 44px">
+      <div style="flex: 0 0 340px"></div>
+      <button
+        id="pass-clipped-no-neighbour"
+        style="flex: 0 0 auto; width: 62px; height: 44px"
+      >
+        Sort
+      </button>
+    </div>
+  </div>
+</div>
+
+<div style="position: relative; width: 400px; margin: 30px 0">
+  <div style="overflow-x: hidden; margin-inline-end: 52px">
+    <div style="display: flex; width: 600px; height: 44px">
+      <div style="flex: 0 0 340px"></div>
+      <button
+        id="pass-clipped-sibling-neighbour"
+        style="flex: 0 0 auto; width: 62px; height: 44px"
+      >
+        Sort
+      </button>
+    </div>
+  </div>
+  <button
+    id="pass-clipped-sibling-neighbour-control"
+    aria-label="Options"
+    style="position: absolute; top: 0; right: 4px; width: 44px; height: 44px"
+  >
+    x
+  </button>
+</div>
+
 <!-- Inapplicable -->
 <p>
   The quick <a href="#" id="inapplicable1">brown</a><br />

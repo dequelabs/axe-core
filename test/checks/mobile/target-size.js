@@ -471,4 +471,93 @@ describe('target-size tests', () => {
     const vNode = axe.utils.getNodeFromTree(target);
     assert.isTrue(check.evaluate.apply(checkContext, [target, {}, vNode]));
   });
+
+  describe('when the target is clipped by an overflow ancestor', () => {
+    // The target is 62px wide but only 8px of it is visible inside
+    // the overflow container. The other button sits in the DOM inside
+    // the container but is laid out beside it, so it only overlaps
+    // the clipped part of the target.
+    function clippedTargetHtml({ overflow, outside, sibling }) {
+      const outsideButton = outside
+        ? `<button id="outside" style="position: absolute; top: 0; right: 4px; width: ${outside}px; height: 44px">x</button>`
+        : '';
+      return html`
+        <div style="position: relative; width: 400px">
+          <div style="overflow-x: ${overflow}; margin-inline-end: 52px">
+            <div style="display: flex; width: 600px; height: 44px">
+              <div style="flex: 0 0 340px"></div>
+              <button
+                id="target"
+                style="flex: 0 0 auto; width: 62px; height: 44px"
+              >
+                Sort
+              </button>
+              ${sibling ? '' : outsideButton}
+            </div>
+          </div>
+          ${sibling ? outsideButton : ''}
+        </div>
+      `;
+    }
+
+    it('ignores a neighbour that only overlaps the clipped part', () => {
+      const checkArgs = checkSetup(
+        clippedTargetHtml({ overflow: 'hidden', outside: 44 })
+      );
+      assert.isTrue(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, {
+        minSize: 24,
+        width: 62,
+        height: 44
+      });
+    });
+
+    it('ignores a neighbour that only overlaps the part clipped by a scroll container', () => {
+      const checkArgs = checkSetup(
+        clippedTargetHtml({ overflow: 'auto', outside: 44 })
+      );
+      assert.isTrue(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, {
+        minSize: 24,
+        width: 62,
+        height: 44
+      });
+    });
+
+    it('passes without the neighbour, with only 8px visible', () => {
+      const checkArgs = checkSetup(clippedTargetHtml({ overflow: 'hidden' }));
+      assert.isTrue(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, {
+        minSize: 24,
+        width: 62,
+        height: 44
+      });
+    });
+
+    it('does not depend on where the neighbour sits in the DOM', () => {
+      const checkArgs = checkSetup(
+        clippedTargetHtml({ overflow: 'hidden', outside: 44, sibling: true })
+      );
+      assert.isTrue(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, {
+        minSize: 24,
+        width: 62,
+        height: 44
+      });
+    });
+
+    it('still fails when a neighbour obscures the visible part', () => {
+      const checkArgs = checkSetup(
+        clippedTargetHtml({ overflow: 'hidden', outside: 80 })
+      );
+      assert.isFalse(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, {
+        messageKey: 'partiallyObscured',
+        minSize: 24,
+        width: 6,
+        height: 44
+      });
+      assert.deepEqual(elmIds(checkContext._relatedNodes), ['#outside']);
+    });
+  });
 });

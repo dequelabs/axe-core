@@ -389,6 +389,36 @@ describe('target-offset tests', () => {
       assert.deepEqual(relatedIds, ['#left', '#right']);
     });
 
+    it('ignores a neighbour that only overlaps the clipped part of the target', () => {
+      // Only 8px of the target is visible inside the overflow
+      // container. The neighbour is laid out beside the container,
+      // so it only overlaps the clipped part of the target.
+      const checkArgs = checkSetup(html`
+        <div style="position: relative; width: 400px">
+          <div style="overflow-x: hidden; margin-inline-end: 52px">
+            <div style="display: flex; width: 600px; height: 44px">
+              <div style="flex: 0 0 340px"></div>
+              <button
+                id="target"
+                style="flex: 0 0 auto; width: 62px; height: 44px"
+              >
+                Sort
+              </button>
+              <button
+                id="outside"
+                style="position: absolute; top: 0; right: 4px; width: 44px; height: 44px"
+              >
+                x
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+      assert.isTrue(checkEvaluate.apply(checkContext, checkArgs));
+      assert.equal(checkContext._data.minOffset, 24);
+      assert.closeTo(checkContext._data.closestOffset, 24, 0.2);
+    });
+
     it('returns true if the target is 10x the minOffset', () => {
       const checkArgs = checkSetup(
         `<a href="#" id="left" style="display: inline-block; width:16px; height:16px">x</a> ` +
