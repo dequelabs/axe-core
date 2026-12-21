@@ -161,7 +161,17 @@ describe('color-contrast blending test', () => {
     'rgb(207, 0, 0)',
     'rgb(171, 177, 87)',
     'rgb(148, 154, 112)',
-    'rgb(221, 221, 221)'
+    'rgb(221, 221, 221)',
+    // plus-lighter
+    'rgb(255, 223, 191)',
+    'rgb(255, 255, 255)',
+    'rgb(255, 255, 255)',
+    'rgb(179, 38, 77)',
+    'rgb(255, 38, 0)',
+    'rgb(255, 0, 77)',
+    'rgb(127, 171, 44)',
+    'rgb(142, 149, 113)',
+    'rgb(211, 211, 211)'
   ];
 
   const fixture = document.querySelector('#fixture');
@@ -181,7 +191,8 @@ describe('color-contrast blending test', () => {
     'hue',
     'saturation',
     'color',
-    'luminosity'
+    'luminosity',
+    'plus-lighter'
   ].forEach(blendMode => {
     const nodes = testGroup.cloneNode(true);
     const group = testGroup.cloneNode();

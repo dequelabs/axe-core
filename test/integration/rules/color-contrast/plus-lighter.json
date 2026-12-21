@@ -1,0 +1,6 @@
+{
+  "description": "color-contrast plus-lighter test",
+  "rule": "color-contrast",
+  "violations": [["#fail1"], ["#fail2"]],
+  "passes": [["#pass1"]]
+}
