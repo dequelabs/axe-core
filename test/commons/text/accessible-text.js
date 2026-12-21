@@ -1045,6 +1045,87 @@ describe('text.accessibleTextVirtual', () => {
   });
 
   describe('tables', () => {
+    it('uses the table title instead of row text in strict mode', () => {
+      const table = axe.testUtils.queryFixture(html`
+        <table id="target" title="Highlight table">
+          <tr aria-label="Workout stats">
+            <th>Day</th>
+            <th>Miles</th>
+          </tr>
+          <tr>
+            <td>Friday</td>
+            <td>30</td>
+          </tr>
+        </table>
+      `);
+      const accessibleText = axe.commons.text.accessibleText;
+      assert.equal(
+        accessibleText(table.actualNode, { strict: true }),
+        'Highlight table'
+      );
+      assert.equal(accessibleText(table.actualNode), 'Workout stats Friday 30');
+    });
+
+    it('uses the caption before the title in strict mode', () => {
+      const table = axe.testUtils.queryFixture(html`
+        <table id="target" title="Title">
+          <caption>
+            Schedule
+          </caption>
+          <tr>
+            <td>Friday</td>
+          </tr>
+        </table>
+      `);
+      assert.equal(
+        axe.commons.text.accessibleTextVirtual(table, { strict: true }),
+        'Schedule'
+      );
+    });
+
+    it('does not name an ARIA table from its cells in strict mode', () => {
+      const table = axe.testUtils.queryFixture(html`
+        <div role="table" id="target">
+          <div role="row"><div role="cell">Friday</div></div>
+        </div>
+      `);
+      assert.equal(
+        axe.commons.text.accessibleTextVirtual(table, { strict: true }),
+        ''
+      );
+    });
+
+    it('keeps cell text when naming a link that contains a table', () => {
+      const link = axe.testUtils.queryFixture(html`
+        <a id="target" href="#"
+          ><table>
+            <tr>
+              <td>Friday</td>
+            </tr>
+          </table></a
+        >
+      `);
+      assert.equal(
+        axe.commons.text.accessibleTextVirtual(link, { strict: true }),
+        'Friday'
+      );
+    });
+
+    it('keeps cell text when a table labels another element', () => {
+      const button = axe.testUtils.queryFixture(html`
+        <button id="target" aria-labelledby="days"></button>
+        <table id="days">
+          <tr>
+            <td>Friday</td>
+          </tr>
+        </table>
+      `);
+      assert.equal(
+        axe.commons.text.accessibleTextVirtual(button, { strict: true }),
+        'Friday'
+      );
+    });
+
     it('should work with aria-labelledby', () => {
       fixture.innerHTML = html`
         <div id="t1">Hello</div>

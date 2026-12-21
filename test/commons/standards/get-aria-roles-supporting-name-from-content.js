@@ -2,6 +2,10 @@ describe('standards.getAriaRolesSupportingNameFromContent', () => {
   const getAriaRolesSupportingNameFromContent =
     axe.commons.standards.getAriaRolesSupportingNameFromContent;
 
+  it('does not include the table role', () => {
+    assert.notInclude(getAriaRolesSupportingNameFromContent(), 'table');
+  });
+
   it('should return a list of role names which are named from content', () => {
     // first remove all namedFromContent
     const roleNames = Object.keys(axe._audit.standards.ariaRoles);
