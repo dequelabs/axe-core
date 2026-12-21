@@ -1,0 +1,66 @@
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const handler = require('serve-handler');
+
+const AXE_TAG = '<script src="/axe.js"></script>';
+
+/**
+ * Serve the repository root on a free port. Every HTML page under test/ gets
+ * axe.js added as the first script in its <head>, so the top page and each
+ * of its frames can run axe without loading it themselves.
+ *
+ * @param {string} root Repository root
+ * @return {Promise<{ origin: string, close: Function }>}
+ */
+function startServer(root) {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (/^\/test\/.*\.html$/.test(pathname)) {
+      const file = path.join(root, pathname);
+      if (file.startsWith(root + path.sep) && fs.existsSync(file)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(injectAxe(fs.readFileSync(file, 'utf8')));
+        return;
+      }
+    }
+    handler(req, res, { public: root, cleanUrls: false });
+  });
+
+  return new Promise(resolve => {
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({
+        origin: `http://localhost:${port}`,
+        close: () => new Promise(done => server.close(done))
+      });
+    });
+  });
+}
+
+/**
+ * Add the axe script to an HTML page, after <head>, <html> or the doctype,
+ * whichever comes first. Pages that already load /axe.js are left alone.
+ *
+ * @param {string} html
+ * @return {string}
+ */
+function injectAxe(html) {
+  if (/<script[^>]+src=["']\/axe\.js["']/i.test(html)) {
+    return html;
+  }
+  for (const pattern of [
+    /<head(\s[^>]*)?>/i,
+    /<html(\s[^>]*)?>/i,
+    /<!doctype[^>]*>/i
+  ]) {
+    const match = pattern.exec(html);
+    if (match) {
+      const end = match.index + match[0].length;
+      return html.slice(0, end) + AXE_TAG + html.slice(end);
+    }
+  }
+  return AXE_TAG + html;
+}
+
+module.exports = { startServer, injectAxe };

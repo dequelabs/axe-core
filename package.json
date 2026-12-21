@@ -100,6 +100,8 @@
     "test:integration": "pnpm run test:integration:chrome",
     "test:integration:chrome": "start-server-and-test 9876 integration:chrome",
     "test:integration:firefox": "start-server-and-test 9876 integration:firefox",
+    "test:integration:rules-html": "mocha --delay test/integration/html-runner/run.js",
+    "test:integration:rules-html:runner": "mocha --fail-zero 'test/integration/html-runner/test/*.spec.js'",
     "test:examples": "node ./doc/examples/test-examples",
     "test:act": "mocha --fail-zero test/act-rules/*.spec.js",
     "test:apg": "start-server-and-test 9876 integration:apg",
@@ -179,7 +181,8 @@
     "typescript": "^6.0.3",
     "uglify-js": "^3.17.4",
     "wcag-act-rules": "github:w3c/wcag-act-rules#222082a54d52874b3e73d470b9b58e83902afe3b",
-    "weakmap-polyfill": "^2.0.4"
+    "weakmap-polyfill": "^2.0.4",
+    "yaml": "^2.9.1"
   },
   "lint-staged": {
     "*.{md,json,ts,html}": [

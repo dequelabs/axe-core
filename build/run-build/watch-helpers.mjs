@@ -395,6 +395,17 @@ export function isIntegrationRuleTestSource(rel) {
 }
 
 /**
+ * HTML rule test pages (`*.test.html`) and the runner that loads them.
+ * @param {string} rel project-relative path, `/` separators
+ */
+export function isHtmlRuleTestSource(rel) {
+  return (
+    rel.startsWith('test/integration/html-runner/') ||
+    (rel.startsWith('test/integration/rules/') && rel.endsWith('.test.html'))
+  );
+}
+
+/**
  * Maps a rule integration *.json / *.html source to the generated WTR test file
  * under tmp/integration-tests/.
  * @param {string} projectRoot
@@ -461,6 +472,11 @@ export function resolveWatchUnitTestPaths(projectRoot, changedAbsPaths) {
     }
     // Harness-only files (e.g. test-webdriver.js) live here too; they are not WTR tests.
     if (rel.startsWith('test/integration/full/')) {
+      continue;
+    }
+    // HTML rule test pages and their runner are not WTR tests either; they run
+    // with `pnpm run test:integration:rules-html`.
+    if (isHtmlRuleTestSource(rel)) {
       continue;
     }
     if (isIntegrationRuleTestSource(rel)) {

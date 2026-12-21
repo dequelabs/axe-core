@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Every feature of the runner, all passing</title>
+  </head>
+  <body>
+    <div data-test="data-expect on a nested element">
+      <div id="expect-failed" aria-hidden="true" data-expect="failed">
+        <button>Focusable</button>
+      </div>
+    </div>
+
+    <p
+      id="test-on-self"
+      data-test="data-test and data-expect on the same element"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      Text
+    </p>
+
+    <div data-test="data-expect-not and data-goal">
+      <div
+        id="expect-not"
+        aria-hidden="true"
+        tabindex="0"
+        style="pointer-events: none; position: fixed"
+        data-expect-not="failed"
+        data-goal="passed"
+      ></div>
+    </div>
+
+    <div data-test="data-goal alone claims the element">
+      <p id="goal-only" aria-hidden="true" tabindex="0" data-goal="passed">
+        Text
+      </p>
+    </div>
+
+    <div data-test="data-expect-message and data-expect-message-partial">
+      <p
+        id="messages"
+        aria-hidden="true"
+        tabindex="0"
+        data-expect="failed"
+        data-expect-message="should have tabindex"
+        data-expect-message-partial='tabindex="-1", not be hidden with aria-hidden'
+      >
+        Text
+      </p>
+    </div>
+
+    <div data-test="data-rule and data-expect-check">
+      <img
+        id="other-rule"
+        src="/test/assets/none.png"
+        data-rule="image-alt"
+        data-expect="failed"
+        data-expect-check="non-empty-title: { messageKey: noAttr }"
+      />
+      <img id="other-rule-ignored" src="/test/assets/none.png" />
+    </div>
+
+    <div data-test="target inside a declarative shadow root">
+      <div id="dsd-host">
+        <template shadowrootmode="open">
+          <div id="in-dsd" aria-hidden="true" data-expect="failed">
+            <button>Focusable</button>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div data-test="target inside a shadow root built by a script">
+      <div id="script-host"></div>
+      <script>
+        document
+          .getElementById('script-host')
+          .attachShadow({ mode: 'open' }).innerHTML =
+          '<p id="in-script-shadow" aria-hidden="true" tabindex="0" data-expect="failed">Text</p>';
+      </script>
+    </div>
+
+    <div data-test="target inside a frame">
+      <iframe id="frame" title="Frame" src="frames/inner.html"></iframe>
+    </div>
+
+    <div
+      data-test="a known gap"
+      data-test-skip="skipped with a reason, never asserted"
+    >
+      <p id="skipped" aria-hidden="true" tabindex="0" data-expect="passed">
+        Text
+      </p>
+    </div>
+  </body>
+</html>

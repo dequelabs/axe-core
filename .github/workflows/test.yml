@@ -99,6 +99,14 @@ jobs:
           CHROME_BIN: ${{ steps.install-deps.outputs.chrome-path }}
           CHROMEDRIVER_BIN: ${{ steps.install-deps.outputs.chromedriver-path }}
         run: pnpm run test:integration:chrome
+      - name: Run Chrome HTML Rule Tests
+        env:
+          HTML_TEST_BROWSER: chrome
+          CHROME_BIN: ${{ steps.install-deps.outputs.chrome-path }}
+          CHROMEDRIVER_BIN: ${{ steps.install-deps.outputs.chromedriver-path }}
+        run: |
+          pnpm run test:integration:rules-html:runner
+          pnpm run test:integration:rules-html
 
   test_firefox:
     runs-on: ubuntu-24.04
@@ -118,6 +126,13 @@ jobs:
         env:
           FIREFOX_BIN: ${{ steps.install-deps.outputs.firefox-path }}
         run: pnpm run test:integration:firefox
+      - name: Run Firefox HTML Rule Tests
+        env:
+          HTML_TEST_BROWSER: firefox
+          FIREFOX_BIN: ${{ steps.install-deps.outputs.firefox-path }}
+        run: |
+          pnpm run test:integration:rules-html:runner
+          pnpm run test:integration:rules-html
 
   # Run examples under `doc/examples`
   test_examples:

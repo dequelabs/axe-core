@@ -176,6 +176,9 @@ importers:
       weakmap-polyfill:
         specifier: ^2.0.4
         version: 2.0.4
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
 packages:
 

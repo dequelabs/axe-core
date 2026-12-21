@@ -1,0 +1,156 @@
+const fs = require('fs');
+const path = require('path');
+const collect = require('./collect');
+const { checkExpectation } = require('./check');
+
+/**
+ * Load one test page and collect what axe reported on it.
+ *
+ * @param {import('selenium-webdriver').WebDriver} driver
+ * @param {string} url
+ * @param {string} rule The rule under test
+ * @return {Promise<Object>} collect()'s report
+ */
+async function runPage(driver, url, rule) {
+  await driver.get(url);
+  const hasAxe = await driver.executeScript('return typeof axe === "object"');
+  if (!hasAxe) {
+    return { fatal: `axe did not load on ${url}` };
+  }
+  const ruleInfo = await driver.executeScript(
+    `const rule = axe.utils.getRule(arguments[0]);
+    return rule && { enabled: rule.enabled, tags: rule.tags };`,
+    rule
+  );
+  if (!ruleInfo) {
+    return { fatal: `axe has no rule "${rule}"` };
+  }
+  // Like the JSON runner: rules that are deprecated and disabled don't run
+  if (ruleInfo.tags.includes('deprecated') && !ruleInfo.enabled) {
+    return { skipped: `${rule} is deprecated and disabled` };
+  }
+  return driver.executeAsyncScript(
+    `(${collect.toString()})(arguments[0], arguments[arguments.length - 1]);`,
+    { rule }
+  );
+}
+
+/**
+ * Turn a page report into test outcomes.
+ *
+ * @param {Object} report collect()'s report
+ * @param {string} root Repository root, to find source lines
+ * @return {{
+ *   tests: Array<{ title: string, skip: boolean, location: string, failures: string[] }>,
+ *   unmatched: string[],
+ *   errors: string[]
+ * }}
+ */
+function evaluateReport(report, root) {
+  const lines = new SourceLines(root);
+  const tests = report.tests.map(test => ({
+    title: test.title,
+    skip: test.skip,
+    location: lines.locate(
+      test,
+      test.skip ? `data-test-skip="${test.skip}"` : `data-test="${test.title}"`
+    ),
+    expectations: 0,
+    failures: []
+  }));
+  const errors = report.errors.map(
+    err => `${err.message}: ${err.tag} (${lines.locate(err)})`
+  );
+
+  for (const expectation of report.expectations) {
+    if (expectation.test === null) {
+      continue; // already reported by collect() as an error
+    }
+    const test = tests[expectation.test];
+    test.expectations++;
+    for (const failure of checkExpectation(expectation)) {
+      test.failures.push(
+        `${describe(expectation)} (${lines.locate(expectation)}): ${failure}`
+      );
+    }
+  }
+
+  const titles = new Map();
+  for (const test of tests) {
+    if (!test.title.trim()) {
+      errors.push(`a test has an empty title (${test.location})`);
+    } else if (titles.has(test.title)) {
+      errors.push(`duplicate test title "${test.title}" (${test.location})`);
+    }
+    titles.set(test.title, test);
+    if (!test.skip && test.expectations === 0) {
+      test.failures.push(
+        'no expectations: put data-expect (or data-expect-not, data-goal) on an element in it'
+      );
+    }
+  }
+
+  const unmatched = report.unmatched.map(
+    item =>
+      `${describe(item)} (${lines.locate(item)}) was ${item.type} but has no expectation`
+  );
+
+  return { tests, unmatched, errors };
+}
+
+function describe(item) {
+  return item.id ? `#${item.id}` : item.tag;
+}
+
+/**
+ * Finds the line an element comes from, so failures point into the source.
+ * Pages are looked up by the path the browser loaded them from.
+ */
+class SourceLines {
+  constructor(root) {
+    this.root = root;
+    this.files = new Map();
+  }
+
+  read(urlPath) {
+    if (!this.files.has(urlPath)) {
+      const file = path.join(this.root, urlPath);
+      this.files.set(
+        urlPath,
+        fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n') : null
+      );
+    }
+    return this.files.get(urlPath);
+  }
+
+  /**
+   * @param {{ path: string|null, id: string|null }} item
+   * @param {string} [text] What to look for when the item has no id
+   * @return {string} path:line, or just the path when the line is not found
+   */
+  locate(item, text) {
+    if (!item.path) {
+      return 'unknown file';
+    }
+    const relative = item.path.replace(/^\//, '');
+    const source = this.read(item.path);
+    const needles = [];
+    if (item.id) {
+      needles.push(`id="${item.id}"`, `id='${item.id}'`, `id=${item.id}`);
+    }
+    if (text) {
+      needles.push(text);
+    }
+    if (source) {
+      for (const needle of needles) {
+        const index = source.findIndex(line => line.includes(needle));
+        if (index !== -1) {
+          return `${relative}:${index + 1}`;
+        }
+      }
+    }
+    return relative;
+  }
+}
+
+module.exports = { runPage, evaluateReport };
