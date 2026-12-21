@@ -3,7 +3,8 @@
   "rule": "link-in-text-block",
   "violations": [
     ["#fail-insufficient-text-contrast"],
-    ["#fail-insufficient-background-contrast"]
+    ["#fail-insufficient-background-contrast"],
+    ["#fail-distinct-low-contrast-text"]
   ],
   "passes": [
     ["#pass-default-styling"],
