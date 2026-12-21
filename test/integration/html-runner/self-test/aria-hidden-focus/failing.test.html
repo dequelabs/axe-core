@@ -92,5 +92,49 @@
       <iframe id="frame" title="Frame" src="frames/unmarked.html"></iframe>
       <p id="frame-test-anchor" aria-hidden="true" data-expect="passed">Text</p>
     </div>
+
+    <div data-test="an expectation for another rule only">
+      <p
+        id="other-rule-only"
+        aria-hidden="true"
+        tabindex="0"
+        data-rule="image-alt"
+        data-expect="inapplicable"
+      >
+        Text
+      </p>
+    </div>
+
+    <div data-test="duplicate ids in a shadow root" data-goal-typo="x">
+      <div>
+        <template shadowrootmode="open">
+          <p id="shadow-dup" aria-hidden="true" data-expect="passed">Text</p>
+          <p id="shadow-dup" aria-hidden="true" data-expect="passed">Text</p>
+        </template>
+      </div>
+    </div>
+
+    <div data-test="a frame where axe does not run">
+      <iframe
+        title="No axe"
+        srcdoc="<p aria-hidden='true' tabindex='0' data-test='in srcdoc' data-expect='inapplicable'>Text</p>"
+      ></iframe>
+      <p id="srcdoc-anchor" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
+
+    <div data-test="a cross-origin frame">
+      <iframe id="cross-origin" title="Cross-origin"></iframe>
+      <script>
+        // Same server, other host name: a different origin
+        document.getElementById('cross-origin').src =
+          location.protocol +
+          '//127.0.0.1:' +
+          location.port +
+          '/test/integration/html-runner/self-test/aria-hidden-focus/frames/inner.html';
+      </script>
+      <p id="cross-origin-anchor" aria-hidden="true" data-expect="passed">
+        Text
+      </p>
+    </div>
   </body>
 </html>

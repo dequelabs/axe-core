@@ -64,7 +64,7 @@ If the target and everything that decides the result are in the same shadow root
 
 ## Integration Test — Rule
 
-Each rule change requires an HTML + JSON pair in `test/integration/rules/<rule-name>/` (mocha-hosted) or `test/integration/full/<rule-name>/` (full HTML page). Virtual-rules tests in `test/virtual-rules/` should also be updated or created for appropriate rules. See sections below for details.
+Each rule change requires an integration test in `test/integration/rules/<rule-name>/`: preferably a `<rule-name>.test.html` page with the expected results as `data-expect` attributes (see `test/integration/rules/README.md`), or, for rules not yet moved to that format, the HTML + JSON pair shown below (mocha-hosted) or `test/integration/full/<rule-name>/` (full HTML page). Virtual-rules tests in `test/virtual-rules/` should also be updated or created for appropriate rules. See sections below for details.
 
 ### HTML file (`aria-allowed-attr.html`)
 

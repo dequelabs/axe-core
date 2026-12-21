@@ -129,8 +129,11 @@ function findMismatch(expected, actual, path) {
   if (actual === null || typeof actual !== 'object') {
     return `${at}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`;
   }
+  if (Array.isArray(expected) !== Array.isArray(actual)) {
+    return `${at}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`;
+  }
   if (Array.isArray(expected)) {
-    if (!Array.isArray(actual) || actual.length !== expected.length) {
+    if (actual.length !== expected.length) {
       return `${at}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`;
     }
   }
@@ -159,7 +162,6 @@ function quote(summary) {
 }
 
 module.exports = {
-  RESULT_TYPES,
   checkExpectation,
   validateExpectation,
   findMismatch

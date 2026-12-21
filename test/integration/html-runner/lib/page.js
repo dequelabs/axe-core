@@ -58,8 +58,8 @@ function evaluateReport(report, root) {
     expectations: 0,
     failures: []
   }));
-  const errors = report.errors.map(
-    err => `${err.message}: ${err.tag} (${lines.locate(err)})`
+  const errors = report.errors.map(err =>
+    err.tag ? `${err.message}: ${err.tag} (${lines.locate(err)})` : err.message
   );
 
   for (const expectation of report.expectations) {
@@ -70,7 +70,7 @@ function evaluateReport(report, root) {
     test.expectations++;
     for (const failure of checkExpectation(expectation)) {
       test.failures.push(
-        `${describe(expectation)} (${lines.locate(expectation)}): ${failure}`
+        `${label(expectation)} (${lines.locate(expectation)}): ${failure}`
       );
     }
   }
@@ -92,13 +92,13 @@ function evaluateReport(report, root) {
 
   const unmatched = report.unmatched.map(
     item =>
-      `${describe(item)} (${lines.locate(item)}) was ${item.type} but has no expectation`
+      `${label(item)} (${lines.locate(item)}) was ${item.type} but has no expectation`
   );
 
   return { tests, unmatched, errors };
 }
 
-function describe(item) {
+function label(item) {
   return item.id ? `#${item.id}` : item.tag;
 }
 
@@ -124,7 +124,10 @@ class SourceLines {
   }
 
   /**
-   * @param {{ path: string|null, id: string|null }} item
+   * The line of an element: the nth line declaring its id (nth among
+   * elements with that id), or else the line of its nearest test.
+   *
+   * @param {{ path: string|null, id: string|null, nth?: number, near?: string|null }} item
    * @param {string} [text] What to look for when the item has no id
    * @return {string} path:line, or just the path when the line is not found
    */
@@ -134,19 +137,30 @@ class SourceLines {
     }
     const relative = item.path.replace(/^\//, '');
     const source = this.read(item.path);
-    const needles = [];
+    if (!source) {
+      return relative;
+    }
     if (item.id) {
-      needles.push(`id="${item.id}"`, `id='${item.id}'`, `id=${item.id}`);
+      const needles = [`id="${item.id}"`, `id='${item.id}'`, `id=${item.id}`];
+      const found = source
+        .map((line, index) =>
+          needles.some(n => line.includes(n)) ? index : -1
+        )
+        .filter(index => index !== -1);
+      const index = found[item.nth || 0] ?? found[0];
+      if (index !== undefined) {
+        return `${relative}:${index + 1}`;
+      }
     }
-    if (text) {
-      needles.push(text);
-    }
-    if (source) {
-      for (const needle of needles) {
-        const index = source.findIndex(line => line.includes(needle));
-        if (index !== -1) {
-          return `${relative}:${index + 1}`;
-        }
+    const texts = text
+      ? [text]
+      : item.near
+        ? [`data-test="${item.near}"`, `data-test-skip="${item.near}"`]
+        : [];
+    for (const needle of texts) {
+      const index = source.findIndex(line => line.includes(needle));
+      if (index !== -1) {
+        return `${relative}:${index + 1}`;
       }
     }
     return relative;

@@ -15,7 +15,15 @@ const AXE_TAG = '<script src="/axe.js"></script>';
  */
 function startServer(root) {
   const server = http.createServer((req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    } catch {
+      // A malformed URL must not take the whole run down with it
+      res.writeHead(400, { 'Content-Type': 'text/plain' });
+      res.end('Bad request: malformed URL');
+      return;
+    }
     if (/^\/test\/.*\.html$/.test(pathname)) {
       const file = path.join(root, pathname);
       if (file.startsWith(root + path.sep) && fs.existsSync(file)) {

@@ -180,10 +180,22 @@ describe('resolveWatchUnitTestPaths', () => {
         root,
         'test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html'
       ),
+      path.join(
+        root,
+        'test/integration/rules/aria-hidden-focus/frames/inner.html'
+      ),
       path.join(root, 'test/integration/html-runner/lib/check.js')
     ]);
     assert.deepEqual(result.testPaths, []);
     assert.equal(result.needsIntegrationTestBuild, false);
+  });
+
+  test('still builds frame pages of rules that keep a JSON fixture', () => {
+    const result = resolveWatchUnitTestPaths(root, [
+      path.join(root, 'test/integration/rules/frame-title/frames/level1.html')
+    ]);
+    assert.equal(result.needsIntegrationTestBuild, true);
+    assert.equal(result.testPaths.length, 1);
   });
 
   test('ignores the webdriver harness script', () => {

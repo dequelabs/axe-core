@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>A rule that throws</title>
+  </head>
+  <body>
+    <script>
+      axe.configure({
+        checks: [
+          {
+            id: 'focusable-disabled',
+            evaluate: function () {
+              throw new Error('check failed on purpose');
+            }
+          }
+        ]
+      });
+    </script>
+    <div data-test="a rule error is not an incomplete result">
+      <div id="target" aria-hidden="true" data-expect="incomplete">
+        <button>Focusable</button>
+      </div>
+    </div>
+  </body>
+</html>

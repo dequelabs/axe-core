@@ -36,12 +36,14 @@ function collect(opts, done) {
     'data-rule'
   ]);
   const ourPrefix = /^data-(expect|goal|test|rule)(-|$)/;
+  const ourAttrSelector = [...knownAttrs].map(name => '[' + name + ']').join();
   const typeNames = {
     passes: 'passed',
     violations: 'failed',
     incomplete: 'incomplete'
   };
   const errors = [];
+  const noElement = { id: null, nth: 0, near: null, tag: null, path: null };
 
   function where(el) {
     const doc = el.ownerDocument;
@@ -50,11 +52,32 @@ function collect(opts, done) {
       tag += ' ' + attr.name + '="' + attr.value + '"';
     }
     tag += '>';
+    const test = testOf(el);
     return {
       id: el.id || null,
+      // Which element with this id it is, in source order, so a repeated id
+      // (in another shadow root) still points at the right line
+      nth: el.id ? sameIdBefore(el) : 0,
+      // The nearest test, to point at when the element has no id
+      near: test
+        ? test.getAttribute('data-test') || test.getAttribute('data-test-skip')
+        : null,
       tag: tag.length > 160 ? tag.slice(0, 157) + '...' : tag,
       path: doc.location ? doc.location.pathname : null
     };
+  }
+
+  function sameIdBefore(el) {
+    let count = 0;
+    for (const other of elements) {
+      if (other === el) {
+        return count;
+      }
+      if (other.id === el.id && other.ownerDocument === el.ownerDocument) {
+        count++;
+      }
+    }
+    return count;
   }
 
   // Every element of the page: the top document, open shadow roots and
@@ -76,8 +99,18 @@ function collect(opts, done) {
           frameDoc = null;
         }
         if (frameDoc && frameDoc.documentElement) {
-          elements.push(frameDoc.documentElement);
-          walk(frameDoc);
+          const win = frameDoc.defaultView;
+          if (win && typeof win.axe === 'object') {
+            walk(frameDoc);
+          } else if (frameDoc.querySelector(ourAttrSelector)) {
+            // axe never runs in this frame, so expectations in it would
+            // see no results and an "inapplicable" would pass by accident
+            errors.push({
+              message:
+                'axe does not run in this frame (only pages under /test/ get axe), so its tests and expectations cannot be checked',
+              ...where(el)
+            });
+          }
         } else if (
           el.getAttribute('src') &&
           el.getAttribute('src') !== 'about:blank'
@@ -91,7 +124,6 @@ function collect(opts, done) {
       }
     }
   }
-  elements.push(document.documentElement);
   walk(document);
 
   // Parent across shadow roots and frame boundaries
@@ -219,6 +251,18 @@ function collect(opts, done) {
       const found = new Map();
       for (const key of Object.keys(typeNames)) {
         for (const ruleResult of results[key]) {
+          if (ruleResult.error) {
+            // A rule that threw is reported as incomplete; never let that
+            // count as an expected incomplete result
+            errors.push({
+              message:
+                ruleResult.id +
+                ' threw an error: ' +
+                (ruleResult.error.message || JSON.stringify(ruleResult.error)),
+              ...noElement
+            });
+            continue;
+          }
           for (const node of ruleResult.nodes) {
             const el = resolve(node.target);
             if (!el) {
@@ -227,9 +271,8 @@ function collect(opts, done) {
                   ruleResult.id +
                   ' reported a target that does not resolve: ' +
                   JSON.stringify(node.target),
-                id: null,
-                tag: node.html,
-                path: null
+                ...noElement,
+                tag: node.html
               });
               continue;
             }
@@ -239,7 +282,6 @@ function collect(opts, done) {
             found.get(el).push({
               rule: ruleResult.id,
               type: typeNames[key],
-              target: node.target,
               failureSummary: node.failureSummary || null,
               checks: checkData(node)
             });
@@ -285,7 +327,6 @@ function collect(opts, done) {
           if (!covered) {
             unmatched.push({
               type: result.type,
-              target: result.target,
               ...where(el)
             });
           }

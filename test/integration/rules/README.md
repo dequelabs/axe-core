@@ -40,10 +40,11 @@ The rules are strict:
 - Each element can have one result per rule, and ids are unique within each document and shadow root.
 - Every expectation sits in a `data-test` or `data-test-skip` element, and every test has at least one expectation. Test titles are unique on a page.
 - An unknown `data-expect-*`, `data-test-*`, `data-goal-*` or `data-rule-*` attribute is an error, so a typo can't silently turn a check off.
+- A rule that throws an error fails the page. axe reports it as incomplete, but it never counts as an expected `incomplete`.
 
-Frames are ordinary `<iframe src>` pages next to the test page (for example in a `frames/` folder); give them a name that doesn't end in `.test.html`. The test server adds `axe.js` to every page it serves, so pages and frames don't load it themselves. Frames must be same-origin.
+Frames are ordinary `<iframe src>` pages next to the test page (for example in a `frames/` folder); give them a name that doesn't end in `.test.html`. The test server adds `axe.js` to every `.html` page it serves from `test/`, so pages and frames don't load it themselves. Frames must be same-origin. A frame axe can't run in (`srcdoc`, or a page from outside `test/`) can't hold tests or expectations: that is an error.
 
-A failure names the element and its source line:
+A failure names the element and its source line (for an element without an id, the line of its test):
 
 ```
 #violation3 (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:96): expected passed, got failed

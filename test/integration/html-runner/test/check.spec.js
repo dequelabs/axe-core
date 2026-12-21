@@ -157,6 +157,17 @@ describe('html-runner check', () => {
       assert.isNull(findMismatch({ a: null }, { a: null }, ''));
     });
 
+    it('treats YAML scalars as their text, since the page holds text', () => {
+      assert.isNull(findMismatch({ a: true }, { a: 'true' }, ''));
+      assert.isNull(findMismatch({ a: null }, { a: 'null' }, ''));
+      assert.isNotNull(findMismatch({ a: true }, { a: 'yes' }, ''));
+    });
+
+    it('does not let an object match an array', () => {
+      assert.isNotNull(findMismatch({ a: { 0: 'x' } }, { a: ['x'] }, ''));
+      assert.isNotNull(findMismatch({ a: ['x'] }, { a: { 0: 'x' } }, ''));
+    });
+
     it('names missing keys by path', () => {
       assert.equal(
         findMismatch({ a: { b: 1 } }, { a: {} }, ''),

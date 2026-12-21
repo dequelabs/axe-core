@@ -1,6 +1,6 @@
 # axe-core — Claude Code Context
 
-**Last updated:** 2026-03-19
+**Last updated:** 2026-12-21
 
 ## 0. Fundamental Standards
 

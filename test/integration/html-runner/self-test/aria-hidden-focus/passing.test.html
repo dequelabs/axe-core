@@ -84,6 +84,15 @@
       <iframe id="frame" title="Frame" src="frames/inner.html"></iframe>
     </div>
 
+    <div data-test="an id may repeat across shadow roots" data-testid="ignored">
+      <p id="shared-id" aria-hidden="true" data-expect="passed">Text</p>
+      <div>
+        <template shadowrootmode="open">
+          <p id="shared-id" aria-hidden="true" data-expect="passed">Text</p>
+        </template>
+      </div>
+    </div>
+
     <div
       data-test="a known gap"
       data-test-skip="skipped with a reason, never asserted"

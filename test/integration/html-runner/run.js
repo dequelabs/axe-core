@@ -10,7 +10,8 @@
  * roots or in frames are all found), then mocha runs them.
  *
  * HTML_TEST_BROWSER picks chrome (default) or firefox. HTML_TEST_RULES limits
- * the run to a comma-separated list of rules.
+ * the run to a comma-separated list of rules. HTML_TEST_DIR swaps the rules
+ * folder for another one laid out the same way (the runner's own tests use it).
  */
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +21,7 @@ const { buildDriver } = require('./lib/driver');
 const { runPage, evaluateReport } = require('./lib/page');
 
 const root = path.resolve(__dirname, '../../..');
-const rulesDir = 'test/integration/rules';
+const rulesDir = process.env.HTML_TEST_DIR || 'test/integration/rules';
 
 main().catch(err => {
   console.error(err);

@@ -62,7 +62,8 @@ You can scope which set of tests to run through various package scripts:
 - `pnpm run test:unit:commons` - Run only [commons tests](../test/commons/)
 - `pnpm run test:unit:checks` - Run only [check tests](../test/checks/)
 - `pnpm run test:unit:rule-matches` - Run only [rule matches](../test/rule-matches/)
-- `pnpm run test:unit:integration` - Run only [rule integration tests](../test/integration/rules/)
+- `pnpm run test:unit:integration` - Run only [rule integration tests](../test/integration/rules/) written as HTML + JSON pairs
+- `pnpm run test:integration:rules-html` - Run only [rule integration tests](../test/integration/rules/) written as `*.test.html` pages
 - `pnpm run test:unit:virtual-rules` - Run only [virtual rule tests](../test/integration/virtual-rules)
 - `pnpm run test:unit:api` - Run only [api tests](../test/integration/api)
 

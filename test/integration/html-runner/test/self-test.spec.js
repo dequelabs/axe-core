@@ -11,22 +11,22 @@ describe('html-runner self-test pages', function () {
   this.timeout(60000);
   let passing;
   let failing;
+  let ruleError;
 
   before(async () => {
     const server = await startServer(root);
     const driver = await buildDriver();
     try {
-      for (const name of ['passing', 'failing']) {
+      const outcomes = {};
+      for (const name of ['passing', 'failing', 'rule-error']) {
         const url = `${server.origin}/${pages}/${name}.test.html`;
         const report = await runPage(driver, url, 'aria-hidden-focus');
         assert.isUndefined(report.fatal, report.fatal);
-        const outcome = evaluateReport(report, root);
-        if (name === 'passing') {
-          passing = outcome;
-        } else {
-          failing = outcome;
-        }
+        outcomes[name] = evaluateReport(report, root);
       }
+      passing = outcomes.passing;
+      failing = outcomes.failing;
+      ruleError = outcomes['rule-error'];
     } finally {
       await driver.quit();
       await server.close();
@@ -51,6 +51,7 @@ describe('html-runner self-test pages', function () {
           'target inside a declarative shadow root',
           'target inside a shadow root built by a script',
           'target inside a frame',
+          'an id may repeat across shadow roots',
           'a known gap'
         ]
       );
@@ -129,32 +130,57 @@ describe('html-runner self-test pages', function () {
       );
     });
 
-    it('reports page errors', () => {
-      const errors = failing.errors.join('\n');
-      assert.include(errors, 'duplicate id "dup"');
-      assert.include(errors, 'unknown attribute data-expect-partial-message');
-      assert.match(
-        errors,
-        /expectation is not inside a data-test or data-test-skip element: <p id="outside"/
+    it('reports page errors at the line of the element', () => {
+      const file = 'failing\\.test\\.html';
+      const expected = [
+        `^duplicate id "dup": <p id="dup" .*${file}:76\\)$`,
+        `^duplicate id "shadow-dup": .*${file}:112\\)$`,
+        `^unknown attribute data-expect-partial-message: .*${file}:76\\)$`,
+        `^unknown attribute data-goal-typo: .*${file}:108\\)$`,
+        `^expectation is not inside a data-test or data-test-skip element: <p id="outside".*${file}:85\\)$`,
+        `^duplicate test title "duplicate title" \\(.*${file}:66\\)$`,
+        `^axe does not run in this frame .*<iframe title="No axe".*${file}:117\\)$`,
+        `^cannot read this frame \\(cross-origin frames are not supported\\): <iframe id="cross-origin".*${file}:126\\)$`
+      ];
+      for (const pattern of expected) {
+        assert.isTrue(
+          failing.errors.some(error => new RegExp(pattern).test(error)),
+          `no error matching ${pattern} in:\n${failing.errors.join('\n')}`
+        );
+      }
+      assert.lengthOf(
+        failing.errors,
+        expected.length,
+        failing.errors.join('\n')
       );
-      assert.include(errors, 'duplicate test title "duplicate title"');
-      assert.lengthOf(failing.errors, 4);
+    });
+
+    it('reports a rule that throws instead of counting it as incomplete', () => {
+      assert.deepEqual(ruleError.errors, [
+        'aria-hidden-focus threw an error: check failed on purpose Skipping aria-hidden-focus rule.'
+      ]);
     });
 
     it('reports elements the rule reported without an expectation, in frames too', () => {
       const unmatched = failing.unmatched.join('\n');
-      assert.lengthOf(failing.unmatched, 3, unmatched);
+      assert.lengthOf(failing.unmatched, 4, unmatched);
       assert.match(
         unmatched,
-        /#no-expectation \(.*failing\.test\.html:\d+\) was failed but has no expectation/
+        /#no-expectation \(.*failing\.test\.html:87\) was failed but has no expectation/
+      );
+      // No id: it points at the line of its test
+      assert.match(
+        unmatched,
+        /<p aria-hidden="true"> \(.*failing\.test\.html:62\) was passed but has no expectation/
       );
       assert.match(
         unmatched,
-        /<p aria-hidden="true"> \(.*failing\.test\.html\) was passed but has no expectation/
+        /#frame-no-expectation \(.*frames\/unmarked\.html:7\) was failed but has no expectation/
       );
+      // An expectation for another rule does not cover the page's rule
       assert.match(
         unmatched,
-        /#frame-no-expectation \(.*frames\/unmarked\.html:\d+\) was failed but has no expectation/
+        /#other-rule-only \(.*failing\.test\.html:98\) was failed but has no expectation/
       );
     });
   });

@@ -406,6 +406,26 @@ export function isHtmlRuleTestSource(rel) {
 }
 
 /**
+ * Pages in a rule folder that has no JSON fixture left, such as the frame
+ * pages of a `*.test.html`: only the HTML runner loads them.
+ * @param {string} projectRoot
+ * @param {string} rel project-relative path, `/` separators
+ */
+export function isHtmlRuleFolderPage(projectRoot, rel) {
+  if (!rel.startsWith('test/integration/rules/') || !rel.endsWith('.html')) {
+    return false;
+  }
+  const ruleId = rel.slice('test/integration/rules/'.length).split('/')[0];
+  const ruleDir = path.join(projectRoot, 'test/integration/rules', ruleId);
+  if (!ruleId || !fs.existsSync(ruleDir)) {
+    return false;
+  }
+  return !fs
+    .readdirSync(ruleDir, { recursive: true })
+    .some(name => String(name).endsWith('.json'));
+}
+
+/**
  * Maps a rule integration *.json / *.html source to the generated WTR test file
  * under tmp/integration-tests/.
  * @param {string} projectRoot
@@ -476,7 +496,7 @@ export function resolveWatchUnitTestPaths(projectRoot, changedAbsPaths) {
     }
     // HTML rule test pages and their runner are not WTR tests either; they run
     // with `pnpm run test:integration:rules-html`.
-    if (isHtmlRuleTestSource(rel)) {
+    if (isHtmlRuleTestSource(rel) || isHtmlRuleFolderPage(projectRoot, rel)) {
       continue;
     }
     if (isIntegrationRuleTestSource(rel)) {

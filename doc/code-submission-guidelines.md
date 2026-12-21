@@ -136,7 +136,7 @@ All code changes should include tests to validate that the code works as expecte
 
 #### Integration Test
 
-All changes that affect a rule should include an integration test. Most rules integration tests can be found in `test/integration/rules`. When updating tests in this directory, you'll need to write the new HTML code to be tested and give the element that should trigger the rule a unique `id`. Then you'll need to update the companion JSON file to add the id to either the `violations` or `passes` array.
+All changes that affect a rule should include an integration test. Most rules integration tests can be found in `test/integration/rules`. Rules that have a `<rule-name>.test.html` page record the expected result on each element as a `data-expect` attribute; see `test/integration/rules/README.md`. For rules that still use an HTML + JSON pair, you'll need to write the new HTML code to be tested and give the element that should trigger the rule a unique `id`. Then you'll need to update the companion JSON file to add the id to either the `violations` or `passes` array.
 
 For example, if we were updating the `aria-roles` rule to fail when using the `command` role, the changes would look as follows:
 
@@ -327,4 +327,4 @@ git push origin develop
 
 For each rule, axe-core needs to have integration tests. These tests are located in `tests/integration`. This directory contains two other directories. `rules`, which contains integration tests that can be run on a single page, and `full` which contains tests that can only be tested by running on multiple pages.
 
-Ensure that for each check used in the rule, there is an integration test for both pass and fail results. Integration tests put in `rules` can be described using simple code snippets in an HTML file, and a JSON file that describes the expected outcome. For `full` tests, a complete Jasmine test should be created, including at least one HTML file that has the tested code, and a JS file that has the test statements.
+Ensure that for each check used in the rule, there is an integration test for both pass and fail results. Integration tests put in `rules` can be described using simple code snippets in an HTML page with the expected outcome on each element (`<rule-name>.test.html`, see `test/integration/rules/README.md`), or, for rules not yet moved to that format, in an HTML file and a JSON file that describes the expected outcome. For `full` tests, a complete Jasmine test should be created, including at least one HTML file that has the tested code, and a JS file that has the test statements.
