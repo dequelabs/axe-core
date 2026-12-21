@@ -146,6 +146,31 @@ describe('get-target-rects', () => {
     assert.deepEqual(rects, [vNode.actualNode.getBoundingClientRect()]);
   });
 
+  it('ignores a neighbour that only overlaps the clipped part of the target', () => {
+    const vNode = queryFixture(html`
+      <div style="position: relative; width: 400px">
+        <div style="overflow-x: hidden; margin-inline-end: 52px">
+          <div style="display: flex; width: 600px; height: 44px">
+            <div style="flex: 0 0 340px"></div>
+            <button
+              id="target"
+              style="flex: 0 0 auto; width: 62px; height: 44px"
+            >
+              Sort
+            </button>
+            <button
+              style="position: absolute; top: 0; right: 4px; width: 44px; height: 44px"
+            >
+              x
+            </button>
+          </div>
+        </div>
+      </div>
+    `);
+    const rects = getTargetRects(vNode);
+    assert.deepEqual(rects, [vNode.actualNode.getBoundingClientRect()]);
+  });
+
   it('uses client rects if target is inline', () => {
     const vNode = queryFixture(html`
       <div style="width: 20px">
