@@ -115,6 +115,98 @@ ${cssLines}
       assert.equal(checkContext._data.messageKey, 'fgContrast');
     });
 
+    describe('inline wrappers', () => {
+      const link = '<a href="/" id="link">link</a>';
+
+      function evaluate(content, width = 100) {
+        fixture.innerHTML = html`
+          <p
+            style="width: ${width}ch; font: 16px/20px monospace; background: #777"
+          >
+            ${content}
+          </p>
+        `;
+        axe.testUtils.flatTreeSetup(fixture);
+        return axe.testUtils
+          .getCheckEvaluate('link-in-text-block')
+          .call(checkContext, document.getElementById('link'));
+      }
+
+      [50, 100].forEach(width => {
+        it(`checks surrounding text at ${width}ch`, () => {
+          const result = evaluate(
+            html`<span>This paragraph contains the important ${link}.</span>`,
+            width
+          );
+
+          assert.isFalse(result);
+          assert.equal(checkContext._data.messageKey, 'fgContrast');
+        });
+      });
+
+      it('uses the foreground color of the surrounding inline text', () => {
+        const result = evaluate(html`
+          <span style="color: white"
+            >This paragraph contains the important ${link}.</span
+          >
+        `);
+
+        assert.isTrue(result);
+      });
+
+      it('skips a wrapper containing only the link', () => {
+        const result = evaluate(html`
+          This paragraph contains the important
+          <span style="color: white">${link}</span>.
+        `);
+
+        assert.isFalse(result);
+        assert.equal(checkContext._data.messageKey, 'fgContrast');
+      });
+
+      it('keeps the block comparison when text is split across siblings', () => {
+        const result = evaluate(html`
+          <span>This paragraph contains the important</span>
+          <span style="color: white">${link}.</span>
+        `);
+
+        assert.isFalse(result);
+        assert.equal(checkContext._data.messageKey, 'fgContrast');
+      });
+
+      it('keeps the block comparison when a sibling has its own styles', () => {
+        const result = evaluate(html`
+          <span style="color: white">
+            <span style="color: black"
+              >This paragraph contains the important</span
+            >
+            ${link}.
+          </span>
+        `);
+
+        assert.isFalse(result);
+        assert.equal(checkContext._data.messageKey, 'fgContrast');
+      });
+
+      [
+        ['punctuation', '.'],
+        ['a zero-width space', '\u200b']
+      ].forEach(([description, suffix]) => {
+        it(`uses the sentence outside a wrapper containing the link and ${description}`, () => {
+          const result = evaluate(html`
+            <span>
+              A phrase long enough to identify the nearby
+              <span style="color: white">${link}${suffix}</span>
+              with more text nearby.
+            </span>
+          `);
+
+          assert.isFalse(result);
+          assert.equal(checkContext._data.messageKey, 'fgContrast');
+        });
+      });
+    });
+
     it('works with the block outside the shadow tree', () => {
       const parentElm = document.createElement('div');
       parentElm.setAttribute('style', 'color:#100; background-color:#FFFFFF;');
