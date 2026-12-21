@@ -25,7 +25,7 @@ pnpm run eslint
 
 Axe-core uses an internal copy of the HTML page for most things internal to axe-core (called the Virtual Tree). Each HTML element on the page has an equivalent [Virtual Node](./lib/core/base/virtual-node) element, which allows us to cache or normalize information about the HTML element without mutating the actual DOM node.
 
-Typically we use the Virtual Node when possible, but understand that's not always possible (such as accessing DOM only APIs like `getRootNode` or `getBoundingClientRect`). Furthermore, any function within the [utils directory](./lib/core/utils/) should not use Virtual Nodes. The reason for this is that using Virtual Nodes requires that axe first be [setup](./lib/core/public/setup.js) and create the Virtual Tree. For the most part, util functions are functions that can be run when no Virtual Tree exists.
+Typically we use the Virtual Node when possible, but understand that's not always possible (such as accessing DOM only APIs like `getRootNode` or `getBoundingClientRect`). Furthermore, any function within the [utils directory](./lib/core/utils/) should not use Virtual Nodes. The reason for this is that using Virtual Nodes requires that axe first be [setup](./lib/core/public/setup.js) and create the Virtual Tree. For the most part, util functions are functions that can be run when no Virtual Tree exists. Some older utils predate this rule, and [eslint.config.js](./eslint.config.js) exempts several of them. New utilities that need the Virtual Tree go in `commons`.
 
 ### Directory Structure
 
@@ -53,7 +53,7 @@ Axe-core
 
 Which functions can be imported and how they can be imported depends on where you are trying to import them from. The following is a list of directories and their import restrictions:
 
-- `standards` - Shouldn't use imports as they are just hard coded data objects.
+- `standards` - Data files shouldn't use imports as they are just hard coded data objects. Only `standards/index.js` imports, to merge them.
 - `core/utils` - Can import other `core/utils`, `core`, `core/base`, or `standards` functions by direct file path (no import from index files).
 - `core/public` - Can import other `core/public` by direct file path, or any import allowed by `core/utils` by direct file path.
 - `core/imports` - The only files allowed to import from node modules, but shouldn't import from any other directory.
