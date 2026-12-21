@@ -1,0 +1,35 @@
+<div style="width: 200px; color: black; background: white; line-height: 20px">
+  <p
+    style="
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    "
+  >
+    <span id="clamped">
+      This paragraph has enough text to wrap over several lines. Only the first
+      two lines are visible. The remaining lines should not cover the text in
+      the next paragraph.
+    </span>
+  </p>
+  <p id="following">This text is visible.</p>
+</div>
+
+<div style="position: relative; width: 100px; background: white">
+  <span style="overflow: hidden">
+    <span
+      style="
+        display: inline-block;
+        width: 100px;
+        height: 50px;
+        background: #333;
+      "
+    ></span>
+  </span>
+  <span
+    id="low-contrast"
+    style="position: absolute; left: 0; top: 0; color: #222"
+    >Hello</span
+  >
+</div>
