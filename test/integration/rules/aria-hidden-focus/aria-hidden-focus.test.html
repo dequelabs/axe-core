@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-hidden-focus</title>
+  </head>
+  <body>
+    <p
+      id="pass1"
+      data-test="text with no focusable content"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      Some text
+    </p>
+
+    <div
+      id="pass2"
+      data-test="link hidden with display: none"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      <a href="/" style="display: none">Link</a>
+    </div>
+
+    <div
+      id="pass3"
+      data-test="button removed from the tab order with tabindex=-1"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      <button tabindex="-1">Some button</button>
+    </div>
+
+    <input
+      id="pass4"
+      data-test="disabled input that is itself aria-hidden"
+      data-expect="passed"
+      disabled
+      aria-hidden="true"
+    />
+
+    <div
+      id="pass5"
+      data-test="aria-hidden=false inside does not undo aria-hidden=true"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      <!-- aria-hidden=false does not negate aria-hidden true -->
+      <div aria-hidden="false">
+        <button tabindex="-1">Some button</button>
+      </div>
+    </div>
+
+    <div
+      id="pass6"
+      data-test="textarea removed from the tab order inside a label"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      <label>
+        Enter your comments:
+        <textarea tabindex="-1"></textarea>
+      </label>
+    </div>
+
+    <div
+      id="pass7"
+      data-test="button inside an inert element"
+      data-expect="passed"
+      aria-hidden="true"
+    >
+      <div inert>
+        <button>hello</button>
+      </div>
+    </div>
+
+    <div
+      id="violation1"
+      data-test="link moved off screen is still focusable"
+      data-expect="failed"
+      aria-hidden="true"
+    >
+      <a href="/" style="position: absolute; top: -999em">Link</a>
+    </div>
+
+    <div
+      id="violation2"
+      data-test="input with aria-disabled is still focusable"
+      data-expect="failed"
+      aria-hidden="true"
+    >
+      <input aria-disabled="true" />
+    </div>
+
+    <p
+      id="violation3"
+      data-test="paragraph with tabindex=0"
+      data-expect="failed"
+      tabindex="0"
+      aria-hidden="true"
+    >
+      Some text
+    </p>
+
+    <details
+      id="violation4"
+      data-test="details element with a summary"
+      data-expect="failed"
+      aria-hidden="true"
+    >
+      <summary>Some button</summary>
+      <p>Some details</p>
+    </details>
+
+    <div
+      id="violation5"
+      data-test="select inside a label"
+      data-expect="failed"
+      aria-hidden="true"
+    >
+      <label>
+        Choose:
+        <select>
+          <option selected="selected">Chosen</option>
+          <option>Not Selected</option>
+        </select>
+      </label>
+    </div>
+
+    <main
+      id="violation6"
+      data-test="area inside an image map"
+      data-expect="failed"
+      aria-hidden="true"
+    >
+      <map name="infographic">
+        <area
+          shape="rect"
+          coords="184,6,253,27"
+          href="https://mozilla.org"
+          target="_blank"
+          alt="Mozilla"
+        />
+      </map>
+    </main>
+
+    <div
+      id="violation7"
+      data-test="empty-href link and a button"
+      data-expect="failed"
+      aria-hidden="true"
+    >
+      <a href="">foo</a><button>bar</button>
+    </div>
+
+    <div>
+      <div
+        id="incomplete1"
+        data-test="focusable fixed element with pointer-events: none"
+        data-expect="incomplete"
+        aria-hidden="true"
+        tabindex="0"
+        style="pointer-events: none; position: fixed"
+      ></div>
+      <div class="test-div">
+        <button>hello</button>
+      </div>
+      <div
+        id="incomplete2"
+        data-test="second fixed element with pointer-events: none"
+        data-expect="incomplete"
+        aria-hidden="true"
+        tabindex="0"
+        data-is-visible="true"
+        style="pointer-events: none; position: fixed"
+      ></div>
+    </div>
+  </body>
+</html>

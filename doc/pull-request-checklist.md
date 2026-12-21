@@ -14,11 +14,11 @@ Complete all applicable items before opening a PR. For items that do not apply t
 ## Tests
 
 - [ ] Unit tests cover all code paths (`null`/`undefined` input handling only needed for public API functions)
-- [ ] Integration test HTML + JSON pair added/updated for any rule changes — use `integration/rules` for mocha-hosted tests or `integration/full` when the rule requires a full HTML page
+- [ ] Integration test added/updated for any rule changes — in `integration/rules`, a `<rule-name>.test.html` page (see `test/integration/rules/README.md`), or the rule's existing HTML + JSON pair if it has not moved to that format yet; use `integration/full` when the rule needs custom test code
 - [ ] Virtual-rules tests updated or created for appropriate rules
 - [ ] Shadow DOM test case added where relevant
 - [ ] Code built with `pnpm run build` before testing
-- [ ] All applicable tests pass locally: `pnpm test` (unit), `test:integration`, `test:virtual-rules`, `test:act`, `test:apg`, `test:examples`, `test:node`, `test:jsdom`
+- [ ] All applicable tests pass locally: `pnpm test` (unit), `test:integration`, `test:integration:rules-html`, `test:virtual-rules`, `test:act`, `test:apg`, `test:examples`, `test:node`, `test:jsdom`
 
 ## Formatting & Build
 

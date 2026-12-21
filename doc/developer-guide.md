@@ -48,6 +48,8 @@ Add `--log` after `--` for step-by-step build output (for example `pnpm run deve
 
 Build/watch helpers have focused Node tests (not run in CI): `pnpm run test:build`.
 
+Rule integration test pages (`test/integration/rules/**/*.test.html`) and their frame pages are not run by watch mode: run `pnpm run test:integration:rules-html` for those.
+
 Changes under [test/integration/full](../test/integration/full) run the matching full-page integration test in headless Chrome via `test-webdriver.js` (watch mode expects http-server on port 9876, same as `pnpm start`).
 
 **Note:** We are still working on knowing which tests are relevant to the changed file so this may not correctly run tests every time. In these cases you should run the tests manually. If you encounter a test that does not run when a relevant file is changed, please [open an issue](https://github.com/dequelabs/axe-core/issues).
@@ -62,7 +64,7 @@ You can scope which set of tests to run through various package scripts:
 - `pnpm run test:unit:commons` - Run only [commons tests](../test/commons/)
 - `pnpm run test:unit:checks` - Run only [check tests](../test/checks/)
 - `pnpm run test:unit:rule-matches` - Run only [rule matches](../test/rule-matches/)
-- `pnpm run test:unit:integration` - Run only [rule integration tests](../test/integration/rules/)
+- `pnpm run test:unit:integration` - Run only [rule integration tests](../test/integration/rules/) written as HTML + JSON pairs
 - `pnpm run test:unit:virtual-rules` - Run only [virtual rule tests](../test/integration/virtual-rules)
 - `pnpm run test:unit:api` - Run only [api tests](../test/integration/api)
 
@@ -71,6 +73,7 @@ There are also a set of tests that are not considered unit tests that you can ru
 - `pnpm run test:act` - Run the [act tests](../test/act-mapping)
 - `pnpm run test:apg` - Run the [aria-practices tests](../test/aria-practices)
 - `pnpm run test:examples` - Run the [example tests](../doc/examples)
+- `pnpm run test:integration:rules-html` - Run the [rule integration tests](../test/integration/rules/) written as `*.test.html` pages (`pnpm test` does not run them)
 - `pnpm run test:locales` - Run the [local tests](../test/test-locales.js)
 - `pnpm run test:node` - Run the [node tests](../test/node)
 - `pnpm run test:tsc` - Run the [typescript tests](../typeings/axe-core)

@@ -1,12 +1,12 @@
 # axe-core — Claude Code Context
 
-**Last updated:** 2026-03-19
+**Last updated:** 2026-12-21
 
 ## 0. Fundamental Standards
 
 - **Package manager:** pnpm only, pinned via `packageManager` in `package.json` — pnpm honors that field itself, and `pnpm/action-setup` reads it in CI. Never use Corepack; it is deprecated and removed in Node 25+.
 - **Formatting:** Run `pnpm run fmt` (Prettier) and `pnpm run eslint` before every commit. No exceptions.
-- **Zero-Exception Testing:** 100% coverage goal. Run `pnpm test` before completion. `feat`/`fix` and other behavior-changing PRs require unit + integration tests where applicable; see `doc/code-submission-guidelines.md` for exceptions (e.g., some `chore`/docs changes).
+- **Zero-Exception Testing:** 100% coverage goal. Run `pnpm test` before completion, and `pnpm run test:integration:rules-html` when a rule or its `*.test.html` page changes (`pnpm test` does not run those pages). `feat`/`fix` and other behavior-changing PRs require unit + integration tests where applicable; see `doc/code-submission-guidelines.md` for exceptions (e.g., some `chore`/docs changes).
 - **Import Rule:** Directory-level import restrictions are strictly enforced. See `eslint.config.js`.
 - **Commits:** Angular commit convention is mandatory. PRs with non-conforming commits will be rejected. See `doc/code-submission-guidelines.md`.
 - **Issues:** All unresolved issues tracked in [GitHub Issues](https://github.com/dequelabs/axe-core/issues).
@@ -56,7 +56,7 @@
 
 - **Structure:** Mirror `lib/` exactly under `test/`. File `lib/commons/text/sanitize.js` → `test/commons/text/sanitize.js`.
 - **Checks:** Use `axe.testUtils.MockCheckContext()`. Only reset `checkContext` in `afterEach` — `fixture` and `axe._tree` are auto-cleared.
-- **Integration tests:** All rule changes require an HTML + JSON pair. Use `test/integration/rules/<rule-name>/` for mocha-hosted tests or `test/integration/full/<rule-name>/` when the rule requires a full HTML page. JSON selectors must use axe array format (`["#id"]`; iframes: `["iframe", "#id"]`). Also update or create virtual-rules tests where appropriate.
+- **Integration tests:** All rule changes require integration tests in `test/integration/rules/<rule-name>/`. Prefer an HTML test page (`<rule-name>.test.html`, expected results as `data-expect` attributes on the elements; see `test/integration/rules/README.md`). Rules not yet moved to that format use an HTML + JSON pair, where JSON selectors use axe array format (`["#id"]`; iframes: `["iframe", "#id"]`). Use `test/integration/full/<rule-name>/` for tests that need custom test code. Also update or create virtual-rules tests where appropriate.
 - **Shadow DOM:** Add a Shadow DOM test only when the behavior under test crosses a shadow boundary: something on the host (or above it) affects a node inside the shadow tree, or vice versa (slotted content, idrefs resolving across roots). If the target and everything that decides the result are in the same root, a shadow test exercises nothing new, so leave it out. Use declarative Shadow DOM; see the Shadow DOM example in `doc/examples/test-patterns.md`.
 - **Logging:** Do not commit `console.log` statements.
 
@@ -87,7 +87,7 @@ Closes: #4957
 ## 5. Examples (Copy-Paste Reference)
 
 - **Code patterns:** `doc/examples/code-patterns.md` — return early, default export, imports, JSDoc, Virtual Node usage
-- **Test patterns:** `doc/examples/test-patterns.md` — unit tests, check tests, Shadow DOM tests, integration test HTML+JSON
+- **Test patterns:** `doc/examples/test-patterns.md` — unit tests, check tests, Shadow DOM tests, integration test pages (`*.test.html`) and HTML+JSON pairs
 - **Rule & check templates:** `doc/examples/rule-check-templates.md` — JSON templates for rules and checks, evaluate function pattern
 - **PR review patterns:** `doc/examples/pr-review-patterns.md` — common reviewer feedback, anti-patterns, what reviewers look for
 

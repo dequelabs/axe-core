@@ -190,8 +190,12 @@ pnpm run test:unit:rule-matches
 # run just the tests from `test/checks`
 pnpm run test:unit:checks
 
-# run just the tests from `test/integration/rules`
+# run just the rule integration tests written as HTML + JSON pairs
 pnpm run test:unit:integration
+
+# run just the rule integration tests written as `*.test.html` pages
+# (HTML_TEST_RULES=<rule>,<rule> limits it to some rules)
+pnpm run test:integration:rules-html
 
 # run just the tests from `test/integration/api`
 pnpm run test:unit:api

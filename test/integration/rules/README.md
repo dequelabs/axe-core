@@ -1,6 +1,66 @@
 # Rule Integration Tests
 
-Rule Integration tests take an HTML snippet file and runs an axe-core rule against it. The results for the run are then compared against the companion JSON file to ensure that every node returns as the expected result (passes, violation, incomplete, inapplicable).
+Rule integration tests run one axe-core rule against an HTML page and check the result on each element. There are two formats while the fixtures move from the first to the second ([#5636](https://github.com/dequelabs/axe-core/issues/5636)):
+
+- **HTML test pages** (`<rule>/<name>.test.html`): a full page with the expected results written on the elements. Use this format for new tests.
+- **JSON fixtures** (`<rule>/<name>.html` plus `<rule>/<name>.json`): an HTML snippet with a separate list of expected selectors.
+
+## HTML test pages
+
+Each `test/integration/rules/<rule>/**/*.test.html` is loaded as a whole page in a real browser, with scripts, `<head>` content, declarative shadow DOM and frames. axe runs once on the whole page with the folder's rule, and each element is checked against its `data-` attributes:
+
+```html
+<div data-test="link inside a disabled fieldset is still focusable">
+  <div
+    id="link-fieldset"
+    aria-hidden="true"
+    data-expect="failed"
+    data-expect-message-partial='tabindex="-1", not be hidden with aria-hidden'
+  >
+    <fieldset disabled><a href="#">Link</a></fieldset>
+  </div>
+</div>
+```
+
+| Attribute                     | Meaning                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-test="title"`           | A test. Its title is the test name. It holds one or more expectations: on itself or on elements inside it, including inside shadow roots and frames.                           |
+| `data-test-skip="reason"`     | A known gap: the test is reported as pending with the reason and is not asserted. Put it next to `data-test` to keep the title, or use it alone, when the reason is the title. |
+| `data-expect`                 | The element's result: `passed`, `failed`, `incomplete` or `inapplicable` (no result for the rule).                                                                             |
+| `data-expect-not`             | Any result except this one.                                                                                                                                                    |
+| `data-expect-message`         | The failure summary includes this text.                                                                                                                                        |
+| `data-expect-message-partial` | The failure summary includes every comma-separated phrase.                                                                                                                     |
+| `data-expect-check`           | Check data, as YAML keyed by check id, matched partially: `target-offset: { closestOffset: 0, minOffset: 24 }`. Keys not listed are ignored.                                   |
+| `data-goal`                   | The result we would like. It is not asserted, but it claims the element, so a result there does not count as unexpected.                                                       |
+| `data-rule`                   | Check this element against another rule instead of the folder's.                                                                                                               |
+
+The rules are strict:
+
+- Every element the folder's rule reports (passed, failed or incomplete) must have an expectation.
+- Each element can have one result per rule, and ids are unique within each document and shadow root.
+- An element's expectations are for one rule: the folder's rule, or the one `data-rule` names. When the folder's rule reports an element whose `data-rule` names another rule, that result has no expectation, which is an error.
+- Every expectation sits in a `data-test` or `data-test-skip` element, and every test has at least one expectation. Test titles are unique on a page.
+- An unknown `data-expect-*`, `data-test-*`, `data-goal-*` or `data-rule-*` attribute is an error, so a typo can't silently turn a check off.
+- A rule that throws an error fails the page. axe reports it as incomplete, but it never counts as an expected `incomplete`.
+
+Frames are ordinary `<iframe src>` pages next to the test page (for example in a `frames/` folder); give them a name that doesn't end in `.test.html`. The test server adds `axe.js` to every `.html` page it serves from `test/`, so pages and frames don't load it themselves. Frames must be same-origin. A frame that did not load (including a `loading="lazy"` frame out of view), or whose `src` is a missing page or one outside `test/`, is an error; so are tests and expectations in a frame axe doesn't run in (`srcdoc`).
+
+A failure names the element and its source line (for an element without an id, the line of its test):
+
+```
+#violation3 (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:96): expected passed, got failed
+```
+
+To run the pages, build axe first, then:
+
+```sh
+pnpm run build
+pnpm run test:integration:rules-html
+```
+
+`WTR_BROWSER=firefox` runs them in Firefox (Chrome is the default; `firefox-nightly` works too, as for the unit tests), and `HTML_TEST_RULES=aria-hidden-focus,image-alt` runs only some rules. `CHROME_BIN`, `CHROMEDRIVER_BIN`, `FIREFOX_BIN`, `FIREFOX_NIGHTLY_BIN` and `GECKODRIVER_BIN` work as they do for the other browser tests. The runner's own tests are `pnpm run test:integration:rules-html:runner`. The runner lives in [test/integration/html-runner](../html-runner/).
+
+## JSON fixtures
 
 To run the rule integration tests, run `pnpm run test:unit:integration`. You can run and debug the tests in a non-headless browser by running `pnpm run test:debug`. You can either use that browser's debugger or attach an external debugger on port 9765; [a VS Code launch profile](../../../.vscode/launch.json) is provided.
 
@@ -14,4 +74,4 @@ The JSON file for a rule integration test contains the following information:
 - `passes` array(optional). List of axe-core selectors of nodes that should return as Passes
 - `incomplete` array(optional). List of axe-core selectors of nodes that should return as Needs Review
 
-The JSON file should have at least one of the `violations`, `passes`, or `incomplete` arrays. Inapplicable results are not listed as the test will fail if any node is found in one of the 3 arrays that is not explicitly listed.
+The JSON file should have at least one of the `violations`, `passes`, or `incomplete` arrays. Only the arrays a JSON file lists are checked: a node found in a listed array that is not explicitly listed fails the test, but results of a type the file doesn't list are not checked.

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Every way a page can fail</title>
+  </head>
+  <body>
+    <div data-test="wrong result">
+      <p id="wrong-type" aria-hidden="true" tabindex="0" data-expect="passed">
+        Text
+      </p>
+    </div>
+
+    <div data-test="data-expect-not matches">
+      <p
+        id="expect-not"
+        aria-hidden="true"
+        tabindex="0"
+        data-expect-not="failed"
+      >
+        Text
+      </p>
+    </div>
+
+    <div data-test="message not in the summary">
+      <p
+        id="message"
+        aria-hidden="true"
+        tabindex="0"
+        data-expect="failed"
+        data-expect-message="no such text"
+      >
+        Text
+      </p>
+    </div>
+
+    <div data-test="a partial phrase is missing">
+      <p
+        id="partial"
+        aria-hidden="true"
+        tabindex="0"
+        data-expect="failed"
+        data-expect-message-partial="tabindex, no such phrase"
+      >
+        Text
+      </p>
+    </div>
+
+    <div data-test="check data does not match">
+      <img
+        id="check"
+        src="/test/assets/none.png"
+        data-rule="image-alt"
+        data-expect="failed"
+        data-expect-check="non-empty-title: { messageKey: emptyAttr }"
+      />
+    </div>
+
+    <div data-test="invalid values">
+      <p id="invalid" aria-hidden="true" data-expect="pass">Text</p>
+    </div>
+
+    <div data-test="test without expectations">
+      <p aria-hidden="true">Text</p>
+    </div>
+
+    <div data-test="duplicate title">
+      <p id="dup-title-1" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
+    <div data-test="duplicate title">
+      <p id="dup-title-2" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
+
+    <div data-test="duplicate ids and an unknown attribute">
+      <p id="dup" aria-hidden="true" data-expect="passed">Text</p>
+      <p
+        id="dup"
+        aria-hidden="true"
+        data-expect="passed"
+        data-expect-partial-message="typo"
+      >
+        Text
+      </p>
+    </div>
+
+    <p id="outside" aria-hidden="true" data-expect="passed">Text</p>
+
+    <div id="no-expectation" aria-hidden="true">
+      <button>Focusable</button>
+    </div>
+
+    <div data-test="target inside a frame without an expectation">
+      <iframe id="frame" title="Frame" src="frames/unmarked.html"></iframe>
+      <p id="frame-test-anchor" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
+
+    <div data-test="an expectation for another rule only">
+      <p
+        id="other-rule-only"
+        aria-hidden="true"
+        tabindex="0"
+        data-rule="image-alt"
+        data-expect="inapplicable"
+      >
+        Text
+      </p>
+    </div>
+
+    <div data-test="duplicate ids in a shadow root" data-goal-typo="x">
+      <div>
+        <template shadowrootmode="open">
+          <p id="shadow-dup" aria-hidden="true" data-expect="passed">Text</p>
+          <p id="shadow-dup" aria-hidden="true" data-expect="passed">Text</p>
+        </template>
+      </div>
+    </div>
+
+    <div data-test="a frame where axe does not run">
+      <iframe
+        title="No axe"
+        srcdoc="<p aria-hidden='true' tabindex='0' data-test='in srcdoc' data-expect='inapplicable'>Text</p>"
+      ></iframe>
+      <p id="srcdoc-anchor" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
+
+    <div data-test="a cross-origin frame">
+      <iframe id="cross-origin" title="Cross-origin"></iframe>
+      <script>
+        // Same server, other host name: a different origin
+        document.getElementById('cross-origin').src =
+          location.protocol +
+          '//127.0.0.1:' +
+          location.port +
+          '/test/integration/html-runner/self-test/aria-hidden-focus/frames/inner.html';
+      </script>
+      <p id="cross-origin-anchor" aria-hidden="true" data-expect="passed">
+        Text
+      </p>
+    </div>
+    <div data-test="a frame whose page is missing">
+      <iframe title="Missing" src="frames/no-such-page.html"></iframe>
+      <p id="missing-frame-anchor" aria-hidden="true" data-expect="passed">
+        Text
+      </p>
+    </div>
+
+    <div data-test="the line of an id, not of a data-testid">
+      <span data-testid="late-id"></span>
+      <p id="late-id" aria-hidden="true" tabindex="0" data-expect="passed">
+        Text
+      </p>
+    </div>
+
+    <div data-test-skip>
+      <p id="bare-skip" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
+
+    <div data-test="a lazy frame out of view">
+      <div style="height: 20000px"></div>
+      <iframe
+        id="lazy-frame"
+        title="Lazy"
+        loading="lazy"
+        src="frames/inner.html"
+      ></iframe>
+    </div>
+  </body>
+</html>

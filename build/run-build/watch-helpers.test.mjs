@@ -5,6 +5,7 @@ import { root } from './root.mjs';
 import {
   RULE_SPEC_JSON_RE,
   describeWatchTestPlan,
+  isHtmlRuleTestSource,
   partitionWatchTestPaths,
   projectRelPath,
   resolveWatchUnitTestPaths,
@@ -173,6 +174,30 @@ describe('resolveWatchUnitTestPaths', () => {
     ]);
   });
 
+  test('ignores HTML rule test pages and their runner', () => {
+    const result = resolveWatchUnitTestPaths(root, [
+      path.join(
+        root,
+        'test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html'
+      ),
+      path.join(
+        root,
+        'test/integration/rules/aria-hidden-focus/frames/inner.html'
+      ),
+      path.join(root, 'test/integration/html-runner/lib/check.js')
+    ]);
+    assert.deepEqual(result.testPaths, []);
+    assert.equal(result.needsIntegrationTestBuild, false);
+  });
+
+  test('still builds frame pages of rules that keep a JSON fixture', () => {
+    const result = resolveWatchUnitTestPaths(root, [
+      path.join(root, 'test/integration/rules/frame-title/frames/level1.html')
+    ]);
+    assert.equal(result.needsIntegrationTestBuild, true);
+    assert.equal(result.testPaths.length, 1);
+  });
+
   test('ignores the webdriver harness script', () => {
     const harness = path.join(root, 'test/integration/full/test-webdriver.js');
     const result = resolveWatchUnitTestPaths(root, [harness]);
@@ -251,5 +276,26 @@ describe('unitTestFilesArg', () => {
   test('returns repo-relative paths for WTR --files', () => {
     const abs = path.join(root, 'test/commons/text/sanitize.js');
     assert.equal(unitTestFilesArg(root, abs), 'test/commons/text/sanitize.js');
+  });
+});
+
+describe('isHtmlRuleTestSource', () => {
+  test('matches test pages and runner files only', () => {
+    assert.equal(
+      isHtmlRuleTestSource('test/integration/rules/x/x.test.html'),
+      true
+    );
+    assert.equal(
+      isHtmlRuleTestSource('test/integration/html-runner/run.js'),
+      true
+    );
+    assert.equal(
+      isHtmlRuleTestSource('test/integration/rules/x/x.html'),
+      false
+    );
+    assert.equal(
+      isHtmlRuleTestSource('test/integration/rules/x/x.json'),
+      false
+    );
   });
 });
