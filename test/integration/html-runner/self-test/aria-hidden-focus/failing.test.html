@@ -153,5 +153,15 @@
     <div data-test-skip>
       <p id="bare-skip" aria-hidden="true" data-expect="passed">Text</p>
     </div>
+
+    <div data-test="a lazy frame out of view">
+      <div style="height: 20000px"></div>
+      <iframe
+        id="lazy-frame"
+        title="Lazy"
+        loading="lazy"
+        src="frames/inner.html"
+      ></iframe>
+    </div>
   </body>
 </html>

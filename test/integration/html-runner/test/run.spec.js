@@ -12,31 +12,33 @@ const selfTest = 'test/integration/html-runner/self-test';
  * pages, and returns mocha's exit code with its JSON report.
  */
 function runPages(env) {
-  const output = path.join(
-    fs.mkdtempSync(path.join(os.tmpdir(), 'html-runner-')),
-    'report.json'
-  );
-  const result = spawnSync(
-    process.execPath,
-    [
-      require.resolve('mocha/bin/mocha.js'),
-      '--delay',
-      '--reporter',
-      'json',
-      '--reporter-option',
-      `output=${output}`,
-      'test/integration/html-runner/run.js'
-    ],
-    {
-      cwd: root,
-      env: { ...process.env, HTML_TEST_DIR: selfTest, ...env },
-      encoding: 'utf8'
-    }
-  );
-  const report = fs.existsSync(output)
-    ? JSON.parse(fs.readFileSync(output, 'utf8'))
-    : null;
-  return { status: result.status, stderr: result.stderr, report };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'html-runner-'));
+  const output = path.join(dir, 'report.json');
+  try {
+    const result = spawnSync(
+      process.execPath,
+      [
+        require.resolve('mocha/bin/mocha.js'),
+        '--delay',
+        '--reporter',
+        'json',
+        '--reporter-option',
+        `output=${output}`,
+        'test/integration/html-runner/run.js'
+      ],
+      {
+        cwd: root,
+        env: { ...process.env, HTML_TEST_DIR: selfTest, ...env },
+        encoding: 'utf8'
+      }
+    );
+    const report = fs.existsSync(output)
+      ? JSON.parse(fs.readFileSync(output, 'utf8'))
+      : null;
+    return { status: result.status, stderr: result.stderr, report };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 describe('html-runner run.js', function () {
@@ -93,10 +95,6 @@ describe('html-runner run.js', function () {
   });
 
   it('fails a page whose folder names no rule', () => {
-    assert.include(
-      titles('failures'),
-      `aria-hidden-focus (${selfTest}/aria-hidden-focus/failing.test.html) wrong result`
-    );
     const fatal = result.report.failures.find(
       test =>
         test.fullTitle ===

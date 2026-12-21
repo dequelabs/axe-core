@@ -15,8 +15,9 @@ describe('html-runner self-test pages', function () {
 
   before(async () => {
     const server = await startServer(root);
-    const driver = await buildDriver();
+    let driver;
     try {
+      driver = await buildDriver();
       const outcomes = {};
       for (const name of ['passing', 'failing', 'rule-error']) {
         const url = `${server.origin}/${pages}/${name}.test.html`;
@@ -28,7 +29,7 @@ describe('html-runner self-test pages', function () {
       failing = outcomes.failing;
       ruleError = outcomes['rule-error'];
     } finally {
-      await driver.quit();
+      await driver?.quit();
       await server.close();
     }
   });
@@ -149,6 +150,7 @@ describe('html-runner self-test pages', function () {
         `^axe does not run in this frame .*<iframe title="No axe".*${file}:117\\)$`,
         `^cannot read this frame \\(cross-origin frames are not supported\\): <iframe id="cross-origin".*${file}:126\\)$`,
         `^axe does not run in this frame: is its src a missing page, or one outside /test/\\?: <iframe title="Missing".*${file}:139\\)$`,
+        `^this frame did not load \\(is it loading="lazy"\\?\\): <iframe id="lazy-frame".*${file}:160\\)$`,
         `^data-test-skip needs a reason, or a data-test title next to it \\(.*${file}\\)$`
       ];
       for (const pattern of expected) {
