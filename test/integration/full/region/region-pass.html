@@ -20,6 +20,10 @@
   </head>
   <body>
     <a href="#mainheader" id="skiplink">This is a skip link.</a>
+    <div role="region" aria-label="Cookies">
+      <a href="/cookies">Cookie preferences</a>
+    </div>
+    <a href="#content" id="skip-after-banner">Skip to main content</a>
     <!-- Decorative image -->
     <img src="#" alt="" />
     <!-- Decorative image -->
@@ -29,9 +33,9 @@
     <!-- Div with a role of none may be outside a landmark -->
     <div role="none"></div>
     <!-- Canvas with a role of none may be outside a landmark -->
-    <canvas role="none" />
+    <canvas role="none"></canvas>
     <div id="wrapper">
-      <div role="main">
+      <div role="main" id="content">
         <h1 id="mainheader" tabindex="0">This is a header.</h1>
       </div>
     </div>

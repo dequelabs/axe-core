@@ -161,6 +161,87 @@ describe('region', () => {
     assert.isTrue(checkEvaluate.apply(checkContext, checkArgs));
   });
 
+  it('allows a skip link to main after a cookie banner with a page link', () => {
+    const checkArgs = checkSetup(html`
+      <div role="region" aria-label="Cookies">
+        <a href="/cookies">Cookie preferences</a>
+      </div>
+      <a id="target" href="#content">Skip to content</a>
+      <main id="content">Content</main>
+    `);
+
+    assert.isTrue(checkEvaluate.apply(checkContext, checkArgs));
+  });
+
+  it('uses the resolved fragment and permits overriding the default target', () => {
+    const checkArgs = checkSetup(html`
+      <base target="_blank" />
+      <a href="/settings">Settings</a>
+      <a id="target" href="#%63ontent" target="_self">Skip to content</a>
+      <div id="content" role="main">Content</div>
+    `);
+
+    assert.isTrue(checkEvaluate.apply(checkContext, checkArgs));
+  });
+
+  it('ignores named form fields that shadow link properties', () => {
+    const checkArgs = checkSetup(html`
+      <a href="/settings">Settings</a>
+      <form id="target"><input name="href" /><input name="hash" /></form>
+      <main id="content">Content</main>
+    `);
+
+    assert.isFalse(checkEvaluate.apply(checkContext, checkArgs));
+  });
+
+  it('does not exempt a later link back to a preceding main landmark', () => {
+    const checkArgs = checkSetup(html`
+      <a href="/settings">Settings</a>
+      <main id="content">Content</main>
+      <a id="target" href="#content">Back to content</a>
+    `);
+
+    assert.isFalse(checkEvaluate.apply(checkContext, checkArgs));
+  });
+
+  [
+    ['an ordinary fragment', '<main><h2 id="content">Details</h2></main>'],
+    ['a hidden landmark', '<main id="content" hidden>Content</main>'],
+    ['an overridden role', '<main id="content" role="none">Content</main>'],
+    ['a name without an id', '<main name="content">Content</main>']
+  ].forEach(([description, destination]) => {
+    it(`does not exempt a later link to ${description}`, () => {
+      const checkArgs = checkSetup(html`
+        <a href="/settings">Settings</a>
+        <a id="target" href="#content">Details</a>
+        ${destination}
+        <footer>More information</footer>
+      `);
+
+      assert.isFalse(checkEvaluate.apply(checkContext, checkArgs));
+    });
+  });
+
+  [
+    ['a different query', 'href="?page=other#content"'],
+    ['a malformed fragment', 'href="#bad%"'],
+    ['a tab role', 'href="#content" role="tab"'],
+    ['a download', 'href="#content" download'],
+    ['a new window', 'href="#content" target="_blank"'],
+    ['an inherited target', 'href="#content"', '<base target="_blank" />']
+  ].forEach(([description, attributes, base = '']) => {
+    it(`does not exempt a later link with ${description}`, () => {
+      const checkArgs = checkSetup(html`
+        ${base}
+        <a href="/settings">Settings</a>
+        <a id="target" ${attributes}>Details</a>
+        <main id="content">Content</main>
+      `);
+
+      assert.isFalse(checkEvaluate.apply(checkContext, checkArgs));
+    });
+  });
+
   it('should return true when there is an Angular skiplink', () => {
     const checkArgs = checkSetup(
       '<a id="target" href="/#mainheader">Click Here</a><div role="main"><h1 id="mainheader" tabindex="0">Introduction</h1></div>'
