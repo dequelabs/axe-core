@@ -1,0 +1,31 @@
+<p id="fail1" style="color: #aaa; background: #fff">
+  Unrelated text that fails color contrast.
+</p>
+
+<div style="position: relative; width: 200px; height: 60px; background: #fff">
+  <div
+    style="
+      position: absolute;
+      inset: 0;
+      background: #336;
+      mix-blend-mode: plus-lighter;
+    "
+  ></div>
+  <span id="pass1" style="position: relative; color: #000; background: #fff">
+    Label over the layer
+  </span>
+</div>
+
+<div style="position: relative; width: 200px; height: 60px; background: #666">
+  <div
+    style="
+      position: absolute;
+      inset: 0;
+      background: #666;
+      mix-blend-mode: plus-lighter;
+    "
+  ></div>
+  <span id="fail2" style="position: relative; color: #fff">
+    Text over the lighter layer
+  </span>
+</div>

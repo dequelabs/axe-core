@@ -383,4 +383,56 @@ describe('color.flattenColors ', () => {
     assert.equal(flattenTwo.blue, 183);
     assert.equal(flattenTwo.alpha, 1);
   });
+
+  it('should flatten colors correctly using blend mode: plus-lighter', () => {
+    const flatten = axe.commons.color.flattenColors(
+      colourTwo,
+      colourOne,
+      'plus-lighter'
+    );
+    assert.equal(flatten.red, 245);
+    assert.equal(flatten.green, 54);
+    assert.equal(flatten.blue, 51);
+    assert.equal(flatten.alpha, 1);
+
+    const flattenTwo = axe.commons.color.flattenColors(
+      colourFour,
+      colourThree,
+      'plus-lighter'
+    );
+    assert.equal(flattenTwo.red, 255);
+    assert.equal(flattenTwo.green, 255);
+    assert.equal(flattenTwo.blue, 180);
+    assert.equal(flattenTwo.alpha, 1);
+  });
+
+  it('should add the alphas of two semi-transparent colors using blend mode: plus-lighter', () => {
+    const halfRed = new axe.commons.color.Color(255, 0, 0, 0.5);
+    const quarterGreen = new axe.commons.color.Color(0, 128, 0, 0.25);
+    const flatten = axe.commons.color.flattenColors(
+      halfRed,
+      quarterGreen,
+      'plus-lighter'
+    );
+    assert.equal(flatten.red, 170);
+    assert.equal(flatten.green, 43);
+    assert.equal(flatten.blue, 0);
+    assert.equal(flatten.alpha, 0.75);
+  });
+
+  it('handles two colors with alpha:0 using blend mode: plus-lighter', () => {
+    const transparent1 = new axe.commons.color.Color(0, 0, 0, 0);
+    const transparent2 = new axe.commons.color.Color(255, 255, 255, 0);
+    const flatten = axe.commons.color.flattenColors(
+      transparent1,
+      transparent2,
+      'plus-lighter'
+    );
+    assert.deepEqual(flatten.toJSON(), {
+      red: 0,
+      green: 0,
+      blue: 0,
+      alpha: 0
+    });
+  });
 });
