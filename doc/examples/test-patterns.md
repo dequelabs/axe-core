@@ -64,7 +64,36 @@ If the target and everything that decides the result are in the same shadow root
 
 ## Integration Test — Rule
 
-Each rule change requires an integration test in `test/integration/rules/<rule-name>/`: preferably a `<rule-name>.test.html` page with the expected results as `data-expect` attributes (see `test/integration/rules/README.md`), or, for rules not yet moved to that format, the HTML + JSON pair shown below (mocha-hosted) or `test/integration/full/<rule-name>/` (full HTML page). Virtual-rules tests in `test/virtual-rules/` should also be updated or created for appropriate rules. See sections below for details.
+Each rule change requires an integration test in `test/integration/rules/<rule-name>/`: preferably a `<rule-name>.test.html` page (below), or, for a rule that has not moved to that format yet, its HTML + JSON pair. Use `test/integration/full/<rule-name>/` when the rule needs custom test code. Virtual-rules tests in `test/virtual-rules/` should also be updated or created for appropriate rules. See sections below for details.
+
+### HTML test page (`aria-allowed-attr.test.html`)
+
+A whole page; each test is a `data-test` element and each expected result is a `data-expect` attribute (`passed`, `failed`, `incomplete` or `inapplicable`). Every element the rule reports needs one. The full format is in `test/integration/rules/README.md`.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-allowed-attr</title>
+  </head>
+  <body>
+    <div data-test="aria-placeholder on a textbox">
+      <div role="textbox" aria-placeholder="foo" data-expect="passed">
+        Valid
+      </div>
+    </div>
+    <div data-test="aria-placeholder on a button">
+      <div role="button" aria-placeholder="invalid" data-expect="failed">
+        Invalid
+      </div>
+    </div>
+  </body>
+</html>
+```
+
+Run the pages with `pnpm run test:integration:rules-html` (`HTML_TEST_RULES=aria-allowed-attr` for one rule).
+
+The HTML + JSON pair for a rule that has not moved yet:
 
 ### HTML file (`aria-allowed-attr.html`)
 

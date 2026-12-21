@@ -92,9 +92,42 @@ describe('html-runner run.js', function () {
     assert.include(failed, `${page('rule-error')} is a well-formed test page`);
   });
 
-  it('runs only the rules in HTML_TEST_RULES, and fails when none match', () => {
-    const none = runPages({ HTML_TEST_RULES: 'no-such-rule' });
+  it('fails a page whose folder names no rule', () => {
+    assert.include(
+      titles('failures'),
+      `aria-hidden-focus (${selfTest}/aria-hidden-focus/failing.test.html) wrong result`
+    );
+    const fatal = result.report.failures.find(
+      test =>
+        test.fullTitle ===
+        `no-such-rule (${selfTest}/no-such-rule/unknown-rule.test.html) runs axe on the page`
+    );
+    assert.isDefined(fatal);
+    assert.include(fatal.err.message, 'axe has no rule "no-such-rule"');
+  });
+
+  it('reports a page for a deprecated, disabled rule as pending', () => {
+    assert.include(
+      titles('pending'),
+      `duplicate-id (${selfTest}/duplicate-id/deprecated-rule.test.html) duplicate-id is deprecated and disabled (skipped)`
+    );
+  });
+
+  it('runs only the rules in HTML_TEST_RULES', () => {
+    const only = runPages({ HTML_TEST_RULES: 'duplicate-id' });
+    assert.isNotNull(only.report, only.stderr);
+    assert.equal(only.status, 0);
+    assert.deepEqual(
+      [...only.report.passes, ...only.report.pending, ...only.report.failures]
+        .map(test => test.fullTitle.split(' (')[0])
+        .filter((rule, i, all) => all.indexOf(rule) === i),
+      ['duplicate-id']
+    );
+  });
+
+  it('fails when HTML_TEST_RULES matches no page', () => {
+    const none = runPages({ HTML_TEST_RULES: 'not-a-folder' });
     assert.equal(none.status, 1);
-    assert.include(none.stderr, 'no *.test.html pages found for no-such-rule');
+    assert.include(none.stderr, 'no *.test.html pages found for not-a-folder');
   });
 });

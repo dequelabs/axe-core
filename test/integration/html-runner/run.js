@@ -9,7 +9,7 @@
  * declared from what each page contains (so tests built by scripts, in shadow
  * roots or in frames are all found), then mocha runs them.
  *
- * HTML_TEST_BROWSER picks chrome (default) or firefox. HTML_TEST_RULES limits
+ * WTR_BROWSER picks chrome (default), firefox or firefox-nightly. HTML_TEST_RULES limits
  * the run to a comma-separated list of rules. HTML_TEST_DIR swaps the rules
  * folder for another one laid out the same way (the runner's own tests use it).
  */
@@ -76,7 +76,9 @@ function ruleOf(file) {
 
 function declareSuite(file, rule, report) {
   if (report.skipped) {
-    describe.skip(`${rule} (${file}): ${report.skipped}`, () => {});
+    describe(`${rule} (${file})`, () => {
+      it(`${report.skipped} (skipped)`);
+    });
     return;
   }
 

@@ -98,10 +98,25 @@ function collect(opts, done) {
         } catch {
           frameDoc = null;
         }
+        const src = el.getAttribute('src');
+        const hasSrc = !!src && src !== 'about:blank';
         if (frameDoc && frameDoc.documentElement) {
           const win = frameDoc.defaultView;
           if (win && typeof win.axe === 'object') {
             walk(frameDoc);
+          } else if (hasSrc && frameDoc.URL === 'about:blank') {
+            // A frame that never loaded (a lazy frame, say) would lose its
+            // tests without a word
+            errors.push({
+              message: 'this frame did not load (is it loading="lazy"?)',
+              ...where(el)
+            });
+          } else if (hasSrc) {
+            errors.push({
+              message:
+                'axe does not run in this frame: is its src a missing page, or one outside /test/?',
+              ...where(el)
+            });
           } else if (frameDoc.querySelector(ourAttrSelector)) {
             // axe never runs in this frame, so expectations in it would
             // see no results and an "inapplicable" would pass by accident
@@ -111,10 +126,7 @@ function collect(opts, done) {
               ...where(el)
             });
           }
-        } else if (
-          el.getAttribute('src') &&
-          el.getAttribute('src') !== 'about:blank'
-        ) {
+        } else if (hasSrc) {
           errors.push({
             message:
               'cannot read this frame (cross-origin frames are not supported)',
@@ -321,10 +333,10 @@ function collect(opts, done) {
           if (result.rule !== opts.rule) {
             continue;
           }
-          const covered =
+          const isCovered =
             expectAttrs.some(name => el.hasAttribute(name)) &&
             (el.getAttribute('data-rule') || opts.rule) === opts.rule;
-          if (!covered) {
+          if (!isCovered) {
             unmatched.push({
               type: result.type,
               ...where(el)

@@ -136,5 +136,22 @@
         Text
       </p>
     </div>
+    <div data-test="a frame whose page is missing">
+      <iframe title="Missing" src="frames/no-such-page.html"></iframe>
+      <p id="missing-frame-anchor" aria-hidden="true" data-expect="passed">
+        Text
+      </p>
+    </div>
+
+    <div data-test="the line of an id, not of a data-testid">
+      <span data-testid="late-id"></span>
+      <p id="late-id" aria-hidden="true" tabindex="0" data-expect="passed">
+        Text
+      </p>
+    </div>
+
+    <div data-test-skip>
+      <p id="bare-skip" aria-hidden="true" data-expect="passed">Text</p>
+    </div>
   </body>
 </html>

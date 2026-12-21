@@ -89,6 +89,13 @@ describe('html-runner self-test pages', function () {
       );
     });
 
+    it('points at the line of the id, not of a data-testid with that value', () => {
+      assert.match(
+        failuresOf('the line of an id, not of a data-testid'),
+        /^#late-id \(.*failing\.test\.html:148\): expected passed, got failed$/
+      );
+    });
+
     it('reports data-expect-not when the result is the excluded one', () => {
       assert.include(
         failuresOf('data-expect-not matches'),
@@ -140,7 +147,9 @@ describe('html-runner self-test pages', function () {
         `^expectation is not inside a data-test or data-test-skip element: <p id="outside".*${file}:85\\)$`,
         `^duplicate test title "duplicate title" \\(.*${file}:66\\)$`,
         `^axe does not run in this frame .*<iframe title="No axe".*${file}:117\\)$`,
-        `^cannot read this frame \\(cross-origin frames are not supported\\): <iframe id="cross-origin".*${file}:126\\)$`
+        `^cannot read this frame \\(cross-origin frames are not supported\\): <iframe id="cross-origin".*${file}:126\\)$`,
+        `^axe does not run in this frame: is its src a missing page, or one outside /test/\\?: <iframe title="Missing".*${file}:139\\)$`,
+        `^data-test-skip needs a reason, or a data-test title next to it \\(.*${file}\\)$`
       ];
       for (const pattern of expected) {
         assert.isTrue(

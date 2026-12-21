@@ -6,7 +6,7 @@
 
 - **Package manager:** pnpm only, pinned via `packageManager` in `package.json` — pnpm honors that field itself, and `pnpm/action-setup` reads it in CI. Never use Corepack; it is deprecated and removed in Node 25+.
 - **Formatting:** Run `pnpm run fmt` (Prettier) and `pnpm run eslint` before every commit. No exceptions.
-- **Zero-Exception Testing:** 100% coverage goal. Run `pnpm test` before completion. `feat`/`fix` and other behavior-changing PRs require unit + integration tests where applicable; see `doc/code-submission-guidelines.md` for exceptions (e.g., some `chore`/docs changes).
+- **Zero-Exception Testing:** 100% coverage goal. Run `pnpm test` before completion, and `pnpm run test:integration:rules-html` when a rule or its `*.test.html` page changes (`pnpm test` does not run those pages). `feat`/`fix` and other behavior-changing PRs require unit + integration tests where applicable; see `doc/code-submission-guidelines.md` for exceptions (e.g., some `chore`/docs changes).
 - **Import Rule:** Directory-level import restrictions are strictly enforced. See `eslint.config.js`.
 - **Commits:** Angular commit convention is mandatory. PRs with non-conforming commits will be rejected. See `doc/code-submission-guidelines.md`.
 - **Issues:** All unresolved issues tracked in [GitHub Issues](https://github.com/dequelabs/axe-core/issues).
@@ -87,7 +87,7 @@ Closes: #4957
 ## 5. Examples (Copy-Paste Reference)
 
 - **Code patterns:** `doc/examples/code-patterns.md` — return early, default export, imports, JSDoc, Virtual Node usage
-- **Test patterns:** `doc/examples/test-patterns.md` — unit tests, check tests, Shadow DOM tests, integration test HTML+JSON
+- **Test patterns:** `doc/examples/test-patterns.md` — unit tests, check tests, Shadow DOM tests, integration test pages (`*.test.html`) and HTML+JSON pairs
 - **Rule & check templates:** `doc/examples/rule-check-templates.md` — JSON templates for rules and checks, evaluate function pattern
 - **PR review patterns:** `doc/examples/pr-review-patterns.md` — common reviewer feedback, anti-patterns, what reviewers look for
 

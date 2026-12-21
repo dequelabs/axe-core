@@ -22,27 +22,28 @@ Each `test/integration/rules/<rule>/**/*.test.html` is loaded as a whole page in
 </div>
 ```
 
-| Attribute                     | Meaning                                                                                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-test="title"`           | A test. Its title is the test name. It holds one or more expectations: on itself or on elements inside it, including inside shadow roots and frames. |
-| `data-test-skip="reason"`     | A known gap: the test is reported as pending with the reason and is not asserted. Put it next to `data-test` to keep the title, or use it alone.     |
-| `data-expect`                 | The element's result: `passed`, `failed`, `incomplete` or `inapplicable` (no result for the rule).                                                   |
-| `data-expect-not`             | Any result except this one.                                                                                                                          |
-| `data-expect-message`         | The failure summary includes this text.                                                                                                              |
-| `data-expect-message-partial` | The failure summary includes every comma-separated phrase.                                                                                           |
-| `data-expect-check`           | Check data, as YAML keyed by check id, matched partially: `target-offset: { closestOffset: 0, minOffset: 24 }`. Keys not listed are ignored.         |
-| `data-goal`                   | The result we would like. It is not asserted, but it claims the element, so a result there does not count as unexpected.                             |
-| `data-rule`                   | Check this element against another rule instead of the folder's.                                                                                     |
+| Attribute                     | Meaning                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-test="title"`           | A test. Its title is the test name. It holds one or more expectations: on itself or on elements inside it, including inside shadow roots and frames.                           |
+| `data-test-skip="reason"`     | A known gap: the test is reported as pending with the reason and is not asserted. Put it next to `data-test` to keep the title, or use it alone, when the reason is the title. |
+| `data-expect`                 | The element's result: `passed`, `failed`, `incomplete` or `inapplicable` (no result for the rule).                                                                             |
+| `data-expect-not`             | Any result except this one.                                                                                                                                                    |
+| `data-expect-message`         | The failure summary includes this text.                                                                                                                                        |
+| `data-expect-message-partial` | The failure summary includes every comma-separated phrase.                                                                                                                     |
+| `data-expect-check`           | Check data, as YAML keyed by check id, matched partially: `target-offset: { closestOffset: 0, minOffset: 24 }`. Keys not listed are ignored.                                   |
+| `data-goal`                   | The result we would like. It is not asserted, but it claims the element, so a result there does not count as unexpected.                                                       |
+| `data-rule`                   | Check this element against another rule instead of the folder's.                                                                                                               |
 
 The rules are strict:
 
 - Every element the folder's rule reports (passed, failed or incomplete) must have an expectation.
 - Each element can have one result per rule, and ids are unique within each document and shadow root.
+- An element's expectations are for one rule: the folder's rule, or the one `data-rule` names. When the folder's rule reports an element whose `data-rule` names another rule, that result has no expectation, which is an error.
 - Every expectation sits in a `data-test` or `data-test-skip` element, and every test has at least one expectation. Test titles are unique on a page.
 - An unknown `data-expect-*`, `data-test-*`, `data-goal-*` or `data-rule-*` attribute is an error, so a typo can't silently turn a check off.
 - A rule that throws an error fails the page. axe reports it as incomplete, but it never counts as an expected `incomplete`.
 
-Frames are ordinary `<iframe src>` pages next to the test page (for example in a `frames/` folder); give them a name that doesn't end in `.test.html`. The test server adds `axe.js` to every `.html` page it serves from `test/`, so pages and frames don't load it themselves. Frames must be same-origin. A frame axe can't run in (`srcdoc`, or a page from outside `test/`) can't hold tests or expectations: that is an error.
+Frames are ordinary `<iframe src>` pages next to the test page (for example in a `frames/` folder); give them a name that doesn't end in `.test.html`. The test server adds `axe.js` to every `.html` page it serves from `test/`, so pages and frames don't load it themselves. Frames must be same-origin. A frame that did not load (including a `loading="lazy"` frame out of view), or whose `src` is a missing page or one outside `test/`, is an error; so are tests and expectations in a frame axe doesn't run in (`srcdoc`).
 
 A failure names the element and its source line (for an element without an id, the line of its test):
 
@@ -57,7 +58,7 @@ pnpm run build
 pnpm run test:integration:rules-html
 ```
 
-`HTML_TEST_BROWSER=firefox` runs them in Firefox (Chrome is the default), and `HTML_TEST_RULES=aria-hidden-focus,image-alt` runs only some rules. `CHROME_BIN`, `CHROMEDRIVER_BIN`, `FIREFOX_BIN` and `GECKODRIVER_BIN` work as they do for the other browser tests. The runner's own tests are `pnpm run test:integration:rules-html:runner`. The runner lives in [test/integration/html-runner](../html-runner/).
+`WTR_BROWSER=firefox` runs them in Firefox (Chrome is the default; `firefox-nightly` works too, as for the unit tests), and `HTML_TEST_RULES=aria-hidden-focus,image-alt` runs only some rules. `CHROME_BIN`, `CHROMEDRIVER_BIN`, `FIREFOX_BIN`, `FIREFOX_NIGHTLY_BIN` and `GECKODRIVER_BIN` work as they do for the other browser tests. The runner's own tests are `pnpm run test:integration:rules-html:runner`. The runner lives in [test/integration/html-runner](../html-runner/).
 
 ## JSON fixtures
 

@@ -18,8 +18,8 @@ async function runPage(driver, url, rule) {
     return { fatal: `axe did not load on ${url}` };
   }
   const ruleInfo = await driver.executeScript(
-    `const rule = axe.utils.getRule(arguments[0]);
-    return rule && { enabled: rule.enabled, tags: rule.tags };`,
+    `const rule = axe._audit.rules.find(rule => rule.id === arguments[0]);
+    return rule ? { enabled: rule.enabled, tags: rule.tags } : null;`,
     rule
   );
   if (!ruleInfo) {
@@ -41,7 +41,7 @@ async function runPage(driver, url, rule) {
  * @param {Object} report collect()'s report
  * @param {string} root Repository root, to find source lines
  * @return {{
- *   tests: Array<{ title: string, skip: boolean, location: string, failures: string[] }>,
+ *   tests: Array<{ title: string, skip: string|false, location: string, failures: string[] }>,
  *   unmatched: string[],
  *   errors: string[]
  * }}
@@ -78,7 +78,11 @@ function evaluateReport(report, root) {
   const titles = new Map();
   for (const test of tests) {
     if (!test.title.trim()) {
-      errors.push(`a test has an empty title (${test.location})`);
+      errors.push(
+        test.skip
+          ? `data-test-skip needs a reason, or a data-test title next to it (${test.location})`
+          : `a test has an empty title (${test.location})`
+      );
     } else if (titles.has(test.title)) {
       errors.push(`duplicate test title "${test.title}" (${test.location})`);
     }
@@ -141,11 +145,11 @@ class SourceLines {
       return relative;
     }
     if (item.id) {
-      const needles = [`id="${item.id}"`, `id='${item.id}'`, `id=${item.id}`];
+      // id="x" as its own attribute: not data-testid="x", not id="x1"
+      const id = item.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(`(^|\\s)id=(["']?)${id}\\2(?=[\\s/>]|$)`);
       const found = source
-        .map((line, index) =>
-          needles.some(n => line.includes(n)) ? index : -1
-        )
+        .map((line, index) => (pattern.test(line) ? index : -1))
         .filter(index => index !== -1);
       const index = found[item.nth || 0] ?? found[0];
       if (index !== undefined) {
@@ -155,7 +159,10 @@ class SourceLines {
     const texts = text
       ? [text]
       : item.near
-        ? [`data-test="${item.near}"`, `data-test-skip="${item.near}"`]
+        ? ['"', "'"].flatMap(quote => [
+            `data-test=${quote}${item.near}${quote}`,
+            `data-test-skip=${quote}${item.near}${quote}`
+          ])
         : [];
     for (const needle of texts) {
       const index = source.findIndex(line => line.includes(needle));
