@@ -46,6 +46,57 @@ describe('dom.getTextElementStack', () => {
     assert.deepEqual(stacks, [['target', '1', 'fixture']]);
   });
 
+  it('includes a fixed background below text but skips fixed foreground layers', () => {
+    fixture.innerHTML = html`
+      <div id="backdrop" style="position: fixed; inset: 0; z-index: 0"></div>
+      <main id="content" style="position: relative; z-index: 1">
+        <p id="target">Text over a fixed background</p>
+      </main>
+      <div id="overlay" style="position: fixed; inset: 0; z-index: 2"></div>
+    `;
+    axe.testUtils.flatTreeSetup(fixture);
+    const target = fixture.querySelector('#target');
+    const stacks = getTextElementStack(target).map(mapToIDs);
+    assert.deepEqual(stacks, [['target', 'content', 'backdrop', 'fixture']]);
+  });
+
+  it('includes a fixed background behind text inside an open shadow root', () => {
+    const target = axe.testUtils.queryFixture(html`
+      <div id="backdrop" style="position: fixed; inset: 0; z-index: 0"></div>
+      <div id="host" style="position: relative; z-index: 1">
+        <template shadowrootmode="open">
+          <p id="target">Text over a fixed background</p>
+        </template>
+      </div>
+    `);
+    const stacks = getTextElementStack(target.actualNode).map(mapToIDs);
+    assert.deepEqual(stacks, [['target', 'host', 'backdrop', 'fixture']]);
+  });
+
+  it('skips a fixed grid with no cell near the text', () => {
+    fixture.innerHTML = html`
+      <div
+        style="position: fixed; top: 0; left: 0; width: 1px; height: 1px"
+      ></div>
+      <main id="content" style="position: relative; top: 100px; z-index: 1">
+        <p id="target">Text away from the fixed element</p>
+      </main>
+    `;
+    axe.testUtils.flatTreeSetup(fixture);
+    const target = fixture.querySelector('#target');
+    assert.include(getTextElementStack(target)[0], target);
+  });
+
+  it('skips an empty fixed grid', () => {
+    fixture.innerHTML = html`
+      <div style="position: fixed; width: 0; height: 0"></div>
+      <p id="target">Text next to a zero-sized fixed element</p>
+    `;
+    axe.testUtils.flatTreeSetup(fixture);
+    const target = fixture.querySelector('#target');
+    assert.include(getTextElementStack(target)[0], target);
+  });
+
   it('should handle truncated text', () => {
     fixture.innerHTML = html`
       <main id="1">
