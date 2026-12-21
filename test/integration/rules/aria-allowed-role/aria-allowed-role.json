@@ -119,6 +119,7 @@
     ["#fail-figure-figcaption-role-group"],
     ["#fail-summary-details-role-tab"],
     ["#fail-embed-invalid-role"],
+    ["#fail-input-file-textbox"],
     ["#fail-input-image-invalid-role"],
     ["#fail-button-role-cell"],
     ["#fail-aside-doc-foreword"],

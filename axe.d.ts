@@ -242,6 +242,8 @@ declare namespace axe {
   interface HtmlElmsVariant {
     contentTypes?: HtmlContentTypes[];
     allowedRoles: boolean | string[];
+    ariaAttrsFromRole?: string;
+    additionalAriaAttrs?: string[];
     noAriaAttrs?: boolean;
     shadowRoot?: boolean;
     implicitAttrs?: { [key: string]: string };
