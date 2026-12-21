@@ -1575,4 +1575,223 @@ x
       });
     });
   });
+
+  describe('opacity message', () => {
+    const contrastEnhancedEvaluate = axe.testUtils.getCheckEvaluate(
+      'color-contrast-enhanced'
+    );
+
+    function failMessage(checkId = 'color-contrast') {
+      return axe.utils.getCheckMessage(checkId, 'fail', checkContext._data);
+    }
+
+    it('keeps the default fail message when no opacity is applied', () => {
+      const params = checkSetup(html`
+        <div style="background-color: #fff">
+          <span id="target" style="color: #949494">Hello World</span>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.fgColor, '#949494');
+      assert.isNull(checkContext._data.messageKey);
+      assert.isUndefined(checkContext._data.opacitySource);
+      assert.notInclude(failMessage(), 'opacity');
+    });
+
+    it('notes parent opacity and keeps the blended foreground color', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.85; background-color: #fff">
+          <span id="target" style="color: #0065b9">Hello World</span>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.match(checkContext._data.fgColor, /^#267cc[34]$/);
+      assert.equal(checkContext._data.bgColor, '#ffffff');
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+      assert.include(
+        failMessage(),
+        'Colors include opacity from a parent element'
+      );
+    });
+
+    it('notes opacity from a higher ancestor', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.85; background-color: #fff">
+          <div>
+            <span id="target" style="color: #0065b9">Hello World</span>
+          </div>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+      assert.include(
+        failMessage(),
+        'Colors include opacity from a parent element'
+      );
+    });
+
+    it('notes combined opacity from nested ancestors', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.9; background-color: #fff">
+          <div style="opacity: 0.9">
+            <span id="target" style="color: #0065b9">Hello World</span>
+          </div>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.notEqual(checkContext._data.fgColor, '#0065b9');
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+    });
+
+    it('notes opacity applied to the element itself', () => {
+      const params = checkSetup(html`
+        <div style="background-color: #fff">
+          <span id="target" style="color: #0065b9; opacity: 0.85"
+            >Hello World</span
+          >
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.notEqual(checkContext._data.fgColor, '#0065b9');
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'the element');
+      assert.include(failMessage(), 'Colors include opacity from the element');
+    });
+
+    it('prefers the parent source when both the element and a parent have opacity', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.9; background-color: #fff">
+          <span id="target" style="color: #0065b9; opacity: 0.9"
+            >Hello World</span
+          >
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+    });
+
+    it('does not change the pass result when parent opacity still leaves sufficient contrast', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.95; background-color: #fff">
+          <span id="target" style="color: #000">Hello World</span>
+        </div>
+      `);
+
+      assert.isTrue(contrastEvaluate.apply(checkContext, params));
+      assert.isUndefined(checkContext._data.opacitySource);
+    });
+
+    it('does not treat opacity: 1 as reduced opacity', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 1; background-color: #fff">
+          <span id="target" style="color: #949494">Hello World</span>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.fgColor, '#949494');
+      assert.isNull(checkContext._data.messageKey);
+      assert.isUndefined(checkContext._data.opacitySource);
+    });
+
+    it('adds the opacity note to the shadowOnBgColor fail message', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.85">
+          <div
+            id="target"
+            style="background-color: #aaa; color:#666;
+          text-shadow: 0 0 0.01em #000"
+          >
+            Hello world
+          </div>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.messageKey, 'shadowOnBgColorOpacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+      assert.include(
+        failMessage(),
+        'Colors include opacity from a parent element'
+      );
+    });
+
+    it('adds the opacity note to the fgOnShadowColor fail message', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.85">
+          <div
+            id="target"
+            style="background-color: #000; color: #000; text-shadow: 0 0 0.01em #333"
+          >
+            Hello world
+          </div>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.messageKey, 'fgOnShadowColorOpacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+      assert.include(
+        failMessage(),
+        'Colors include opacity from a parent element'
+      );
+    });
+
+    it('notes shadow host opacity for content inside the shadow tree', () => {
+      const params = checkSetup(html`
+        <div id="shadow" style="opacity: 0.85; background-color: #fff">
+          <template shadowrootmode="open">
+            <span id="target" style="color: #0065b9">Hello World</span>
+          </template>
+        </div>
+      `);
+
+      assert.isFalse(contrastEvaluate.apply(checkContext, params));
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+    });
+
+    it('notes parent opacity for color-contrast-enhanced', () => {
+      const params = checkSetup(html`
+        <div style="opacity: 0.85; background-color: #fff">
+          <span id="target" style="color: #595959">Hello World</span>
+        </div>
+      `);
+
+      assert.isFalse(contrastEnhancedEvaluate.apply(checkContext, params));
+      assert.notEqual(checkContext._data.fgColor, '#595959');
+      assert.equal(checkContext._data.messageKey, 'opacity');
+      assert.equal(checkContext._data.opacitySource, 'a parent element');
+      assert.include(
+        failMessage('color-contrast-enhanced'),
+        'Colors include opacity from a parent element'
+      );
+    });
+
+    it('keeps the default color-contrast-enhanced fail message when no opacity is applied', () => {
+      const params = checkSetup(html`
+        <div
+          id="target"
+          style="background-color: #666; color: white; font-size: 20px"
+        >
+          Hello World
+        </div>
+      `);
+
+      assert.isFalse(contrastEnhancedEvaluate.apply(checkContext, params));
+      assert.isNull(checkContext._data.messageKey);
+      assert.isUndefined(checkContext._data.opacitySource);
+      assert.notInclude(failMessage('color-contrast-enhanced'), 'opacity');
+    });
+  });
 });
