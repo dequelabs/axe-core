@@ -219,7 +219,7 @@ Must be one of the following:
 - **perf:** A code change that improves performance
 - **test:** Adding missing tests
 - **chore:** Changes to the build process or auxiliary tools and libraries such as documentation generation
-- **ci:** Changes or fixes to CI configuration such as CircleCI
+- **ci:** Changes or fixes to CI configuration such as GitHub Actions workflows
 
 #### Scope
 
