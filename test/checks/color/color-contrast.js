@@ -297,6 +297,22 @@ describe('color-contrast', () => {
     assert.deepEqual(checkContext._relatedNodes, [expectedRelatedNodes]);
   });
 
+  it('uses the hero behind a transparent fixed header on a tall page', () => {
+    document.body.style.margin = '0';
+    const params = checkSetup(html`
+      <header
+        style="position: fixed; top: 0; height: 64px; background: transparent"
+      >
+        <a id="target" style="color: #fff">Site name</a>
+      </header>
+      <div id="hero" style="height: 600px; background: #0f0e14"></div>
+      <section style="height: 2400px; background: #fafafa"></section>
+    `);
+
+    assert.isTrue(contrastEvaluate.apply(checkContext, params));
+    assert.equal(checkContext._data.bgColor, '#0f0e14');
+  });
+
   it('should find contrast issues on position:fixed elements', () => {
     const params = checkSetup(html`
       <div style="background-color: #e5f1e5;" id="background">

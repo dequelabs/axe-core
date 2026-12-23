@@ -52,7 +52,8 @@
     ["#pass31"],
     ["#pass32"],
     ["#pass33"],
-    ["#pass34"]
+    ["#pass34"],
+    ["#pass-escaped-backdrop"]
   ],
   "incomplete": [
     ["#canttell1"],
