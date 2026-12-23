@@ -3,7 +3,10 @@ var assert = require('chai').assert;
 var glob = require('glob');
 var axe = require('../axe');
 
-var files = glob.sync(path.join(__dirname, 'integration/virtual-rules/*.js'));
+var files = glob.sync('*.js', {
+  cwd: path.join(__dirname, 'integration/virtual-rules'),
+  absolute: true
+});
 
 before(() => {
   global.axe = axe;

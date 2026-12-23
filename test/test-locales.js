@@ -4,7 +4,10 @@ var assert = require('assert');
 var glob = require('glob');
 var axe = require(path.join(__dirname, '../axe'));
 
-var localeFiles = glob.sync(path.join(__dirname, '../locales/*.json'));
+var localeFiles = glob.sync('*.json', {
+  cwd: path.join(__dirname, '../locales'),
+  absolute: true
+});
 
 describe('locales', () => {
   localeFiles.forEach(localeFile => {
