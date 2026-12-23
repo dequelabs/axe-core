@@ -178,22 +178,32 @@ function collect(opts, done) {
     return all;
   }
 
-  // Where an element sits in its document, for the lock script to find it in the
-  // source: the index among its parent's element children at each level,
-  // with "shadow" for a step from a host into its shadow root
+  // Where an element sits in its document, for the lock script to find it in
+  // the source: at each level, the index among its parent's element children
+  // (or "shadow" for a step from a host into its shadow root), and those
+  // children as tag#id, so a page whose script added, removed or moved an
+  // element on the way is not mistaken for its source
   function domPathOf(el) {
     const steps = [];
+    const siblings = [];
     for (let node = el; ;) {
       const parent = node.parentNode;
       if (!parent) {
         return null;
       }
       steps.push(Array.prototype.indexOf.call(parent.children, node));
+      siblings.push(
+        Array.prototype.map.call(
+          parent.children,
+          child => child.localName + (child.id ? '#' + child.id : '')
+        )
+      );
       if (parent.nodeType === 9) {
-        return steps.reverse();
+        return { steps: steps.reverse(), siblings: siblings.reverse() };
       }
       if (parent.nodeType === 11 && parent.host) {
         steps.push('shadow');
+        siblings.push(null);
         node = parent.host;
       } else if (parent.nodeType === 1) {
         node = parent;

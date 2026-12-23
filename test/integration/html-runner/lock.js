@@ -38,7 +38,8 @@ async function main() {
 
   const goals = [];
   const refused = [];
-  // file -> (element key -> goal with its plan)
+  // file -> (element -> every load of it), so a frame page loaded more than
+  // once is decided once, from all of its loads
   const byFile = new Map();
   for (const { file, report } of runs) {
     if (report.skipped) {
@@ -50,30 +51,36 @@ async function main() {
     }
     const page = evaluateReport(report, root);
     goals.push(...page.goals);
-    if (page.errors.length && page.goals.length) {
+    const goalCount = report.expectations.filter(
+      expectation => 'data-goal' in expectation.attrs
+    ).length;
+    if (page.errors.length && goalCount) {
       // A rule that threw or a target that did not resolve leaves results
       // out, and those are not results to pin
       refused.push(
-        `${file}: the page has errors, so none of its ${page.goals.length} goals are locked: ${page.errors.join('; ')}`
+        `${file}: the page has errors, so none of its ${goalCount} goals are locked: ${page.errors.join('; ')}`
       );
+      for (const goal of page.goals) {
+        loadsOf(byFile, goal).hasPageError = true;
+      }
       continue;
     }
     for (const goal of page.goals) {
-      const plan = planLock(goal.expectation);
-      if (!plan) {
-        continue;
-      }
-      if (plan.refuse) {
-        refused.push(`${goal.where}: ${plan.refuse}`);
-        continue;
-      }
-      addGoal(byFile, { ...goal, plan }, refused);
+      loadsOf(byFile, goal).loads.push(goal);
     }
   }
 
   const locked = [];
-  for (const [file, fileGoals] of byFile) {
-    const lockable = [...fileGoals.values()].filter(Boolean);
+  for (const [file, elements] of byFile) {
+    const lockable = [];
+    for (const element of elements.values()) {
+      const decided = decide(element);
+      if (decided.refuse) {
+        refused.push(decided.refuse);
+      } else if (decided.goal) {
+        lockable.push(decided.goal);
+      }
+    }
     const result = lockSource(fs.readFileSync(file, 'utf8'), lockable);
     if (result.locked.length) {
       fs.writeFileSync(file, result.text);
@@ -98,30 +105,59 @@ async function main() {
 }
 
 /**
- * Queue a goal for its source file. A frame page loaded more than once
- * reports the same element each time: it is locked once, and refused when
- * the runs disagree on its result.
+ * Every load of one goal element, keyed by its file and place in it.
  *
- * @param {Map<string, Map<string, Object|null>>} byFile
- * @param {Object} goal A goal from evaluateReport() with its plan
- * @param {string[]} refused
+ * @param {Map<string, Map<string, { loads: Object[], hasPageError: boolean }>>} byFile
+ * @param {Object} goal A goal from evaluateReport()
+ * @return {{ loads: Object[], hasPageError: boolean }}
  */
-function addGoal(byFile, goal, refused) {
+function loadsOf(byFile, goal) {
   const file = path.join(root, decodeURIComponent(goal.expectation.path));
   if (!byFile.has(file)) {
     byFile.set(file, new Map());
   }
-  const fileGoals = byFile.get(file);
+  const elements = byFile.get(file);
   const key = JSON.stringify(goal.expectation.domPath);
-  if (!fileGoals.has(key)) {
-    fileGoals.set(key, goal);
-    return;
+  if (!elements.has(key)) {
+    elements.set(key, { loads: [], hasPageError: false });
   }
-  const first = fileGoals.get(key);
-  if (first && first.plan.expect !== goal.plan.expect) {
-    refused.push(
-      `${goal.where}: its page is loaded more than once with different results (${first.plan.expect}, ${goal.plan.expect})`
-    );
-    fileGoals.set(key, null);
+  return elements.get(key);
+}
+
+/**
+ * What to do with one goal element, from all of its loads: lock it when
+ * every load agrees, and refuse it when the loads give different results,
+ * when any load is refused, or when a page it is on has errors (already
+ * reported for that page).
+ *
+ * @param {{ loads: Object[], hasPageError: boolean }} element
+ * @return {{ goal?: Object, refuse?: string }} Neither when there is
+ *   nothing to change
+ */
+function decide({ loads, hasPageError }) {
+  if (hasPageError || !loads.length) {
+    return {};
   }
+  const [first] = loads;
+  const actuals = [...new Set(loads.map(load => load.actual ?? 'several'))];
+  if (actuals.length > 1) {
+    return {
+      refuse: `${first.where}: its page is loaded more than once, with different results (${actuals.join(', ')})`
+    };
+  }
+  const plans = loads.map(load => planLock(load.expectation));
+  const refusal = plans.find(plan => plan?.refuse);
+  if (refusal) {
+    return { refuse: `${first.where}: ${refusal.refuse}` };
+  }
+  const plan = plans.find(Boolean);
+  if (!plan) {
+    return {};
+  }
+  if (plans.some(other => JSON.stringify(other) !== JSON.stringify(plan))) {
+    return {
+      refuse: `${first.where}: its page is loaded more than once, and the loads disagree on how to lock it`
+    };
+  }
+  return { goal: { ...first, plan } };
 }

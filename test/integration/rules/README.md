@@ -76,7 +76,9 @@ The script only edits those three attributes and leaves the rest of the file alo
 - an element's expectation fails for another reason: a regression is never written down as the new expectation, and neither is a change that doesn't reach the goal (from `failed` to `incomplete` when the goal is `passed`, say);
 - an element whose other expectations (`data-expect-message`, `data-expect-check`) would still fail once it is locked;
 - an element with more than one result;
-- an element it can't find in the source: one a script built, moved or changed.
+- an element it can't find in the source: one a script built, moved or changed, or one whose place a script shifted by adding or removing an element before it;
+- an element in a frame page loaded more than once, when the loads give different results;
+- an element that writes `data-expect`, `data-expect-not` or `data-goal` twice.
 
 Pin those by hand. Goals in a `data-test-skip` test are neither counted nor locked.
 

@@ -23,7 +23,11 @@ function goal(allAttrs, plan, domPath = [0, 1, 0], tag = '<div>') {
       attrs[name] = value;
     }
   }
-  return { where: '#x', plan, expectation: { attrs, allAttrs, domPath, tag } };
+  return {
+    where: '#x',
+    plan,
+    expectation: { attrs, allAttrs, domPath: { steps: domPath }, tag }
+  };
 }
 
 /**
@@ -386,6 +390,47 @@ describe('html-runner lock', () => {
         /overlapping edits/
       );
     });
+    it('refuses when a script added an element before it', () => {
+      // The browser saw a <p> first in <body>; the source has none, so the
+      // same index would land on the look-alike in the next test
+      const look = { 'aria-hidden': 'true', 'data-goal': 'passed' };
+      const { text, refused } = lockBody(
+        '<div aria-hidden="true" data-goal="passed">a</div><div aria-hidden="true" data-goal="passed">b</div>',
+        [
+          {
+            ...goal(look, { expect: 'failed', shouldKeepGoal: true }),
+            expectation: {
+              attrs: { 'data-goal': 'passed' },
+              allAttrs: look,
+              tag: '<div>',
+              domPath: {
+                steps: [0, 1, 1],
+                siblings: [['html'], ['head', 'body'], ['p', 'div', 'div']]
+              }
+            }
+          }
+        ]
+      );
+      assert.notInclude(text, 'data-expect');
+      assert.match(
+        refused[0],
+        /^#x: the elements around it differ between the source and the browser \(div div vs p div div\)/
+      );
+    });
+
+    it('refuses an attribute it edits written twice on the element', () => {
+      const { text, refused } = lockBody(
+        '<div data-goal="passed" data-goal="failed">a</div>',
+        [
+          goal(
+            { 'data-goal': 'passed' },
+            { expect: 'passed', shouldKeepGoal: false }
+          )
+        ]
+      );
+      assert.notInclude(text, 'data-expect');
+      assert.deepEqual(refused, ['#x: data-goal is written twice on it']);
+    });
   });
 
   describe('findByPath', () => {
@@ -393,15 +438,31 @@ describe('html-runner lock', () => {
       const { document } = new JSDOM(
         '<div><template shadowrootmode="open"><i></i></template><b></b></div>'
       ).window;
-      assert.equal(findByPath(document, [0, 1, 0, 0]).localName, 'b');
-      assert.equal(findByPath(document, [0, 1, 0, 'shadow', 0]).localName, 'i');
+      assert.equal(
+        findByPath(document, { steps: [0, 1, 0, 0] }).el.localName,
+        'b'
+      );
+      assert.equal(
+        findByPath(document, { steps: [0, 1, 0, 'shadow', 0] }).el.localName,
+        'i'
+      );
     });
 
     it('returns null for a step that does not exist', () => {
       const { document } = new JSDOM('<div></div>').window;
-      assert.isNull(findByPath(document, [0, 1, 0, 'shadow', 0]));
-      assert.isNull(findByPath(document, [0, 1, 5]));
-      assert.isNull(findByPath(document, null));
+      assert.isNull(findByPath(document, { steps: [0, 1, 0, 'shadow', 0] }).el);
+      assert.isNull(findByPath(document, { steps: [0, 1, 5] }).el);
+      assert.isNull(findByPath(document, null).el);
+    });
+
+    it('treats only an open or closed shadowrootmode as a shadow root', () => {
+      const { document } = new JSDOM(
+        '<div><template shadowrootmode="bogus"></template><b></b></div>'
+      ).window;
+      assert.equal(
+        findByPath(document, { steps: [0, 1, 0, 1] }).el.localName,
+        'b'
+      );
     });
   });
 });

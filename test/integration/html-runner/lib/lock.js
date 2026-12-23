@@ -79,12 +79,20 @@ function lockSource(source, goals) {
   const locked = [];
   const refused = [];
   for (const { where, plan, expectation } of goals) {
-    const el = findByPath(dom.window.document, expectation.domPath);
-    const mismatch = describeMismatch(el, expectation);
+    const { el, problem } = findByPath(
+      dom.window.document,
+      expectation.domPath
+    );
+    const mismatch = problem || describeMismatch(el, expectation);
     if (mismatch) {
       refused.push(
         `${where}: ${mismatch}, so it can't be found in the source (did a script build or move it?)`
       );
+      continue;
+    }
+    const repeated = repeatedAttribute(served, dom.nodeLocation(el).startTag);
+    if (repeated) {
+      refused.push(`${where}: ${repeated}`);
       continue;
     }
     const spans = {};
@@ -180,30 +188,49 @@ function withSpaceBefore(source, start) {
 /**
  * Follow a domPath from collect() in a parsed (not rendered) page, where a
  * declarative shadow root is still a <template shadowrootmode> in its host.
+ * At each level the children must be the ones the browser saw (by tag and
+ * id), so an element a script added, removed or moved on the way is caught
+ * instead of shifting the path onto another element.
  *
  * @param {Document} doc
- * @param {Array<number|string>|null} domPath
- * @return {Element|null}
+ * @param {{ steps: Array<number|string>, siblings?: Array<string[]|null> }|null} domPath
+ * @return {{ el: Element|null, problem: string|null }}
  */
 function findByPath(doc, domPath) {
   if (!domPath) {
-    return null;
+    return { el: null, problem: 'not at the same place in the source' };
   }
   let node = doc;
-  for (const step of domPath) {
+  for (const [level, step] of domPath.steps.entries()) {
     const shadowTemplate = node.children
       ? [...node.children].find(isShadowTemplate)
       : null;
     if (step === 'shadow') {
       node = shadowTemplate ? shadowTemplate.content : null;
     } else {
-      node = [...node.children].filter(el => el !== shadowTemplate)[step];
+      const children = [...node.children].filter(el => el !== shadowTemplate);
+      const expected = domPath.siblings?.[level];
+      if (expected && !sameList(children.map(signature), expected)) {
+        return {
+          el: null,
+          problem: `the elements around it differ between the source and the browser (${children.map(signature).join(' ')} vs ${expected.join(' ')})`
+        };
+      }
+      node = children[step];
     }
     if (!node) {
-      return null;
+      return { el: null, problem: 'not at the same place in the source' };
     }
   }
-  return node;
+  return { el: node, problem: null };
+}
+
+function signature(el) {
+  return el.localName + (el.id ? '#' + el.id : '');
+}
+
+function sameList(a, b) {
+  return a.length === b.length && a.every((item, i) => item === b[i]);
 }
 
 /**
@@ -214,7 +241,10 @@ function findByPath(doc, domPath) {
  * @return {boolean}
  */
 function isShadowTemplate(el) {
-  return el.localName === 'template' && el.hasAttribute('shadowrootmode');
+  return (
+    el.localName === 'template' &&
+    /^(open|closed)$/i.test(el.getAttribute('shadowrootmode') || '')
+  );
 }
 
 /**
@@ -226,9 +256,6 @@ function isShadowTemplate(el) {
  * @return {string|null} What differs, or null when it is the same element
  */
 function describeMismatch(el, expectation) {
-  if (!el) {
-    return 'not at the same place in the source';
-  }
   const tag = expectation.tag.slice(1).split(/[\s>]/)[0];
   if (el.localName !== tag) {
     return `<${el.localName}> in the source is <${tag}> in the browser`;
@@ -244,6 +271,25 @@ function describeMismatch(el, expectation) {
   for (const name of names) {
     if (inSource[name] !== expectation.allAttrs[name]) {
       return `its ${name} attribute differs between the source and the browser`;
+    }
+  }
+  return null;
+}
+
+/**
+ * An attribute the lock edits, written twice in one start tag: the parser
+ * keeps the first, and an edit to it would leave the second in the file.
+ *
+ * @param {string} html The page the locations are in
+ * @param {{ startOffset: number, endOffset: number }} startTag
+ * @return {string|null}
+ */
+function repeatedAttribute(html, startTag) {
+  const text = html.slice(startTag.startOffset, startTag.endOffset);
+  for (const name of LOCK_ATTRS) {
+    const pattern = new RegExp(`\\s${name}(?=[\\s=/>]|$)`, 'gi');
+    if ((text.match(pattern) || []).length > 1) {
+      return `${name} is written twice on it`;
     }
   }
   return null;

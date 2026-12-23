@@ -92,6 +92,54 @@ const ruleError = `<!doctype html>
 </html>
 `;
 
+// A script adds an element before the tests, so each goal's place in the
+// browser is one further on than in the source, where a look-alike sits
+const shifted = `<!doctype html>
+<html lang="en">
+  <body>
+    <script>
+      document.body.prepend(document.createElement('p'));
+    </script>
+    <div data-test="first look-alike">
+      <div aria-hidden="true" data-expect-not="incomplete" data-goal="passed">
+        <button>Focusable</button>
+      </div>
+    </div>
+    <div data-test="second look-alike">
+      <div aria-hidden="true" data-expect-not="incomplete" data-goal="passed">
+        Text
+      </div>
+    </div>
+  </body>
+</html>
+`;
+
+// Loaded twice; the second load makes the button unfocusable, so the loads
+// disagree: the goal is reached in one and not in the other
+const disagreeFrame = `<!doctype html>
+<html lang="en">
+  <body>
+    <div id="disagree" aria-hidden="true" data-expect="failed" data-goal="passed">
+      <button>Focusable</button>
+    </div>
+    <script>
+      if (location.search === '?off') {
+        document.querySelector('button').tabIndex = -1;
+      }
+    </script>
+  </body>
+</html>
+`;
+
+const disagree = `<!doctype html>
+<html lang="en">
+  <body>
+    <div data-test="on"><iframe src="frames/disagree.html"></iframe></div>
+    <div data-test="off"><iframe src="frames/disagree.html?off"></iframe></div>
+  </body>
+</html>
+`;
+
 const unknownRule = `<!doctype html>
 <html lang="en">
   <body>
@@ -118,10 +166,12 @@ const posix = file => file.split(path.sep).join('/');
  */
 function pagesDir(name, pages) {
   const dir = path.join(__dirname, '..', `.lock-run-${process.pid}-${name}`);
-  for (const [file, text] of Object.entries(pages)) {
-    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-    fs.writeFileSync(path.join(dir, file), text);
-  }
+  const write = () => {
+    for (const [file, text] of Object.entries(pages)) {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      fs.writeFileSync(path.join(dir, file), text);
+    }
+  };
   const lock = (env = {}) =>
     spawnSync(
       process.execPath,
@@ -134,13 +184,15 @@ function pagesDir(name, pages) {
           HTML_TEST_RULES: '',
           ...env
         },
-        encoding: 'utf8'
+        encoding: 'utf8',
+        // Below mocha's timeout: a hung browser blocks mocha's own timer
+        timeout: 110000
       }
     );
   const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
   const rel = file => posix(path.relative(root, path.join(dir, file)));
   const remove = () => fs.rmSync(dir, { recursive: true, force: true });
-  return { lock, read, rel, remove };
+  return { write, lock, read, rel, remove };
 }
 
 describe('html-runner lock.js', function () {
@@ -150,6 +202,9 @@ describe('html-runner lock.js', function () {
     'aria-hidden-focus/two-frames.test.html': twoFrames,
     'aria-hidden-focus/frames/goal.html': framePage,
     'aria-hidden-focus/rule-error.test.html': ruleError,
+    'aria-hidden-focus/shifted.test.html': shifted,
+    'aria-hidden-focus/disagree.test.html': disagree,
+    'aria-hidden-focus/frames/disagree.html': disagreeFrame,
     'not-a-rule/unknown.test.html': unknownRule
   });
   let onlyUnknown;
@@ -158,6 +213,7 @@ describe('html-runner lock.js', function () {
   const after1 = {};
 
   before(() => {
+    pages.write();
     onlyUnknown = pages.lock({ HTML_TEST_RULES: 'not-a-rule' });
     for (const file of ['lock.test.html', 'frames/goal.html']) {
       after1[`before ${file}`] = pages.read(`aria-hidden-focus/${file}`);
@@ -166,7 +222,9 @@ describe('html-runner lock.js', function () {
     for (const file of [
       'lock.test.html',
       'frames/goal.html',
-      'rule-error.test.html'
+      'rule-error.test.html',
+      'shifted.test.html',
+      'frames/disagree.html'
     ]) {
       after1[file] = pages.read(`aria-hidden-focus/${file}`);
     }
@@ -223,6 +281,29 @@ describe('html-runner lock.js', function () {
     );
   });
 
+  it('refuses goals a script moved, instead of editing a look-alike', () => {
+    assert.equal(after1['shifted.test.html'], shifted);
+    const lines = first.stdout
+      .split('\n')
+      .filter(line => line.includes('shifted.test.html'));
+    assert.lengthOf(lines, 2);
+    for (const line of lines) {
+      assert.include(
+        line,
+        'the elements around it differ between the source and the browser (script div div vs p script div div)'
+      );
+    }
+  });
+
+  it('refuses an element whose loads give different results', () => {
+    assert.equal(after1['frames/disagree.html'], disagreeFrame);
+    const frame = pages.rel('aria-hidden-focus/frames/disagree.html');
+    assert.include(
+      first.stdout,
+      `  #disagree (${frame}:4): its page is loaded more than once, with different results (failed, passed)`
+    );
+  });
+
   it('says what it locked and what it refused, and exits 1', () => {
     const rel = pages.rel('aria-hidden-focus/lock.test.html');
     assert.equal(first.status, 1, first.stderr);
@@ -240,12 +321,12 @@ describe('html-runner lock.js', function () {
     );
     assert.match(
       first.stdout,
-      /#scripted \(.*\): not at the same place in the source, so it can't be found in the source \(did a script build or move it\?\)/
+      /#scripted \(.*\): the elements around it differ between the source and the browser \( vs div#scripted\), so it can't be found in the source \(did a script build or move it\?\)/
     );
     assert.include(first.stdout, 'axe has no rule "not-a-rule"');
     assert.notInclude(first.stdout, '#pinned');
     assert.match(first.stdout, /^locked: 3$/m);
-    assert.match(first.stdout, /^not locked: 4$/m);
+    assert.match(first.stdout, /^not locked: 7$/m);
   });
 
   it('changes nothing the second time', () => {
@@ -270,6 +351,7 @@ describe('html-runner lock.js with nothing to refuse', function () {
   let result;
 
   before(() => {
+    pages.write();
     result = pages.lock();
   });
 
