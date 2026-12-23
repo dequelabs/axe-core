@@ -54,8 +54,19 @@ function startServer(root) {
  * @return {string}
  */
 function injectAxe(html) {
+  const at = axeInsertAt(html);
+  return at === -1 ? html : html.slice(0, at) + AXE_TAG + html.slice(at);
+}
+
+/**
+ * Where injectAxe() puts the axe script.
+ *
+ * @param {string} html
+ * @return {number} An offset into html, or -1 when the page loads axe itself
+ */
+function axeInsertAt(html) {
   if (/<script[^>]+src=["']\/axe\.js["']/i.test(html)) {
-    return html;
+    return -1;
   }
   for (const pattern of [
     /<head(\s[^>]*)?>/i,
@@ -64,11 +75,10 @@ function injectAxe(html) {
   ]) {
     const match = pattern.exec(html);
     if (match) {
-      const end = match.index + match[0].length;
-      return html.slice(0, end) + AXE_TAG + html.slice(end);
+      return match.index + match[0].length;
     }
   }
-  return AXE_TAG + html;
+  return 0;
 }
 
-module.exports = { startServer, injectAxe };
+module.exports = { startServer, injectAxe, axeInsertAt, AXE_TAG };

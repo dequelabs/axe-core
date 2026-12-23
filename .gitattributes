@@ -1,1 +1,2 @@
 .npmignore merge=ours
+*.test.html merge=union

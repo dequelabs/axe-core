@@ -35,7 +35,12 @@ function runPages(env) {
     const report = fs.existsSync(output)
       ? JSON.parse(fs.readFileSync(output, 'utf8'))
       : null;
-    return { status: result.status, stderr: result.stderr, report };
+    return {
+      status: result.status,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      report
+    };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -108,6 +113,31 @@ describe('html-runner run.js', function () {
     assert.include(
       titles('pending'),
       `duplicate-id (${selfTest}/duplicate-id/deprecated-rule.test.html) duplicate-id is deprecated and disabled (skipped)`
+    );
+  });
+
+  it('reports goals after the tests, without asserting them', () => {
+    const goals = `${selfTest}/aria-hidden-focus/goals.test.html`;
+    const lines = result.stdout.split('\n');
+    const report = lines.slice(
+      lines.findIndex(line => line.startsWith('goals reached: '))
+    );
+    assert.match(report[0], /^goals reached: \d+ of \d+$/);
+    for (const line of [
+      `  not reached: #goal-not-reached (${goals}:20): passed, got failed`,
+      `  not reached: #goal-only (${goals}:30): passed, got failed`,
+      `  not locked: #goal-not-reached (${goals}:20)`,
+      `  not locked: #goal-only (${goals}:30)`,
+      `  not locked: #goal-in-shadow (${goals}:38)`
+    ]) {
+      assert.include(report, line);
+    }
+    // Reached and pinned, so neither listed; a skipped test's goal not at all
+    assert.notMatch(result.stdout, /#goal-reached/);
+    assert.notMatch(result.stdout, /goals\.test\.html:4[5-9]/);
+    assert.deepEqual(
+      titles('failures').filter(title => title.includes('goals.test.html')),
+      []
     );
   });
 

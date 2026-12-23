@@ -30,3 +30,6 @@ typings/axe-core/axe-core-tests.js
 
 # doc
 doc/rule-descriptions.*.md
+
+# Pages the html-runner lock tests write while they run
+test/integration/html-runner/.lock-run-*

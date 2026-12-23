@@ -101,6 +101,7 @@
     "test:integration:chrome": "start-server-and-test 9876 integration:chrome",
     "test:integration:firefox": "start-server-and-test 9876 integration:firefox",
     "test:integration:rules-html": "mocha --delay test/integration/html-runner/run.js",
+    "test:integration:rules-html:lock": "node test/integration/html-runner/lock.js",
     "test:integration:rules-html:runner": "mocha --fail-zero 'test/integration/html-runner/test/*.spec.js'",
     "test:examples": "node ./doc/examples/test-examples",
     "test:act": "mocha --fail-zero test/act-rules/*.spec.js",

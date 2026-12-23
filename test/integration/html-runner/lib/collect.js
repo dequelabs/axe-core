@@ -170,6 +170,31 @@ function collect(opts, done) {
     return null;
   }
 
+  // Where an element sits in its document, for --lock to find it in the
+  // source: the index among its parent's element children at each level,
+  // with "shadow" for a step from a host into its shadow root
+  function domPathOf(el) {
+    const steps = [];
+    for (let node = el; ;) {
+      const parent = node.parentNode;
+      if (!parent) {
+        return null;
+      }
+      steps.push(Array.prototype.indexOf.call(parent.children, node));
+      if (parent.nodeType === 9) {
+        return steps.reverse();
+      }
+      if (parent.nodeType === 11 && parent.host) {
+        steps.push('shadow');
+        node = parent.host;
+      } else if (parent.nodeType === 1) {
+        node = parent;
+      } else {
+        return null;
+      }
+    }
+  }
+
   // Ids must be unique within each document and shadow root
   for (const tree of trees) {
     const seen = new Map();
@@ -322,6 +347,7 @@ function collect(opts, done) {
           test: test ? testIndex.get(test) : null,
           attrs,
           results: (found.get(el) || []).filter(r => r.rule === rule),
+          domPath: el.hasAttribute('data-goal') ? domPathOf(el) : null,
           ...where(el)
         };
       });
