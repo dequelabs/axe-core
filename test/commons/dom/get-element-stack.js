@@ -901,6 +901,51 @@ describe('dom.getElementStack', () => {
       document.documentElement.style.overflowY = origOverflow;
     });
 
+    ['absolute', 'fixed'].forEach(position => {
+      it(`includes a short ${position} backdrop behind text in a scrolling body`, () => {
+        axe.testUtils.fixtureSetup(html`
+          <style>
+            html {
+              overflow: hidden;
+            }
+            body {
+              margin: 0;
+              height: 100vh;
+              overflow: auto;
+            }
+          </style>
+          <div
+            id="backdrop"
+            style="position: ${position}; top: 0; left: 0; width: 100%; height: 60px; background: #000"
+          ></div>
+          <span id="target" style="position: relative; color: #fff">Text</span>
+          <div style="height: 200vh"></div>
+        `);
+
+        const stack = getElementStack(fixture.querySelector('#target'));
+        assert.include(stack, fixture.querySelector('#backdrop'));
+      });
+    });
+
+    it('clamps a scrolled-out target to the nearest corner of the scroll region', () => {
+      axe.testUtils.fixtureSetup(html`
+        <div style="position: relative; width: 100px">
+          <div
+            id="corner"
+            style="position: absolute; top: 0; right: 0; width: 10px; height: 10px"
+          ></div>
+          <div id="scroller" style="overflow: auto; height: 100px">
+            <div id="target" style="margin-left: 200px; width: 40px">Text</div>
+            <div style="height: 300px"></div>
+          </div>
+        </div>
+      `);
+      fixture.querySelector('#scroller').scrollTop = 150;
+
+      const stack = mapToIDs(getElementStack(fixture.querySelector('#target')));
+      assert.includeMembers(stack, ['target', 'scroller', 'corner']);
+    });
+
     it('should return stack of scroll regions', () => {
       fixture.innerHTML = html`
         <main id="1">
