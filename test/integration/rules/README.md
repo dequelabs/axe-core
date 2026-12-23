@@ -70,13 +70,13 @@ pnpm run test:integration:rules-html:lock aria-hidden-focus
 
 It runs the pages and, for every goal, writes the result axe reported as `data-expect` (it replaces `data-expect-not`). A goal that is not reached stays, so `data-expect-not="failed" data-goal="passed"` becomes `data-expect="incomplete" data-goal="passed"`. A goal that is reached is dropped, leaving `data-expect="passed"`. So a change that reaches a goal shows up as a small diff on that element, and a change that moves away from it fails the test.
 
-The script only edits those three attributes and leaves the rest of the file alone; run `pnpm run fmt` afterwards if a line got long. It refuses, and exits 1, when it would hide a problem:
+To find each goal again, the test server marks every `data-goal` element with a `data-lock-at` attribute (its offset in the file) before the browser loads the page, so the result is written on the right element even when a script moved it. The script only edits those three attributes and leaves the rest of the file alone; run `pnpm run fmt` afterwards if a line got long. It refuses, and exits 1, when it would hide a problem:
 
 - the page has errors (a rule that threw, for example), so none of its goals are locked;
 - an element's expectation fails for another reason: a regression is never written down as the new expectation, and neither is a change that doesn't reach the goal (from `failed` to `incomplete` when the goal is `passed`, say);
 - an element whose other expectations (`data-expect-message`, `data-expect-check`) would still fail once it is locked;
 - an element with more than one result;
-- an element it can't find in the source: one a script built, moved or changed, or one whose place a script shifted by adding or removing an element before it;
+- an element that is not in the source (a script built it), or whose `data-expect`, `data-expect-not` or `data-goal` a script changed;
 - an element in a frame page loaded more than once, when the loads give different results;
 - an element that writes `data-expect`, `data-expect-not` or `data-goal` twice.
 

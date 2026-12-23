@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { root, findPages, runPages } = require('./lib/pages');
 const { evaluateReport } = require('./lib/page');
-const { planLock, lockSource } = require('./lib/lock');
+const { markGoals, lockSource, decideLoads } = require('./lib/lock');
 const { formatGoals } = require('./lib/goals');
 
 main().then(
@@ -34,7 +34,7 @@ async function main() {
   ]
     .map(rule => rule.trim())
     .filter(Boolean);
-  const runs = await runPages(findPages(only));
+  const runs = await runPages(findPages(only), { transform: markGoals });
 
   const goals = [];
   const refused = [];
@@ -61,11 +61,19 @@ async function main() {
         `${file}: the page has errors, so none of its ${goalCount} goals are locked: ${page.errors.join('; ')}`
       );
       for (const goal of page.goals) {
-        loadsOf(byFile, goal).hasPageError = true;
+        if (goal.expectation.lockAt !== null) {
+          loadsOf(byFile, goal).hasPageError = true;
+        }
       }
       continue;
     }
     for (const goal of page.goals) {
+      if (goal.expectation.lockAt === null) {
+        refused.push(
+          `${goal.where}: it is not in the page's source (did a script build it?)`
+        );
+        continue;
+      }
       loadsOf(byFile, goal).loads.push(goal);
     }
   }
@@ -74,7 +82,7 @@ async function main() {
   for (const [file, elements] of byFile) {
     const lockable = [];
     for (const element of elements.values()) {
-      const decided = decide(element);
+      const decided = decideLoads(element);
       if (decided.refuse) {
         refused.push(decided.refuse);
       } else if (decided.goal) {
@@ -105,7 +113,7 @@ async function main() {
 }
 
 /**
- * Every load of one goal element, keyed by its file and place in it.
+ * Every load of one goal element, keyed by its file and its offset there.
  *
  * @param {Map<string, Map<string, { loads: Object[], hasPageError: boolean }>>} byFile
  * @param {Object} goal A goal from evaluateReport()
@@ -117,47 +125,10 @@ function loadsOf(byFile, goal) {
     byFile.set(file, new Map());
   }
   const elements = byFile.get(file);
-  const key = JSON.stringify(goal.expectation.domPath);
+  // The element's offset in its source, from the data-lock-at mark
+  const key = goal.expectation.lockAt;
   if (!elements.has(key)) {
     elements.set(key, { loads: [], hasPageError: false });
   }
   return elements.get(key);
-}
-
-/**
- * What to do with one goal element, from all of its loads: lock it when
- * every load agrees, and refuse it when the loads give different results,
- * when any load is refused, or when a page it is on has errors (already
- * reported for that page).
- *
- * @param {{ loads: Object[], hasPageError: boolean }} element
- * @return {{ goal?: Object, refuse?: string }} Neither when there is
- *   nothing to change
- */
-function decide({ loads, hasPageError }) {
-  if (hasPageError || !loads.length) {
-    return {};
-  }
-  const [first] = loads;
-  const actuals = [...new Set(loads.map(load => load.actual ?? 'several'))];
-  if (actuals.length > 1) {
-    return {
-      refuse: `${first.where}: its page is loaded more than once, with different results (${actuals.join(', ')})`
-    };
-  }
-  const plans = loads.map(load => planLock(load.expectation));
-  const refusal = plans.find(plan => plan?.refuse);
-  if (refusal) {
-    return { refuse: `${first.where}: ${refusal.refuse}` };
-  }
-  const plan = plans.find(Boolean);
-  if (!plan) {
-    return {};
-  }
-  if (plans.some(other => JSON.stringify(other) !== JSON.stringify(plan))) {
-    return {
-      refuse: `${first.where}: its page is loaded more than once, and the loads disagree on how to lock it`
-    };
-  }
-  return { goal: { ...first, plan } };
 }

@@ -1,6 +1,5 @@
 const { assert } = require('chai');
-const { JSDOM } = require('jsdom');
-const { planLock, lockSource, findByPath } = require('../lib/lock');
+const { planLock, markGoals, lockSource, decideLoads } = require('../lib/lock');
 
 function expectation(attrs, type, extra = {}) {
   return {
@@ -12,31 +11,31 @@ function expectation(attrs, type, extra = {}) {
   };
 }
 
+const PAGE_START = '<!doctype html>\n<html>\n<head></head>\n<body>\n';
+
 /**
- * A goal as collect() reports it: allAttrs is every attribute the browser
- * saw on the element, attrs the expectation attributes among them.
+ * A goal as collect() reports it: lockAt is the offset of the element's
+ * start tag in the source, found here by a piece of text that starts it.
  */
-function goal(allAttrs, plan, domPath = [0, 1, 0], tag = '<div>') {
-  const attrs = {};
-  for (const [name, value] of Object.entries(allAttrs)) {
-    if (/^data-(expect|goal)/.test(name)) {
-      attrs[name] = value;
-    }
-  }
-  return {
-    where: '#x',
-    plan,
-    expectation: { attrs, allAttrs, domPath: { steps: domPath }, tag }
-  };
+function goal(source, startsWith, attrs, plan) {
+  const at = source.indexOf(startsWith);
+  assert.notEqual(at, -1, `${startsWith} is not in the page`);
+  return { where: '#x', plan, expectation: { attrs, lockAt: String(at) } };
 }
 
 /**
- * Lock goals in a page body; returns the rewritten body.
+ * Lock goals in a page body; each goal is [startsWith, attrs, plan].
  */
 function lockBody(body, goals) {
-  const source = `<!doctype html>\n<html>\n<head></head>\n<body>\n${body}\n</body>\n</html>\n`;
-  const result = lockSource(source, goals);
-  return { ...result, body: result.text.split('\n').slice(4, -3).join('\n') };
+  const source = `${PAGE_START}${body}\n</body>\n</html>\n`;
+  const result = lockSource(
+    source,
+    goals.map(args => goal(source, ...args))
+  );
+  return {
+    ...result,
+    body: result.text.slice(PAGE_START.length, -'\n</body>\n</html>\n'.length)
+  };
 }
 
 describe('html-runner lock', () => {
@@ -155,15 +154,141 @@ describe('html-runner lock', () => {
     });
   });
 
+  describe('decideLoads', () => {
+    // One load of a goal element, as evaluateReport() lists it
+    function load(attrs, type, failureSummary = null) {
+      const loaded = {
+        attrs,
+        results: [{ rule: 'r', type, failureSummary, checks: {} }],
+        lockAt: '10'
+      };
+      return { where: '#g', actual: type, expectation: loaded };
+    }
+    const goalOnly = { 'data-goal': 'passed' };
+
+    it('locks an element every load agrees on, once', () => {
+      const loads = [load(goalOnly, 'failed'), load(goalOnly, 'failed')];
+      assert.deepEqual(decideLoads({ loads, hasPageError: false }), {
+        goal: { ...loads[0], plan: { expect: 'failed', shouldKeepGoal: true } }
+      });
+    });
+
+    it('refuses loads with different results', () => {
+      assert.deepEqual(
+        decideLoads({
+          loads: [load(goalOnly, 'failed'), load(goalOnly, 'passed')],
+          hasPageError: false
+        }),
+        {
+          refuse:
+            '#g: its page is loaded more than once, with different results (failed, passed)'
+        }
+      );
+    });
+
+    it('refuses when any load is refused, not only the first', () => {
+      const attrs = {
+        'data-expect-not': 'incomplete',
+        'data-expect-message': 'disabled',
+        'data-goal': 'passed'
+      };
+      assert.deepEqual(
+        decideLoads({
+          loads: [
+            load(attrs, 'failed', 'Fix: it is not disabled'),
+            load(attrs, 'failed', 'Fix: something else')
+          ],
+          hasPageError: false
+        }),
+        {
+          refuse:
+            '#g: expected the failure summary to include "disabled", got "Fix: something else"'
+        }
+      );
+    });
+
+    it('refuses loads that agree on the result but not on how to lock it', () => {
+      const attrs = {
+        'data-expect-not': 'incomplete',
+        'data-goal': 'passed'
+      };
+      const loads = [load(attrs, 'failed'), load(attrs, 'failed')];
+      // The same element with an expectation a script changed in one load
+      loads[1].expectation.attrs = { ...attrs, 'data-expect': 'failed' };
+      delete loads[1].expectation.attrs['data-expect-not'];
+      assert.deepEqual(decideLoads({ loads, hasPageError: false }), {
+        refuse:
+          '#g: its page is loaded more than once, and the loads disagree on how to lock it'
+      });
+    });
+
+    it('leaves an element alone when a page it is on has errors', () => {
+      assert.deepEqual(
+        decideLoads({ loads: [load(goalOnly, 'failed')], hasPageError: true }),
+        {}
+      );
+    });
+
+    it('changes nothing when every load is already pinned', () => {
+      const attrs = { 'data-expect': 'failed', 'data-goal': 'passed' };
+      assert.deepEqual(
+        decideLoads({
+          loads: [load(attrs, 'failed'), load(attrs, 'failed')],
+          hasPageError: false
+        }),
+        {}
+      );
+    });
+  });
+
+  describe('markGoals', () => {
+    it('marks each goal with the offset of its start tag', () => {
+      const source =
+        '<!doctype html><body><p>a</p><div data-goal="passed">b</div><i data-goal="failed"></i></body>';
+      const marked = markGoals(source);
+      const div = source.indexOf('<div');
+      const i = source.indexOf('<i');
+      assert.equal(
+        marked,
+        source
+          .replace('<div', `<div data-lock-at="${div}"`)
+          .replace('<i ', `<i data-lock-at="${i}" `)
+      );
+    });
+
+    it('marks goals in a declarative shadow root', () => {
+      const source =
+        '<div><template shadowrootmode="open"><b data-goal="passed"></b></template></div>';
+      assert.equal(
+        markGoals(source),
+        source.replace('<b', `<b data-lock-at="${source.indexOf('<b')}"`)
+      );
+    });
+
+    it('counts a byte order mark in the offset', () => {
+      const source =
+        '\uFEFF<!doctype html><body><div data-goal="passed"></div>';
+      // The mark is the offset in the file, byte order mark included
+      assert.equal(source.indexOf('<div'), 22);
+      assert.include(markGoals(source), '<div data-lock-at="22"');
+    });
+
+    it('leaves a page without goals alone', () => {
+      const source = '<!doctype html><body><div data-expect="passed"></div>';
+      assert.equal(markGoals(source), source);
+    });
+  });
+
   describe('lockSource', () => {
     it('adds data-expect before a goal that is not reached', () => {
       const { body, locked, refused } = lockBody(
         '<div id="x" data-goal="passed">a</div>',
         [
-          goal(
-            { id: 'x', 'data-goal': 'passed' },
+          [
+            '<div id="x"',
+            { 'data-goal': 'passed' },
             { expect: 'failed', shouldKeepGoal: true }
-          )
+          ]
         ]
       );
       assert.equal(
@@ -180,10 +305,11 @@ describe('html-runner lock', () => {
       const { body } = lockBody(
         '<div\n  id="x"\n  data-goal="passed"\n>\n  a\n</div>',
         [
-          goal(
-            { id: 'x', 'data-goal': 'passed' },
+          [
+            '<div',
+            { 'data-goal': 'passed' },
             { expect: 'failed', shouldKeepGoal: true }
-          )
+          ]
         ]
       );
       assert.equal(
@@ -196,10 +322,11 @@ describe('html-runner lock', () => {
       const { body, locked } = lockBody(
         '<div id="x" data-goal="passed" class="c">a</div>',
         [
-          goal(
-            { id: 'x', 'data-goal': 'passed', class: 'c' },
+          [
+            '<div',
+            { 'data-goal': 'passed' },
             { expect: 'passed', shouldKeepGoal: false }
-          )
+          ]
         ]
       );
       assert.equal(body, '<div id="x" data-expect="passed" class="c">a</div>');
@@ -210,10 +337,11 @@ describe('html-runner lock', () => {
       const { body } = lockBody(
         "<div\n  id='x'\n  data-expect=incomplete\n  data-goal='passed'\n>a</div>",
         [
-          goal(
-            { id: 'x', 'data-expect': 'incomplete', 'data-goal': 'passed' },
+          [
+            '<div',
+            { 'data-expect': 'incomplete', 'data-goal': 'passed' },
             { expect: 'passed', shouldKeepGoal: false }
-          )
+          ]
         ]
       );
       assert.equal(body, '<div\n  id=\'x\'\n  data-expect="passed"\n>a</div>');
@@ -223,10 +351,11 @@ describe('html-runner lock', () => {
       const { body } = lockBody(
         '<div data-expect-not="failed" data-goal="passed">a</div>',
         [
-          goal(
+          [
+            '<div',
             { 'data-expect-not': 'failed', 'data-goal': 'passed' },
             { expect: 'incomplete', shouldKeepGoal: true }
-          )
+          ]
         ]
       );
       assert.equal(
@@ -239,29 +368,47 @@ describe('html-runner lock', () => {
       const { body } = lockBody(
         '<div data-expect-not="failed" data-goal="passed">a</div>',
         [
-          goal(
+          [
+            '<div',
             { 'data-expect-not': 'failed', 'data-goal': 'passed' },
             { expect: 'passed', shouldKeepGoal: false }
-          )
+          ]
         ]
       );
       assert.equal(body, '<div data-expect="passed">a</div>');
+    });
+
+    it('edits the marked element, not a look-alike', () => {
+      const { body } = lockBody(
+        '<div data-goal="passed">a</div>\n<div data-goal="passed">b</div>',
+        [
+          [
+            '<div data-goal="passed">b',
+            { 'data-goal': 'passed' },
+            { expect: 'failed', shouldKeepGoal: true }
+          ]
+        ]
+      );
+      assert.equal(
+        body,
+        '<div data-goal="passed">a</div>\n<div data-expect="failed" data-goal="passed">b</div>'
+      );
     });
 
     it('locks several goals in one page', () => {
       const { body } = lockBody(
         '<div data-goal="passed">a</div>\n<div data-goal="failed">b</div>',
         [
-          goal(
+          [
+            '<div data-goal="passed"',
             { 'data-goal': 'passed' },
-            { expect: 'failed', shouldKeepGoal: true },
-            [0, 1, 0]
-          ),
-          goal(
+            { expect: 'failed', shouldKeepGoal: true }
+          ],
+          [
+            '<div data-goal="failed"',
             { 'data-goal': 'failed' },
-            { expect: 'failed', shouldKeepGoal: false },
-            [0, 1, 1]
-          )
+            { expect: 'failed', shouldKeepGoal: false }
+          ]
         ]
       );
       assert.equal(
@@ -272,13 +419,13 @@ describe('html-runner lock', () => {
 
     it('finds an element in a declarative shadow root', () => {
       const { body, refused } = lockBody(
-        '<div>\n  <span></span>\n  <template shadowrootmode="open">\n    <p></p>\n    <div data-goal="passed">a</div>\n  </template>\n</div>',
+        '<div>\n  <template shadowrootmode="open">\n    <div data-goal="passed">a</div>\n  </template>\n</div>',
         [
-          goal(
+          [
+            '<div data-goal',
             { 'data-goal': 'passed' },
-            { expect: 'failed', shouldKeepGoal: true },
-            [0, 1, 0, 'shadow', 1]
-          )
+            { expect: 'failed', shouldKeepGoal: true }
+          ]
         ]
       );
       assert.deepEqual(refused, []);
@@ -288,180 +435,121 @@ describe('html-runner lock', () => {
       );
     });
 
-    it('maps offsets past the axe script the server adds', () => {
-      // No <head>: the axe script goes after <html>, before the element
-      const source =
-        '<html><body><div data-goal="passed">a</div></body></html>';
-      const { text } = lockSource(source, [
-        goal(
-          { 'data-goal': 'passed' },
-          { expect: 'failed', shouldKeepGoal: true }
-        )
-      ]);
-      assert.equal(
-        text,
-        '<html><body><div data-expect="failed" data-goal="passed">a</div></body></html>'
-      );
-    });
-
     it('keeps a byte order mark and the offsets after it', () => {
       const source =
-        '\uFEFF<!doctype html><html><head><title>t</title></head><body><div data-goal="passed">a</div></body></html>';
+        '\uFEFF<!doctype html><html><head></head><body><div data-goal="passed">a</div></body></html>';
       const { text, refused } = lockSource(source, [
         goal(
+          source,
+          '<div',
           { 'data-goal': 'passed' },
-          { expect: 'failed', shouldKeepGoal: true }
+          {
+            expect: 'failed',
+            shouldKeepGoal: true
+          }
         )
       ]);
       assert.deepEqual(refused, []);
       assert.equal(
         text,
-        '\uFEFF<!doctype html><html><head><title>t</title></head><body><div data-expect="failed" data-goal="passed">a</div></body></html>'
+        source.replace('<div data-goal', '<div data-expect="failed" data-goal')
       );
     });
 
-    it('refuses an element that is not where the browser saw it', () => {
+    it('refuses a mark that is no longer an element with a goal', () => {
       const { text, locked, refused } = lockBody(
-        '<div id="x" data-goal="passed">a</div>',
+        '<p>a</p><div data-goal="passed">b</div>',
         [
-          goal(
-            { id: 'x', 'data-goal': 'passed' },
-            { expect: 'failed', shouldKeepGoal: true },
-            [0, 1, 1]
-          )
-        ]
-      );
-      assert.include(text, '<div id="x" data-goal="passed">a</div>');
-      assert.deepEqual(locked, []);
-      assert.deepEqual(refused, [
-        "#x: not at the same place in the source, so it can't be found in the source (did a script build or move it?)"
-      ]);
-    });
-
-    it('refuses a look-alike: same tag and goal, another attribute differs', () => {
-      // A script removed #first, so the browser's #second is at #first's place
-      const { text, refused } = lockBody(
-        '<div id="first" data-goal="passed">a</div><div id="second" data-goal="passed">b</div>',
-        [
-          goal(
-            { id: 'second', 'data-goal': 'passed' },
-            { expect: 'failed', shouldKeepGoal: true },
-            [0, 1, 0]
-          )
+          [
+            '<p>',
+            { 'data-goal': 'passed' },
+            { expect: 'failed', shouldKeepGoal: true }
+          ]
         ]
       );
       assert.notInclude(text, 'data-expect');
-      assert.match(
-        refused[0],
-        /^#x: its id attribute differs between the source and the browser/
-      );
-    });
-
-    it('refuses an attribute the source does not have', () => {
-      const { refused } = lockBody('<div data-goal="passed">a</div>', [
-        goal(
-          { 'data-goal': 'passed', 'aria-hidden': 'true' },
-          { expect: 'failed', shouldKeepGoal: true }
-        )
+      assert.deepEqual(locked, []);
+      assert.deepEqual(refused, [
+        '#x: its place in the source changed since the run'
       ]);
-      assert.match(refused[0], /^#x: its aria-hidden attribute differs/);
-    });
-
-    it('refuses an element whose tag differs', () => {
-      const { refused } = lockBody('<p data-goal="passed">a</p>', [
-        goal(
-          { 'data-goal': 'passed' },
-          { expect: 'failed', shouldKeepGoal: true }
-        )
-      ]);
-      assert.match(
-        refused[0],
-        /^#x: <p> in the source is <div> in the browser/
-      );
-    });
-
-    it('throws rather than apply the same element twice', () => {
-      const twice = goal(
-        { 'data-goal': 'passed' },
-        { expect: 'passed', shouldKeepGoal: false }
-      );
-      assert.throws(
-        () => lockBody('<div data-goal="passed">a</div>', [twice, twice]),
-        /overlapping edits/
-      );
-    });
-    it('refuses when a script added an element before it', () => {
-      // The browser saw a <p> first in <body>; the source has none, so the
-      // same index would land on the look-alike in the next test
-      const look = { 'aria-hidden': 'true', 'data-goal': 'passed' };
-      const { text, refused } = lockBody(
-        '<div aria-hidden="true" data-goal="passed">a</div><div aria-hidden="true" data-goal="passed">b</div>',
+      const { refused: nowhere } = lockSource(
+        '<div data-goal="passed"></div>',
         [
           {
-            ...goal(look, { expect: 'failed', shouldKeepGoal: true }),
-            expectation: {
-              attrs: { 'data-goal': 'passed' },
-              allAttrs: look,
-              tag: '<div>',
-              domPath: {
-                steps: [0, 1, 1],
-                siblings: [['html'], ['head', 'body'], ['p', 'div', 'div']]
-              }
-            }
+            where: '#x',
+            plan: { expect: 'failed', shouldKeepGoal: true },
+            expectation: { attrs: { 'data-goal': 'passed' }, lockAt: '999' }
           }
         ]
       );
-      assert.notInclude(text, 'data-expect');
-      assert.match(
-        refused[0],
-        /^#x: the elements around it differ between the source and the browser \(div div vs p div div\)/
-      );
+      assert.deepEqual(nowhere, [
+        '#x: its place in the source changed since the run'
+      ]);
+    });
+
+    it('refuses an element whose expectation differs from the browser', () => {
+      const { refused } = lockBody('<div data-goal="passed">a</div>', [
+        [
+          '<div',
+          { 'data-goal': 'failed' },
+          { expect: 'failed', shouldKeepGoal: false }
+        ]
+      ]);
+      assert.deepEqual(refused, [
+        "#x: its data-goal in the source differs from the browser's (did a script change it?)"
+      ]);
     });
 
     it('refuses an attribute it edits written twice on the element', () => {
-      const { text, refused } = lockBody(
-        '<div data-goal="passed" data-goal="failed">a</div>',
-        [
-          goal(
+      for (const tag of [
+        '<div data-goal="passed" data-goal="failed">',
+        '<div data-goal="passed"data-goal="failed">',
+        '<div data-goal=passed DATA-GOAL=failed>'
+      ]) {
+        const { text, refused } = lockBody(`${tag}a</div>`, [
+          [
+            '<div',
             { 'data-goal': 'passed' },
             { expect: 'passed', shouldKeepGoal: false }
-          )
+          ]
+        ]);
+        assert.notInclude(text, 'data-expect', tag);
+        assert.deepEqual(
+          refused,
+          ['#x: data-goal is written twice on it'],
+          tag
+        );
+      }
+    });
+
+    it('does not read an attribute name inside a value as a repeat', () => {
+      const { refused } = lockBody(
+        '<div title="drop data-goal= once locked" data-goal="passed">a</div>',
+        [
+          [
+            '<div',
+            { 'data-goal': 'passed' },
+            { expect: 'passed', shouldKeepGoal: false }
+          ]
         ]
       );
-      assert.notInclude(text, 'data-expect');
-      assert.deepEqual(refused, ['#x: data-goal is written twice on it']);
+      assert.deepEqual(refused, []);
     });
-  });
 
-  describe('findByPath', () => {
-    it("skips the shadow root template when counting a host's children", () => {
-      const { document } = new JSDOM(
-        '<div><template shadowrootmode="open"><i></i></template><b></b></div>'
-      ).window;
-      assert.equal(
-        findByPath(document, { steps: [0, 1, 0, 0] }).el.localName,
-        'b'
+    it('throws rather than apply the same element twice', () => {
+      const source = '<div data-goal="passed">a</div>';
+      const twice = goal(
+        source,
+        '<div',
+        { 'data-goal': 'passed' },
+        {
+          expect: 'passed',
+          shouldKeepGoal: false
+        }
       );
-      assert.equal(
-        findByPath(document, { steps: [0, 1, 0, 'shadow', 0] }).el.localName,
-        'i'
-      );
-    });
-
-    it('returns null for a step that does not exist', () => {
-      const { document } = new JSDOM('<div></div>').window;
-      assert.isNull(findByPath(document, { steps: [0, 1, 0, 'shadow', 0] }).el);
-      assert.isNull(findByPath(document, { steps: [0, 1, 5] }).el);
-      assert.isNull(findByPath(document, null).el);
-    });
-
-    it('treats only an open or closed shadowrootmode as a shadow root', () => {
-      const { document } = new JSDOM(
-        '<div><template shadowrootmode="bogus"></template><b></b></div>'
-      ).window;
-      assert.equal(
-        findByPath(document, { steps: [0, 1, 0, 1] }).el.localName,
-        'b'
+      assert.throws(
+        () => lockSource(source, [twice, twice]),
+        /overlapping edits/
       );
     });
   });

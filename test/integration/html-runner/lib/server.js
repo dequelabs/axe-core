@@ -11,9 +11,12 @@ const AXE_TAG = '<script src="/axe.js"></script>';
  * of its frames can run axe without loading it themselves.
  *
  * @param {string} root Repository root
+ * @param {Object} [options]
+ * @param {Function} [options.transform] Applied to each such page's source
+ *   before axe is added (the lock script marks its goals with it)
  * @return {Promise<{ origin: string, close: Function }>}
  */
-function startServer(root) {
+function startServer(root, { transform } = {}) {
   const server = http.createServer((req, res) => {
     let pathname;
     try {
@@ -28,7 +31,8 @@ function startServer(root) {
       const file = path.join(root, pathname);
       if (file.startsWith(root + path.sep) && fs.existsSync(file)) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(injectAxe(fs.readFileSync(file, 'utf8')));
+        const source = fs.readFileSync(file, 'utf8');
+        res.end(injectAxe(transform ? transform(source) : source));
         return;
       }
     }
@@ -54,19 +58,8 @@ function startServer(root) {
  * @return {string}
  */
 function injectAxe(html) {
-  const at = axeInsertAt(html);
-  return at === -1 ? html : html.slice(0, at) + AXE_TAG + html.slice(at);
-}
-
-/**
- * Where injectAxe() puts the axe script.
- *
- * @param {string} html
- * @return {number} An offset into html, or -1 when the page loads axe itself
- */
-function axeInsertAt(html) {
   if (/<script[^>]+src=["']\/axe\.js["']/i.test(html)) {
-    return -1;
+    return html;
   }
   for (const pattern of [
     /<head(\s[^>]*)?>/i,
@@ -75,10 +68,11 @@ function axeInsertAt(html) {
   ]) {
     const match = pattern.exec(html);
     if (match) {
-      return match.index + match[0].length;
+      const end = match.index + match[0].length;
+      return html.slice(0, end) + AXE_TAG + html.slice(end);
     }
   }
-  return 0;
+  return AXE_TAG + html;
 }
 
-module.exports = { startServer, injectAxe, axeInsertAt, AXE_TAG };
+module.exports = { startServer, injectAxe };

@@ -170,40 +170,23 @@ function collect(opts, done) {
     return null;
   }
 
-  function attrsOf(el) {
-    const all = {};
-    for (const attr of el.attributes) {
-      all[attr.name] = attr.value;
-    }
-    return all;
-  }
-
-  // Where an element sits in its document, for the lock script to find it in
-  // the source: at each level, the index among its parent's element children
-  // (or "shadow" for a step from a host into its shadow root), and those
-  // children as tag#id, so a page whose script added, removed or moved an
-  // element on the way is not mistaken for its source
+  // Where an element sits in its document: the index among its parent's
+  // element children at each level, with "shadow" for a step from a host
+  // into its shadow root. A frame page loaded twice gives the same path, so
+  // the goals report counts its goals once.
   function domPathOf(el) {
     const steps = [];
-    const siblings = [];
     for (let node = el; ;) {
       const parent = node.parentNode;
       if (!parent) {
         return null;
       }
       steps.push(Array.prototype.indexOf.call(parent.children, node));
-      siblings.push(
-        Array.prototype.map.call(
-          parent.children,
-          child => child.localName + (child.id ? '#' + child.id : '')
-        )
-      );
       if (parent.nodeType === 9) {
-        return { steps: steps.reverse(), siblings: siblings.reverse() };
+        return steps.reverse();
       }
       if (parent.nodeType === 11 && parent.host) {
         steps.push('shadow');
-        siblings.push(null);
         node = parent.host;
       } else if (parent.nodeType === 1) {
         node = parent;
@@ -366,9 +349,9 @@ function collect(opts, done) {
           attrs,
           results: (found.get(el) || []).filter(r => r.rule === rule),
           domPath: el.hasAttribute('data-goal') ? domPathOf(el) : null,
-          // Every attribute, for the lock script to tell this element from a
-          // look-alike in the source
-          allAttrs: el.hasAttribute('data-goal') ? attrsOf(el) : null,
+          // The lock script marks each goal in the source with
+          // data-lock-at, its offset there, to find it again
+          lockAt: el.getAttribute('data-lock-at'),
           ...where(el)
         };
       });

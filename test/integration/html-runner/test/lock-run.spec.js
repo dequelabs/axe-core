@@ -92,14 +92,12 @@ const ruleError = `<!doctype html>
 </html>
 `;
 
-// A script adds an element before the tests, so each goal's place in the
-// browser is one further on than in the source, where a look-alike sits
-const shifted = `<!doctype html>
+// A script adds an element before the tests, one after them, and swaps
+// the two tests, whose goal elements look alike: each result must still be
+// written on its own element
+const moved = `<!doctype html>
 <html lang="en">
   <body>
-    <script>
-      document.body.prepend(document.createElement('p'));
-    </script>
     <div data-test="first look-alike">
       <div aria-hidden="true" data-expect-not="incomplete" data-goal="passed">
         <button>Focusable</button>
@@ -110,6 +108,13 @@ const shifted = `<!doctype html>
         Text
       </div>
     </div>
+    <script>
+      document.body.prepend(document.createElement('p'));
+      document.body.append(document.createElement('div'));
+      document.body.append(
+        document.querySelector('[data-test="first look-alike"]')
+      );
+    </script>
   </body>
 </html>
 `;
@@ -202,7 +207,7 @@ describe('html-runner lock.js', function () {
     'aria-hidden-focus/two-frames.test.html': twoFrames,
     'aria-hidden-focus/frames/goal.html': framePage,
     'aria-hidden-focus/rule-error.test.html': ruleError,
-    'aria-hidden-focus/shifted.test.html': shifted,
+    'aria-hidden-focus/moved.test.html': moved,
     'aria-hidden-focus/disagree.test.html': disagree,
     'aria-hidden-focus/frames/disagree.html': disagreeFrame,
     'not-a-rule/unknown.test.html': unknownRule
@@ -223,7 +228,7 @@ describe('html-runner lock.js', function () {
       'lock.test.html',
       'frames/goal.html',
       'rule-error.test.html',
-      'shifted.test.html',
+      'moved.test.html',
       'frames/disagree.html'
     ]) {
       after1[file] = pages.read(`aria-hidden-focus/${file}`);
@@ -281,18 +286,19 @@ describe('html-runner lock.js', function () {
     );
   });
 
-  it('refuses goals a script moved, instead of editing a look-alike', () => {
-    assert.equal(after1['shifted.test.html'], shifted);
-    const lines = first.stdout
-      .split('\n')
-      .filter(line => line.includes('shifted.test.html'));
-    assert.lengthOf(lines, 2);
-    for (const line of lines) {
-      assert.include(
-        line,
-        'the elements around it differ between the source and the browser (script div div vs p script div div)'
-      );
-    }
+  it('locks each element a script moved, not a look-alike', () => {
+    assert.equal(
+      after1['moved.test.html'],
+      moved
+        .replace(
+          '<div aria-hidden="true" data-expect-not="incomplete" data-goal="passed">\n        <button>',
+          '<div aria-hidden="true" data-expect="failed" data-goal="passed">\n        <button>'
+        )
+        .replace(
+          '<div aria-hidden="true" data-expect-not="incomplete" data-goal="passed">\n        Text',
+          '<div aria-hidden="true" data-expect="passed">\n        Text'
+        )
+    );
   });
 
   it('refuses an element whose loads give different results', () => {
@@ -321,12 +327,12 @@ describe('html-runner lock.js', function () {
     );
     assert.match(
       first.stdout,
-      /#scripted \(.*\): the elements around it differ between the source and the browser \( vs div#scripted\), so it can't be found in the source \(did a script build or move it\?\)/
+      /#scripted \(.*\): it is not in the page's source \(did a script build it\?\)/
     );
     assert.include(first.stdout, 'axe has no rule "not-a-rule"');
     assert.notInclude(first.stdout, '#pinned');
-    assert.match(first.stdout, /^locked: 3$/m);
-    assert.match(first.stdout, /^not locked: 7$/m);
+    assert.match(first.stdout, /^locked: 5$/m);
+    assert.match(first.stdout, /^not locked: 5$/m);
   });
 
   it('changes nothing the second time', () => {

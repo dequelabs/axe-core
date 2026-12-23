@@ -1,8 +1,8 @@
 const { JSDOM } = require('jsdom');
-const { axeInsertAt, AXE_TAG } = require('./server');
 const { checkExpectation, actualResult } = require('./check');
 
 const LOCK_ATTRS = ['data-expect', 'data-expect-not', 'data-goal'];
+const LOCK_AT = 'data-lock-at';
 const BOM = '\uFEFF';
 
 /**
@@ -50,11 +50,68 @@ function planLock(expectation) {
 }
 
 /**
- * Rewrite the goals in one page's source. Each goal is found again in the
- * source by its domPath, as the browser saw the page (with the axe script
- * the test server adds), and only its data-expect, data-expect-not and
- * data-goal attributes are edited, so the rest of the file is kept byte for
- * byte.
+ * Mark every data-goal element in a page's source with data-lock-at, its
+ * offset in the source, so the lock script can find the element the browser
+ * reports on again, wherever the page's scripts moved it. The test server
+ * applies this to each page before the browser loads it.
+ *
+ * @param {string} source The page as it is on disk
+ * @return {string} The page with the marks added
+ */
+function markGoals(source) {
+  const inserts = [];
+  for (const { el, at } of sourceElements(source)) {
+    if (el.hasAttribute('data-goal')) {
+      const tagEnd = at + /^<[^\s/>]+/.exec(source.slice(at))[0].length;
+      inserts.push({ offset: tagEnd, text: ` ${LOCK_AT}="${at}"` });
+    }
+  }
+  let text = source;
+  for (const insert of inserts.sort((a, b) => b.offset - a.offset)) {
+    text =
+      text.slice(0, insert.offset) + insert.text + text.slice(insert.offset);
+  }
+  return text;
+}
+
+/**
+ * Every element in a page's source with the offset of its start tag,
+ * including those in <template> content (declarative shadow roots).
+ *
+ * @param {string} source
+ * @return {Array<{ el: Element, at: number, dom: JSDOM, bomLength: number }>}
+ */
+function sourceElements(source) {
+  // Browsers drop a byte order mark; the parser here would read it as text
+  const bomLength = source.startsWith(BOM) ? BOM.length : 0;
+  const dom = new JSDOM(source.slice(bomLength), {
+    includeNodeLocations: true
+  });
+  const found = [];
+  const walk = parent => {
+    for (const el of parent.children) {
+      const location = dom.nodeLocation(el);
+      // Elements the parser adds (an implied <tbody>, say) have no location
+      if (location) {
+        found.push({
+          el,
+          at: bomLength + location.startOffset,
+          dom,
+          bomLength
+        });
+      }
+      walk(el.localName === 'template' ? el.content : el);
+    }
+  };
+  walk(dom.window.document);
+  return found;
+}
+
+/**
+ * Rewrite the goals in one page's source. Each goal is the element whose
+ * data-lock-at mark (from markGoals()) the browser reported, and only its
+ * data-expect, data-expect-not and data-goal attributes are edited, so the
+ * rest of the file is kept byte for byte.
  *
  * @param {string} source The page as it is on disk
  * @param {Array<{ where: string, plan: Object, expectation: Object }>} goals
@@ -62,46 +119,31 @@ function planLock(expectation) {
  * @return {{ text: string, locked: string[], refused: string[] }}
  */
 function lockSource(source, goals) {
-  // Browsers drop a byte order mark; the parser here would read it as text
-  const bomLength = source.startsWith(BOM) ? BOM.length : 0;
-  const page = source.slice(bomLength);
-  const insertAt = axeInsertAt(page);
-  const served =
-    insertAt === -1
-      ? page
-      : page.slice(0, insertAt) + AXE_TAG + page.slice(insertAt);
-  const toSource = offset =>
-    bomLength +
-    (insertAt !== -1 && offset >= insertAt ? offset - AXE_TAG.length : offset);
-  const dom = new JSDOM(served, { includeNodeLocations: true });
+  const byOffset = new Map();
+  for (const found of sourceElements(source)) {
+    byOffset.set(String(found.at), found);
+  }
 
   const edits = [];
   const locked = [];
   const refused = [];
   for (const { where, plan, expectation } of goals) {
-    const { el, problem } = findByPath(
-      dom.window.document,
-      expectation.domPath
-    );
-    const mismatch = problem || describeMismatch(el, expectation);
-    if (mismatch) {
-      refused.push(
-        `${where}: ${mismatch}, so it can't be found in the source (did a script build or move it?)`
-      );
-      continue;
-    }
-    const repeated = repeatedAttribute(served, dom.nodeLocation(el).startTag);
-    if (repeated) {
-      refused.push(`${where}: ${repeated}`);
+    const found = byOffset.get(expectation.lockAt);
+    const problem = found
+      ? describeMismatch(found.el, expectation) ||
+        repeatedAttribute(source, found)
+      : 'its place in the source changed since the run';
+    if (problem) {
+      refused.push(`${where}: ${problem}`);
       continue;
     }
     const spans = {};
     for (const name of LOCK_ATTRS) {
-      const span = dom.nodeLocation(el).attrs[name];
+      const span = found.dom.nodeLocation(found.el).attrs[name];
       if (span) {
         spans[name] = {
-          start: toSource(span.startOffset),
-          end: toSource(span.endOffset)
+          start: found.bomLength + span.startOffset,
+          end: found.bomLength + span.endOffset
         };
       }
     }
@@ -186,91 +228,21 @@ function withSpaceBefore(source, start) {
 }
 
 /**
- * Follow a domPath from collect() in a parsed (not rendered) page, where a
- * declarative shadow root is still a <template shadowrootmode> in its host.
- * At each level the children must be the ones the browser saw (by tag and
- * id), so an element a script added, removed or moved on the way is caught
- * instead of shifting the path onto another element.
- *
- * @param {Document} doc
- * @param {{ steps: Array<number|string>, siblings?: Array<string[]|null> }|null} domPath
- * @return {{ el: Element|null, problem: string|null }}
- */
-function findByPath(doc, domPath) {
-  if (!domPath) {
-    return { el: null, problem: 'not at the same place in the source' };
-  }
-  let node = doc;
-  for (const [level, step] of domPath.steps.entries()) {
-    const shadowTemplate = node.children
-      ? [...node.children].find(isShadowTemplate)
-      : null;
-    if (step === 'shadow') {
-      node = shadowTemplate ? shadowTemplate.content : null;
-    } else {
-      const children = [...node.children].filter(el => el !== shadowTemplate);
-      const expected = domPath.siblings?.[level];
-      if (expected && !sameList(children.map(signature), expected)) {
-        return {
-          el: null,
-          problem: `the elements around it differ between the source and the browser (${children.map(signature).join(' ')} vs ${expected.join(' ')})`
-        };
-      }
-      node = children[step];
-    }
-    if (!node) {
-      return { el: null, problem: 'not at the same place in the source' };
-    }
-  }
-  return { el: node, problem: null };
-}
-
-function signature(el) {
-  return el.localName + (el.id ? '#' + el.id : '');
-}
-
-function sameList(a, b) {
-  return a.length === b.length && a.every((item, i) => item === b[i]);
-}
-
-/**
- * Whether an element is a declarative shadow root, which the browser turns
- * into its host's shadow root instead of a child.
+ * Whether the marked source element still has the attributes the browser
+ * reported: a page edited between the run and the lock no longer matches,
+ * and neither does an element whose expectation a script changed.
  *
  * @param {Element} el
- * @return {boolean}
- */
-function isShadowTemplate(el) {
-  return (
-    el.localName === 'template' &&
-    /^(open|closed)$/i.test(el.getAttribute('shadowrootmode') || '')
-  );
-}
-
-/**
- * Whether the source element is the one the browser reported: the same tag
- * with exactly the same attributes.
- *
- * @param {Element|null} el The element at the goal's domPath in the source
- * @param {{ tag: string, allAttrs: Object<string, string> }} expectation
- * @return {string|null} What differs, or null when it is the same element
+ * @param {{ attrs: Object<string, string> }} expectation
+ * @return {string|null} What differs, or null
  */
 function describeMismatch(el, expectation) {
-  const tag = expectation.tag.slice(1).split(/[\s>]/)[0];
-  if (el.localName !== tag) {
-    return `<${el.localName}> in the source is <${tag}> in the browser`;
+  if (!el.hasAttribute('data-goal')) {
+    return 'its place in the source changed since the run';
   }
-  const inSource = {};
-  for (const attr of el.attributes) {
-    inSource[attr.name] = attr.value;
-  }
-  const names = new Set([
-    ...Object.keys(inSource),
-    ...Object.keys(expectation.allAttrs)
-  ]);
-  for (const name of names) {
-    if (inSource[name] !== expectation.allAttrs[name]) {
-      return `its ${name} attribute differs between the source and the browser`;
+  for (const name of LOCK_ATTRS) {
+    if (el.getAttribute(name) !== (expectation.attrs[name] ?? null)) {
+      return `its ${name} in the source differs from the browser's (did a script change it?)`;
     }
   }
   return null;
@@ -280,19 +252,65 @@ function describeMismatch(el, expectation) {
  * An attribute the lock edits, written twice in one start tag: the parser
  * keeps the first, and an edit to it would leave the second in the file.
  *
- * @param {string} html The page the locations are in
- * @param {{ startOffset: number, endOffset: number }} startTag
+ * @param {string} source
+ * @param {{ el: Element, dom: JSDOM, bomLength: number }} found
  * @return {string|null}
  */
-function repeatedAttribute(html, startTag) {
-  const text = html.slice(startTag.startOffset, startTag.endOffset);
+function repeatedAttribute(source, { el, dom, bomLength }) {
+  const { startOffset, endOffset } = dom.nodeLocation(el).startTag;
+  const tag = source.slice(bomLength + startOffset, bomLength + endOffset);
+  // Attribute names, after the tag name, skipping quoted and bare values
+  const attribute =
+    /([^\s"'>/=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+  attribute.lastIndex = /^<[^\s/>]+/.exec(tag)[0].length;
+  const names = [];
+  for (let match = attribute.exec(tag); match; match = attribute.exec(tag)) {
+    names.push(match[1].toLowerCase());
+  }
   for (const name of LOCK_ATTRS) {
-    const pattern = new RegExp(`\\s${name}(?=[\\s=/>]|$)`, 'gi');
-    if ((text.match(pattern) || []).length > 1) {
+    if (names.filter(found => found === name).length > 1) {
       return `${name} is written twice on it`;
     }
   }
   return null;
 }
 
-module.exports = { planLock, lockSource, findByPath };
+/**
+ * What to do with one goal element, from all of its loads: lock it when
+ * every load agrees, and refuse it when the loads give different results,
+ * when any load is refused, or when a page it is on has errors (already
+ * reported for that page).
+ *
+ * @param {{ loads: Object[], hasPageError: boolean }} element
+ * @return {{ goal?: Object, refuse?: string }} Neither when there is
+ *   nothing to change
+ */
+function decideLoads({ loads, hasPageError }) {
+  if (hasPageError || !loads.length) {
+    return {};
+  }
+  const [first] = loads;
+  const actuals = [...new Set(loads.map(load => load.actual ?? 'several'))];
+  if (actuals.length > 1) {
+    return {
+      refuse: `${first.where}: its page is loaded more than once, with different results (${actuals.join(', ')})`
+    };
+  }
+  const plans = loads.map(load => planLock(load.expectation));
+  const refusal = plans.find(plan => plan?.refuse);
+  if (refusal) {
+    return { refuse: `${first.where}: ${refusal.refuse}` };
+  }
+  const plan = plans.find(Boolean);
+  if (!plan) {
+    return {};
+  }
+  if (plans.some(other => JSON.stringify(other) !== JSON.stringify(plan))) {
+    return {
+      refuse: `${first.where}: its page is loaded more than once, and the loads disagree on how to lock it`
+    };
+  }
+  return { goal: { ...first, plan } };
+}
+
+module.exports = { planLock, markGoals, lockSource, decideLoads };

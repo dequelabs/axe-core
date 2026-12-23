@@ -41,13 +41,14 @@ function findPages(only) {
  * Load each page in a browser and collect what axe reported on it.
  *
  * @param {Array<{ file: string, rule: string }>} pages From findPages()
+ * @param {Object} [serverOptions] For startServer()
  * @return {Promise<Array<{ file: string, rule: string, report: Object }>>}
  */
-async function runPages(pages) {
+async function runPages(pages, serverOptions) {
   if (!fs.existsSync(path.join(root, 'axe.js'))) {
     throw new Error('axe.js is missing: run `pnpm run build` first');
   }
-  const server = await startServer(root);
+  const server = await startServer(root, serverOptions);
   const runs = [];
   try {
     const driver = await buildDriver();
