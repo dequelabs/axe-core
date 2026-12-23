@@ -7,9 +7,10 @@
  *
  *   pnpm run test:integration:rules-html:lock [rule ...]
  *
- * Exits 1 when a goal could not be locked: its expectation fails for another
- * reason (a regression is never written down as the new expectation), or it
- * can't be found in the source.
+ * Rules can also be named in HTML_TEST_RULES, as for the test run. Exits 1
+ * when a goal could not be locked: the page has errors, its expectation
+ * fails for another reason (a regression is never written down as the new
+ * expectation), or it can't be found in the source.
  */
 const fs = require('fs');
 const path = require('path');
@@ -27,21 +28,37 @@ main().then(
 );
 
 async function main() {
-  const only = process.argv.slice(2);
+  const only = [
+    ...process.argv.slice(2),
+    ...(process.env.HTML_TEST_RULES || '').split(',')
+  ]
+    .map(rule => rule.trim())
+    .filter(Boolean);
   const runs = await runPages(findPages(only));
 
   const goals = [];
   const refused = [];
+  // file -> (element key -> goal with its plan)
   const byFile = new Map();
   for (const { file, report } of runs) {
-    if (report.fatal || report.skipped) {
-      if (report.fatal) {
-        refused.push(`${file}: ${report.fatal}`);
-      }
+    if (report.skipped) {
       continue;
     }
-    for (const goal of evaluateReport(report, root).goals) {
-      goals.push(goal);
+    if (report.fatal) {
+      refused.push(`${file}: ${report.fatal}`);
+      continue;
+    }
+    const page = evaluateReport(report, root);
+    goals.push(...page.goals);
+    if (page.errors.length && page.goals.length) {
+      // A rule that threw or a target that did not resolve leaves results
+      // out, and those are not results to pin
+      refused.push(
+        `${file}: the page has errors, so none of its ${page.goals.length} goals are locked: ${page.errors.join('; ')}`
+      );
+      continue;
+    }
+    for (const goal of page.goals) {
       const plan = planLock(goal.expectation);
       if (!plan) {
         continue;
@@ -50,21 +67,14 @@ async function main() {
         refused.push(`${goal.where}: ${plan.refuse}`);
         continue;
       }
-      const source = sourceFile(goal.expectation.path);
-      if (!source) {
-        refused.push(`${goal.where}: its page is not a file (srcdoc?)`);
-        continue;
-      }
-      if (!byFile.has(source)) {
-        byFile.set(source, []);
-      }
-      byFile.get(source).push({ ...goal, plan });
+      addGoal(byFile, { ...goal, plan }, refused);
     }
   }
 
   const locked = [];
   for (const [file, fileGoals] of byFile) {
-    const result = lockSource(fs.readFileSync(file, 'utf8'), fileGoals);
+    const lockable = [...fileGoals.values()].filter(Boolean);
+    const result = lockSource(fs.readFileSync(file, 'utf8'), lockable);
     if (result.locked.length) {
       fs.writeFileSync(file, result.text);
     }
@@ -74,7 +84,7 @@ async function main() {
 
   const lines = [];
   if (goals.length) {
-    lines.push(...formatGoals(goals).slice(0, 1));
+    lines.push(formatGoals(goals)[0]);
   }
   lines.push(`locked: ${locked.length}`, ...locked.map(line => `  ${line}`));
   if (refused.length) {
@@ -88,20 +98,30 @@ async function main() {
 }
 
 /**
- * The file a page was served from.
+ * Queue a goal for its source file. A frame page loaded more than once
+ * reports the same element each time: it is locked once, and refused when
+ * the runs disagree on its result.
  *
- * @param {string|null} urlPath The page's location.pathname
- * @return {string|null} null for a page that is not a file (srcdoc)
+ * @param {Map<string, Map<string, Object|null>>} byFile
+ * @param {Object} goal A goal from evaluateReport() with its plan
+ * @param {string[]} refused
  */
-function sourceFile(urlPath) {
-  if (!urlPath?.startsWith('/')) {
-    return null;
+function addGoal(byFile, goal, refused) {
+  const file = path.join(root, decodeURIComponent(goal.expectation.path));
+  if (!byFile.has(file)) {
+    byFile.set(file, new Map());
   }
-  let file;
-  try {
-    file = path.join(root, decodeURIComponent(urlPath));
-  } catch {
-    return null;
+  const fileGoals = byFile.get(file);
+  const key = JSON.stringify(goal.expectation.domPath);
+  if (!fileGoals.has(key)) {
+    fileGoals.set(key, goal);
+    return;
   }
-  return fs.existsSync(file) ? file : null;
+  const first = fileGoals.get(key);
+  if (first && first.plan.expect !== goal.plan.expect) {
+    refused.push(
+      `${goal.where}: its page is loaded more than once with different results (${first.plan.expect}, ${goal.plan.expect})`
+    );
+    fileGoals.set(key, null);
+  }
 }

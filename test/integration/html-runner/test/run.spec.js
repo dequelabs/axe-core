@@ -122,19 +122,21 @@ describe('html-runner run.js', function () {
     const report = lines.slice(
       lines.findIndex(line => line.startsWith('goals reached: '))
     );
-    assert.match(report[0], /^goals reached: \d+ of \d+$/);
+    // 4 goals on the goals page and 2 on the passing page; the goal in a
+    // skipped test is not counted
+    assert.equal(report[0], 'goals reached: 2 of 6');
     for (const line of [
       `  not reached: #goal-not-reached (${goals}:20): passed, got failed`,
       `  not reached: #goal-only (${goals}:30): passed, got failed`,
-      `  not locked: #goal-not-reached (${goals}:20)`,
-      `  not locked: #goal-only (${goals}:30)`,
-      `  not locked: #goal-in-shadow (${goals}:38)`
+      'not pinned by data-expect: 5 (run pnpm run test:integration:rules-html:lock to pin them)',
+      `  not pinned: #goal-not-reached (${goals}:20)`,
+      `  not pinned: #goal-only (${goals}:30)`,
+      `  not pinned: #goal-in-shadow (${goals}:38)`
     ]) {
       assert.include(report, line);
     }
-    // Reached and pinned, so neither listed; a skipped test's goal not at all
+    // Reached and pinned, so listed nowhere
     assert.notMatch(result.stdout, /#goal-reached/);
-    assert.notMatch(result.stdout, /goals\.test\.html:4[5-9]/);
     assert.deepEqual(
       titles('failures').filter(title => title.includes('goals.test.html')),
       []

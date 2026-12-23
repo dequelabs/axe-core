@@ -47,40 +47,143 @@ const page = `<!doctype html>
 </html>
 `;
 
-describe('html-runner lock.js', function () {
-  this.timeout(120000);
-  // Under test/, so the test server adds axe to the page
-  const dir = path.join(__dirname, '..', `.lock-run-${process.pid}`);
-  const file = path.join(dir, 'aria-hidden-focus', 'lock.test.html');
-  let first;
-  let afterFirst;
-  let second;
+// Loaded by two frames: its goal is one element, locked once
+const framePage = `<!doctype html>
+<html lang="en">
+  <body>
+    <div id="in-frame" aria-hidden="true" data-goal="passed">
+      <button>Focusable</button>
+    </div>
+  </body>
+</html>
+`;
 
-  function lock() {
-    return spawnSync(
+const twoFrames = `<!doctype html>
+<html lang="en">
+  <body>
+    <div data-test="first frame"><iframe src="frames/goal.html"></iframe></div>
+    <div data-test="second frame"><iframe src="frames/goal.html"></iframe></div>
+  </body>
+</html>
+`;
+
+// A rule that throws leaves no result: not one to pin
+const ruleError = `<!doctype html>
+<html lang="en">
+  <body>
+    <script>
+      axe.configure({
+        checks: [
+          {
+            id: 'focusable-disabled',
+            evaluate: function () {
+              throw new Error('check failed on purpose');
+            }
+          }
+        ]
+      });
+    </script>
+    <div data-test="goal on a page with a rule error">
+      <div id="errored" aria-hidden="true" data-goal="passed">
+        <button>Focusable</button>
+      </div>
+    </div>
+  </body>
+</html>
+`;
+
+const unknownRule = `<!doctype html>
+<html lang="en">
+  <body>
+    <div data-test="t"><div data-goal="passed"></div></div>
+  </body>
+</html>
+`;
+
+const clean = `<!doctype html>
+<html lang="en">
+  <body>
+    <div data-test="reached">
+      <div id="clean" aria-hidden="true" data-goal="passed">Text</div>
+    </div>
+  </body>
+</html>
+`;
+
+const posix = file => file.split(path.sep).join('/');
+
+/**
+ * Write pages into a folder under test/ (so the test server adds axe to
+ * them) and return a function that runs the lock script on it.
+ */
+function pagesDir(name, pages) {
+  const dir = path.join(__dirname, '..', `.lock-run-${process.pid}-${name}`);
+  for (const [file, text] of Object.entries(pages)) {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), text);
+  }
+  const lock = (env = {}) =>
+    spawnSync(
       process.execPath,
       [path.join(root, 'test/integration/html-runner/lock.js')],
       {
         cwd: root,
         env: {
           ...process.env,
-          HTML_TEST_DIR: path.relative(root, dir).split(path.sep).join('/')
+          HTML_TEST_DIR: posix(path.relative(root, dir)),
+          HTML_TEST_RULES: '',
+          ...env
         },
         encoding: 'utf8'
       }
     );
-  }
+  const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
+  const rel = file => posix(path.relative(root, path.join(dir, file)));
+  const remove = () => fs.rmSync(dir, { recursive: true, force: true });
+  return { lock, read, rel, remove };
+}
+
+describe('html-runner lock.js', function () {
+  this.timeout(120000);
+  const pages = pagesDir('mixed', {
+    'aria-hidden-focus/lock.test.html': page,
+    'aria-hidden-focus/two-frames.test.html': twoFrames,
+    'aria-hidden-focus/frames/goal.html': framePage,
+    'aria-hidden-focus/rule-error.test.html': ruleError,
+    'not-a-rule/unknown.test.html': unknownRule
+  });
+  let onlyUnknown;
+  let first;
+  let second;
+  const after1 = {};
 
   before(() => {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, page);
-    first = lock();
-    afterFirst = fs.readFileSync(file, 'utf8');
-    second = lock();
+    onlyUnknown = pages.lock({ HTML_TEST_RULES: 'not-a-rule' });
+    for (const file of ['lock.test.html', 'frames/goal.html']) {
+      after1[`before ${file}`] = pages.read(`aria-hidden-focus/${file}`);
+    }
+    first = pages.lock();
+    for (const file of [
+      'lock.test.html',
+      'frames/goal.html',
+      'rule-error.test.html'
+    ]) {
+      after1[file] = pages.read(`aria-hidden-focus/${file}`);
+    }
+    second = pages.lock();
   });
 
   after(() => {
-    fs.rmSync(dir, { recursive: true, force: true });
+    pages.remove();
+  });
+
+  it('runs only the rules in HTML_TEST_RULES', () => {
+    assert.equal(after1['before lock.test.html'], page);
+    assert.equal(after1['before frames/goal.html'], framePage);
+    assert.match(onlyUnknown.stdout, /^locked: 0$/m);
+    assert.match(onlyUnknown.stdout, /^not locked: 1$/m);
+    assert.include(onlyUnknown.stdout, 'axe has no rule "not-a-rule"');
+    assert.equal(onlyUnknown.status, 1);
   });
 
   it('rewrites only the goals it can lock', () => {
@@ -93,11 +196,35 @@ describe('html-runner lock.js', function () {
         '        data-expect-not="incomplete"\n',
         '        data-expect="failed"\n'
       );
-    assert.equal(afterFirst, expected, first.stderr);
+    assert.equal(after1['lock.test.html'], expected, first.stderr);
+  });
+
+  it('locks an element in a frame page loaded twice once', () => {
+    assert.equal(
+      after1['frames/goal.html'],
+      framePage.replace(
+        'data-goal="passed"',
+        'data-expect="failed" data-goal="passed"'
+      )
+    );
+    const frame = pages.rel('aria-hidden-focus/frames/goal.html');
+    assert.include(
+      first.stdout,
+      `  #in-frame (${frame}:4): data-expect="failed" (goal passed not reached)`
+    );
+    assert.equal(first.stdout.split(`#in-frame (${frame}:4)`).length, 2);
+  });
+
+  it('locks nothing on a page with errors', () => {
+    assert.equal(after1['rule-error.test.html'], ruleError);
+    assert.match(
+      first.stdout,
+      /aria-hidden-focus\/rule-error\.test\.html: the page has errors, so none of its 1 goals are locked: aria-hidden-focus threw an error/
+    );
   });
 
   it('says what it locked and what it refused, and exits 1', () => {
-    const rel = path.relative(root, file).split(path.sep).join('/');
+    const rel = pages.rel('aria-hidden-focus/lock.test.html');
     assert.equal(first.status, 1, first.stderr);
     assert.include(
       first.stdout,
@@ -113,16 +240,51 @@ describe('html-runner lock.js', function () {
     );
     assert.match(
       first.stdout,
-      /#scripted \(.*\): not at the same place in the source, so it can't be found in the source \(built by a script\?\)/
+      /#scripted \(.*\): not at the same place in the source, so it can't be found in the source \(did a script build or move it\?\)/
     );
+    assert.include(first.stdout, 'axe has no rule "not-a-rule"');
     assert.notInclude(first.stdout, '#pinned');
-    assert.match(first.stdout, /^locked: 2$/m);
-    assert.match(first.stdout, /^not locked: 2$/m);
+    assert.match(first.stdout, /^locked: 3$/m);
+    assert.match(first.stdout, /^not locked: 4$/m);
   });
 
   it('changes nothing the second time', () => {
-    assert.equal(fs.readFileSync(file, 'utf8'), afterFirst);
+    assert.equal(
+      pages.read('aria-hidden-focus/lock.test.html'),
+      after1['lock.test.html']
+    );
+    assert.equal(
+      pages.read('aria-hidden-focus/frames/goal.html'),
+      after1['frames/goal.html']
+    );
     assert.match(second.stdout, /^locked: 0$/m);
     assert.equal(second.status, 1, second.stderr);
+  });
+});
+
+describe('html-runner lock.js with nothing to refuse', function () {
+  this.timeout(120000);
+  const pages = pagesDir('clean', {
+    'aria-hidden-focus/clean.test.html': clean
+  });
+  let result;
+
+  before(() => {
+    result = pages.lock();
+  });
+
+  after(() => {
+    pages.remove();
+  });
+
+  it('locks every goal and exits 0', () => {
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(
+      pages.read('aria-hidden-focus/clean.test.html'),
+      clean.replace('data-goal="passed"', 'data-expect="passed"')
+    );
+    assert.match(result.stdout, /^goals reached: 1 of 1$/m);
+    assert.match(result.stdout, /^locked: 1$/m);
+    assert.notMatch(result.stdout, /not locked/);
   });
 });

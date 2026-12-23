@@ -53,14 +53,16 @@ A failure names the element and its source line (for an element without an id, t
 
 ### Goals and the lock script
 
-`data-goal` records the result a rule should reach, next to what it does today. A goal is never asserted. After the tests, the runner reports how many goals are reached, lists those that are not, and lists goals that no `data-expect` pins yet:
+`data-goal` records the result a rule should reach, next to what it does today. A goal is never asserted. After the tests, the runner reports how many goals are reached, lists those that are not, and lists goals that no `data-expect` pins yet. For a page with two goals, one of them reached, it looks like this (an illustration: the aria-hidden-focus page has no goals):
 
 ```
 goals reached: 1 of 2
-  not reached: #slotted-input (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:40): passed, got incomplete
+  not reached: #slotted-input (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:212): passed, got incomplete
+not pinned by data-expect: 1 (run pnpm run test:integration:rules-html:lock to pin them)
+  not pinned: #slotted-input (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:212)
 ```
 
-To pin the results, run the lock script (with rule names to limit it):
+To pin the results, run the lock script (name rules to limit it, as arguments or in `HTML_TEST_RULES`):
 
 ```sh
 pnpm run test:integration:rules-html:lock aria-hidden-focus
@@ -68,11 +70,21 @@ pnpm run test:integration:rules-html:lock aria-hidden-focus
 
 It runs the pages and, for every goal, writes the result axe reported as `data-expect` (it replaces `data-expect-not`). A goal that is not reached stays, so `data-expect-not="failed" data-goal="passed"` becomes `data-expect="incomplete" data-goal="passed"`. A goal that is reached is dropped, leaving `data-expect="passed"`. So a change that reaches a goal shows up as a small diff on that element, and a change that moves away from it fails the test.
 
-The script only edits those three attributes and leaves the rest of the file alone; run `pnpm run fmt` afterwards if a line got long. It refuses, and exits 1, when it would hide a problem: an element whose expectation fails for another reason (a regression is never written down as the new expectation), an element with more than one result, and an element it can't find in the source (one a script built, or one in a `srcdoc` frame). Pin those by hand. Goals in a `data-test-skip` test are neither counted nor locked.
+The script only edits those three attributes and leaves the rest of the file alone; run `pnpm run fmt` afterwards if a line got long. It refuses, and exits 1, when it would hide a problem:
+
+- the page has errors (a rule that threw, for example), so none of its goals are locked;
+- an element's expectation fails for another reason: a regression is never written down as the new expectation, and neither is a change that doesn't reach the goal (from `failed` to `incomplete` when the goal is `passed`, say);
+- an element whose other expectations (`data-expect-message`, `data-expect-check`) would still fail once it is locked;
+- an element with more than one result;
+- an element it can't find in the source: one a script built, moved or changed.
+
+Pin those by hand. Goals in a `data-test-skip` test are neither counted nor locked.
 
 ### Adding cases: append them at the bottom
 
 Add new tests at the end of the page's `<body>`, never between existing ones. `.gitattributes` gives `*.test.html` the `merge=union` driver, so when two branches each add cases to the same page, a local `git merge` keeps both without a conflict. GitHub's pull request page ignores `merge=union`, so it still shows a conflict there; merge the base branch locally to resolve it.
+
+`merge=union` never reports a conflict, also when both branches changed the same lines (both locked the same goal, say): it keeps both versions, one after the other, which can duplicate an element or break the markup. After merging, rebasing or cherry-picking a change to a page that the other side also changed, read the merged page, then run it; a duplicated element with an id fails as a duplicate id.
 
 ### Running the pages
 

@@ -93,7 +93,7 @@ A whole page; each test is a `data-test` element and each expected result is a `
 
 Run the pages with `pnpm run test:integration:rules-html` (`HTML_TEST_RULES=aria-allowed-attr` for one rule).
 
-Add new tests at the bottom of the page. For a result the rule should reach but doesn't yet, add `data-goal` next to `data-expect` and run `pnpm run test:integration:rules-html:lock`; see [Goals and the lock script](../../test/integration/rules/README.md#goals-and-the-lock-script).
+Add new tests at the bottom of the page. For a result the rule should reach but doesn't yet, add `data-goal` (with or without `data-expect`) and run `pnpm run test:integration:rules-html:lock`; see [Goals and the lock script](../../test/integration/rules/README.md#goals-and-the-lock-script).
 
 The HTML + JSON pair for a rule that has not moved yet:
 

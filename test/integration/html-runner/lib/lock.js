@@ -2,38 +2,51 @@ const { JSDOM } = require('jsdom');
 const { axeInsertAt, AXE_TAG } = require('./server');
 const { checkExpectation, actualResult } = require('./check');
 
-const OURS = ['data-expect', 'data-expect-not', 'data-goal'];
+const LOCK_ATTRS = ['data-expect', 'data-expect-not', 'data-goal'];
+const BOM = '\uFEFF';
 
 /**
  * What locking one goal does: write the result axe reported as data-expect
  * (in place of data-expect-not), and drop data-goal once it is reached.
  *
- * It never hides a regression: unless the result is the goal, an element
- * whose expectation fails is refused, not rewritten.
+ * It never hides a problem: unless the result is the goal, an element whose
+ * expectation fails is refused, and so is one whose other expectations
+ * (message, check data) would fail once it is locked.
  *
  * @param {Object} expectation From collect(), with data-goal
- * @return {{ expect: string, keepGoal: boolean }|{ refuse: string }|null}
+ * @return {{ expect: string, shouldKeepGoal: boolean }|{ refuse: string }|null}
  *   null when the source already says this
  */
 function planLock(expectation) {
   const { attrs } = expectation;
   const actual = actualResult(expectation);
   if (actual === null) {
-    return { refuse: `more than one result for one rule` };
+    return { refuse: 'more than one result for one rule' };
   }
   const isReached = actual === attrs['data-goal'];
-  const failures = checkExpectation(expectation);
-  if (!isReached && failures.length) {
-    return { refuse: failures.join('; ') };
+  if (!isReached) {
+    const failures = checkExpectation(expectation);
+    if (failures.length) {
+      return { refuse: failures.join('; ') };
+    }
+    // validateExpectation() already refuses data-expect with data-expect-not
+    if (attrs['data-expect'] === actual) {
+      return null;
+    }
   }
-  if (
-    !isReached &&
-    attrs['data-expect'] === actual &&
-    !('data-expect-not' in attrs)
-  ) {
-    return null;
+
+  const locked = { ...attrs, 'data-expect': actual };
+  delete locked['data-expect-not'];
+  if (isReached) {
+    delete locked['data-goal'];
   }
-  return { expect: actual, keepGoal: !isReached };
+  const failures = checkExpectation({ ...expectation, attrs: locked });
+  if (failures.length) {
+    return {
+      refuse: `with data-expect="${actual}" it would still fail: ${failures.join('; ')}`
+    };
+  }
+  return { expect: actual, shouldKeepGoal: !isReached };
 }
 
 /**
@@ -45,17 +58,21 @@ function planLock(expectation) {
  *
  * @param {string} source The page as it is on disk
  * @param {Array<{ where: string, plan: Object, expectation: Object }>} goals
- *   Goals on this page with a plan from planLock()
+ *   Goals on this page with a plan from planLock(), at most one per element
  * @return {{ text: string, locked: string[], refused: string[] }}
  */
 function lockSource(source, goals) {
-  const insertAt = axeInsertAt(source);
+  // Browsers drop a byte order mark; the parser here would read it as text
+  const bomLength = source.startsWith(BOM) ? BOM.length : 0;
+  const page = source.slice(bomLength);
+  const insertAt = axeInsertAt(page);
   const served =
     insertAt === -1
-      ? source
-      : source.slice(0, insertAt) + AXE_TAG + source.slice(insertAt);
+      ? page
+      : page.slice(0, insertAt) + AXE_TAG + page.slice(insertAt);
   const toSource = offset =>
-    insertAt !== -1 && offset >= insertAt ? offset - AXE_TAG.length : offset;
+    bomLength +
+    (insertAt !== -1 && offset >= insertAt ? offset - AXE_TAG.length : offset);
   const dom = new JSDOM(served, { includeNodeLocations: true });
 
   const edits = [];
@@ -66,12 +83,12 @@ function lockSource(source, goals) {
     const mismatch = describeMismatch(el, expectation);
     if (mismatch) {
       refused.push(
-        `${where}: ${mismatch}, so it can't be found in the source (built by a script?)`
+        `${where}: ${mismatch}, so it can't be found in the source (did a script build or move it?)`
       );
       continue;
     }
     const spans = {};
-    for (const name of OURS) {
+    for (const name of LOCK_ATTRS) {
       const span = dom.nodeLocation(el).attrs[name];
       if (span) {
         spans[name] = {
@@ -82,15 +99,20 @@ function lockSource(source, goals) {
     }
     edits.push(...editsFor(source, spans, plan));
     locked.push(
-      plan.keepGoal
+      plan.shouldKeepGoal
         ? `${where}: data-expect="${plan.expect}" (goal ${expectation.attrs['data-goal']} not reached)`
         : `${where}: goal reached, now data-expect="${plan.expect}"`
     );
   }
 
   let text = source;
+  let applied = Infinity;
   for (const edit of edits.sort((a, b) => b.start - a.start)) {
+    if (edit.end > applied || edit.start === applied) {
+      throw new Error(`overlapping edits at offset ${edit.start}`);
+    }
     text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
+    applied = edit.start;
   }
   return { text, locked, refused };
 }
@@ -101,7 +123,7 @@ function lockSource(source, goals) {
  * @param {string} source
  * @param {Object<string, { start: number, end: number }>} spans Source
  *   offsets of the element's data-expect, data-expect-not and data-goal
- * @param {{ expect: string, keepGoal: boolean }} plan
+ * @param {{ expect: string, shouldKeepGoal: boolean }} plan
  * @return {Array<{ start: number, end: number, text: string }>}
  */
 function editsFor(source, spans, plan) {
@@ -121,7 +143,7 @@ function editsFor(source, spans, plan) {
     }
   } else if (spans['data-expect-not']) {
     edits.push({ ...spans['data-expect-not'], text: expectText });
-  } else if (plan.keepGoal) {
+  } else if (plan.shouldKeepGoal) {
     // Before data-goal, on its own line when data-goal is on its own line
     const space = source.slice(withSpaceBefore(source, goal.start), goal.start);
     edits.push({
@@ -133,12 +155,20 @@ function editsFor(source, spans, plan) {
     edits.push({ ...goal, text: expectText });
     return edits;
   }
-  if (!plan.keepGoal) {
+  if (!plan.shouldKeepGoal) {
     edits.push(remove(goal));
   }
   return edits;
 }
 
+/**
+ * Where the whitespace before an offset starts, so removing an attribute
+ * also removes the space (or line break and indent) in front of it.
+ *
+ * @param {string} source
+ * @param {number} start
+ * @return {number}
+ */
 function withSpaceBefore(source, start) {
   let at = start;
   while (at > 0 && /\s/.test(source[at - 1])) {
@@ -176,13 +206,23 @@ function findByPath(doc, domPath) {
   return node;
 }
 
+/**
+ * Whether an element is a declarative shadow root, which the browser turns
+ * into its host's shadow root instead of a child.
+ *
+ * @param {Element} el
+ * @return {boolean}
+ */
 function isShadowTemplate(el) {
   return el.localName === 'template' && el.hasAttribute('shadowrootmode');
 }
 
 /**
- * Whether the source element is the one the browser reported.
+ * Whether the source element is the one the browser reported: the same tag
+ * with exactly the same attributes.
  *
+ * @param {Element|null} el The element at the goal's domPath in the source
+ * @param {{ tag: string, allAttrs: Object<string, string> }} expectation
  * @return {string|null} What differs, or null when it is the same element
  */
 function describeMismatch(el, expectation) {
@@ -193,10 +233,17 @@ function describeMismatch(el, expectation) {
   if (el.localName !== tag) {
     return `<${el.localName}> in the source is <${tag}> in the browser`;
   }
-  for (const name of OURS) {
-    const value = el.getAttribute(name);
-    if (value !== (expectation.attrs[name] ?? null)) {
-      return `${name} differs between the source and the browser`;
+  const inSource = {};
+  for (const attr of el.attributes) {
+    inSource[attr.name] = attr.value;
+  }
+  const names = new Set([
+    ...Object.keys(inSource),
+    ...Object.keys(expectation.allAttrs)
+  ]);
+  for (const name of names) {
+    if (inSource[name] !== expectation.allAttrs[name]) {
+      return `its ${name} attribute differs between the source and the browser`;
     }
   }
   return null;

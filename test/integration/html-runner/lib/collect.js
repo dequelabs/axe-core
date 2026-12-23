@@ -170,7 +170,15 @@ function collect(opts, done) {
     return null;
   }
 
-  // Where an element sits in its document, for --lock to find it in the
+  function attrsOf(el) {
+    const all = {};
+    for (const attr of el.attributes) {
+      all[attr.name] = attr.value;
+    }
+    return all;
+  }
+
+  // Where an element sits in its document, for the lock script to find it in the
   // source: the index among its parent's element children at each level,
   // with "shadow" for a step from a host into its shadow root
   function domPathOf(el) {
@@ -348,6 +356,9 @@ function collect(opts, done) {
           attrs,
           results: (found.get(el) || []).filter(r => r.rule === rule),
           domPath: el.hasAttribute('data-goal') ? domPathOf(el) : null,
+          // Every attribute, for the lock script to tell this element from a
+          // look-alike in the source
+          allAttrs: el.hasAttribute('data-goal') ? attrsOf(el) : null,
           ...where(el)
         };
       });
