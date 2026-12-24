@@ -306,7 +306,7 @@ describe('html-runner lock.js', function () {
     const frame = pages.rel('aria-hidden-focus/frames/disagree.html');
     assert.include(
       first.stdout,
-      `  #disagree (${frame}:4): its page is loaded more than once, with different results (failed, passed)`
+      `  #disagree (${frame}:4): it appears more than once (a frame page loaded twice, or a copy a script made), with different results (failed, passed)`
     );
   });
 
@@ -327,7 +327,7 @@ describe('html-runner lock.js', function () {
     );
     assert.match(
       first.stdout,
-      /#scripted \(.*\): it is not in the page's source \(did a script build it\?\)/
+      /#scripted \(.*\): it has no data-lock-at mark, so it is not a data-goal element in the source \(did a script build it, or add its data-goal\?\)/
     );
     assert.include(first.stdout, 'axe has no rule "not-a-rule"');
     assert.notInclude(first.stdout, '#pinned');

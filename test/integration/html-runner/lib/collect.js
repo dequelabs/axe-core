@@ -49,7 +49,10 @@ function collect(opts, done) {
     const doc = el.ownerDocument;
     let tag = '<' + el.localName;
     for (const attr of el.attributes) {
-      tag += ' ' + attr.name + '="' + attr.value + '"';
+      // The lock script's mark is not part of the page
+      if (attr.name !== 'data-lock-at') {
+        tag += ' ' + attr.name + '="' + attr.value + '"';
+      }
     }
     tag += '>';
     const test = testOf(el);

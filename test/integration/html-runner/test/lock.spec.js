@@ -181,7 +181,7 @@ describe('html-runner lock', () => {
         }),
         {
           refuse:
-            '#g: its page is loaded more than once, with different results (failed, passed)'
+            '#g: it appears more than once (a frame page loaded twice, or a copy a script made), with different results (failed, passed)'
         }
       );
     });
@@ -218,7 +218,7 @@ describe('html-runner lock', () => {
       delete loads[1].expectation.attrs['data-expect-not'];
       assert.deepEqual(decideLoads({ loads, hasPageError: false }), {
         refuse:
-          '#g: its page is loaded more than once, and the loads disagree on how to lock it'
+          '#g: it appears more than once (a frame page loaded twice, or a copy a script made), and the copies disagree on how to lock it'
       });
     });
 
@@ -271,6 +271,28 @@ describe('html-runner lock', () => {
       // The mark is the offset in the file, byte order mark included
       assert.equal(source.indexOf('<div'), 22);
       assert.include(markGoals(source), '<div data-lock-at="22"');
+    });
+
+    it('counts offsets as string indexes, past CRLF and astral characters', () => {
+      const source =
+        '<p>\uD83D\uDE00 \uD835\uDCB3\r\n</p><DIV DATA-GOAL=passed></DIV>';
+      const at = source.indexOf('<DIV');
+      assert.equal(
+        markGoals(source),
+        source.replace('<DIV', `<DIV data-lock-at="${at}"`)
+      );
+    });
+
+    it('marks data-goal only on its own start tag, once', () => {
+      // A repeated <body> tag adds its attributes to the first one
+      const repeated = '<body><body data-goal="failed">';
+      assert.equal(markGoals(repeated), repeated);
+      // The parser rebuilds the unclosed <b> after <p> at the same offset
+      const rebuilt = '<p><b data-goal="passed">x<p>y';
+      assert.equal(
+        markGoals(rebuilt),
+        '<p><b data-lock-at="3" data-goal="passed">x<p>y'
+      );
     });
 
     it('leaves a page without goals alone', () => {
@@ -534,6 +556,24 @@ describe('html-runner lock', () => {
         ]
       );
       assert.deepEqual(refused, []);
+    });
+
+    it('refuses a goal that is not on its own start tag', () => {
+      const source = '<html><body><body data-goal="failed"></body></html>';
+      const { text, refused } = lockSource(source, [
+        {
+          where: '#x',
+          plan: { expect: 'failed', shouldKeepGoal: false },
+          expectation: {
+            attrs: { 'data-goal': 'failed' },
+            lockAt: String(source.indexOf('<body>'))
+          }
+        }
+      ]);
+      assert.equal(text, source);
+      assert.deepEqual(refused, [
+        '#x: data-goal is not on its own start tag (a repeated <body> or <html> tag?)'
+      ]);
     });
 
     it('throws rather than apply the same element twice', () => {

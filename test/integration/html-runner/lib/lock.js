@@ -60,8 +60,13 @@ function planLock(expectation) {
  */
 function markGoals(source) {
   const inserts = [];
-  for (const { el, at } of sourceElements(source)) {
-    if (el.hasAttribute('data-goal')) {
+  const marked = new Set();
+  for (const { el, at, dom } of sourceElements(source)) {
+    // Only data-goal on the element's own start tag: a repeated <body> tag
+    // adds its attributes to the first one, and the parser can rebuild an
+    // element (an unclosed <b>) at the same offset
+    if (dom.nodeLocation(el).attrs?.['data-goal'] && !marked.has(at)) {
+      marked.add(at);
       const tagEnd = at + /^<[^\s/>]+/.exec(source.slice(at))[0].length;
       inserts.push({ offset: tagEnd, text: ` ${LOCK_AT}="${at}"` });
     }
@@ -131,6 +136,7 @@ function lockSource(source, goals) {
     const found = byOffset.get(expectation.lockAt);
     const problem = found
       ? describeMismatch(found.el, expectation) ||
+        ownStartTag(found) ||
         repeatedAttribute(source, found)
       : 'its place in the source changed since the run';
     if (problem) {
@@ -249,6 +255,20 @@ function describeMismatch(el, expectation) {
 }
 
 /**
+ * Whether data-goal is written on the element's own start tag: a repeated
+ * <body> or <html> tag adds its attributes to the first one, where there is
+ * nothing to edit.
+ *
+ * @param {{ el: Element, dom: JSDOM }} found
+ * @return {string|null}
+ */
+function ownStartTag({ el, dom }) {
+  return dom.nodeLocation(el).attrs?.['data-goal']
+    ? null
+    : 'data-goal is not on its own start tag (a repeated <body> or <html> tag?)';
+}
+
+/**
  * An attribute the lock edits, written twice in one start tag: the parser
  * keeps the first, and an edit to it would leave the second in the file.
  *
@@ -293,7 +313,7 @@ function decideLoads({ loads, hasPageError }) {
   const actuals = [...new Set(loads.map(load => load.actual ?? 'several'))];
   if (actuals.length > 1) {
     return {
-      refuse: `${first.where}: its page is loaded more than once, with different results (${actuals.join(', ')})`
+      refuse: `${first.where}: it appears more than once (a frame page loaded twice, or a copy a script made), with different results (${actuals.join(', ')})`
     };
   }
   const plans = loads.map(load => planLock(load.expectation));
@@ -307,7 +327,7 @@ function decideLoads({ loads, hasPageError }) {
   }
   if (plans.some(other => JSON.stringify(other) !== JSON.stringify(plan))) {
     return {
-      refuse: `${first.where}: its page is loaded more than once, and the loads disagree on how to lock it`
+      refuse: `${first.where}: it appears more than once (a frame page loaded twice, or a copy a script made), and the copies disagree on how to lock it`
     };
   }
   return { goal: { ...first, plan } };

@@ -70,7 +70,7 @@ async function main() {
     for (const goal of page.goals) {
       if (goal.expectation.lockAt === null) {
         refused.push(
-          `${goal.where}: it is not in the page's source (did a script build it?)`
+          `${goal.where}: it has no data-lock-at mark, so it is not a data-goal element in the source (did a script build it, or add its data-goal?)`
         );
         continue;
       }

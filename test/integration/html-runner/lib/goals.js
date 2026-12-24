@@ -33,15 +33,16 @@ function formatGoals(goals) {
  * Goals without repeats: a frame page loaded by two frames, or by two test
  * pages, reports the same element each time.
  *
- * @param {Array<{ actual: string|null, expectation: { path: string|null, domPath: Array|null } }>} goals
+ * @param {Array<{ actual: string|null, expectation: { path: string|null, domPath: Array|null, lockAt?: string|null } }>} goals
  * @return {Array} The first of each element with the same result
  */
 function uniqueGoals(goals) {
   const seen = new Set();
   return goals.filter(goal => {
+    // In lock mode, the mark: copies of one source element count once
     const key = JSON.stringify([
       goal.expectation.path,
-      goal.expectation.domPath,
+      goal.expectation.lockAt ?? goal.expectation.domPath,
       goal.actual
     ]);
     if (seen.has(key)) {
