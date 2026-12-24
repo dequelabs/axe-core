@@ -13,15 +13,9 @@
  * the run to a comma-separated list of rules. HTML_TEST_DIR swaps the rules
  * folder for another one laid out the same way (the runner's own tests use it).
  */
-const fs = require('fs');
-const path = require('path');
-const { globSync } = require('glob');
-const { startServer } = require('./lib/server');
-const { buildDriver } = require('./lib/driver');
-const { runPage, evaluateReport } = require('./lib/page');
-
-const root = path.resolve(__dirname, '../../..');
-const rulesDir = process.env.HTML_TEST_DIR || 'test/integration/rules';
+const { root, findPages, runPages } = require('./lib/pages');
+const { evaluateReport } = require('./lib/page');
+const { formatGoals } = require('./lib/goals');
 
 main().catch(err => {
   console.error(err);
@@ -29,69 +23,50 @@ main().catch(err => {
 });
 
 async function main() {
-  if (!fs.existsSync(path.join(root, 'axe.js'))) {
-    throw new Error('axe.js is missing: run `pnpm run build` first');
-  }
-
   const only = (process.env.HTML_TEST_RULES || '')
     .split(',')
     .map(rule => rule.trim())
     .filter(Boolean);
-  const files = globSync(`${rulesDir}/*/**/*.test.html`, { cwd: root })
-    .map(file => file.split(path.sep).join('/'))
-    .filter(file => !only.length || only.includes(ruleOf(file)))
-    .sort();
-  // mocha's --fail-zero counts tests before --delay declares them, so check here
-  if (!files.length) {
-    throw new Error(
-      `no *.test.html pages found${only.length ? ` for ${only.join(', ')}` : ''}`
-    );
+  // mocha's --fail-zero counts tests before --delay declares them, so
+  // findPages() throws when there is nothing to run
+  const runs = await runPages(findPages(only));
+
+  const goals = [];
+  for (const { file, rule, report } of runs) {
+    goals.push(...declareSuite(file, rule, report));
   }
-
-  const server = await startServer(root);
-  const driver = await buildDriver();
-
-  try {
-    for (const file of files) {
-      const rule = ruleOf(file);
-      let report;
-      try {
-        report = await runPage(driver, `${server.origin}/${file}`, rule);
-      } catch (err) {
-        report = { fatal: String(err.stack || err) };
-      }
-      declareSuite(file, rule, report);
-    }
-  } finally {
-    await driver.quit();
-    await server.close();
+  if (goals.length) {
+    after(() => {
+      console.log('\n' + formatGoals(goals).join('\n'));
+    });
   }
 
   run();
 }
 
-function ruleOf(file) {
-  return file.slice(rulesDir.length + 1).split('/')[0];
-}
-
+/**
+ * Declare one page's tests.
+ *
+ * @return {Object[]} The page's goals, from evaluateReport()
+ */
 function declareSuite(file, rule, report) {
   if (report.skipped) {
     describe(`${rule} (${file})`, () => {
       it(`${report.skipped} (skipped)`);
     });
-    return;
+    return [];
   }
-
-  describe(`${rule} (${file})`, () => {
-    if (report.fatal) {
+  if (report.fatal) {
+    describe(`${rule} (${file})`, () => {
       it('runs axe on the page', () => {
         throw new Error(report.fatal);
       });
-      return;
-    }
+    });
+    return [];
+  }
 
-    const { tests, unmatched, errors } = evaluateReport(report, root);
-
+  const { tests, unmatched, errors, goals } = evaluateReport(report, root);
+  describe(`${rule} (${file})`, () => {
     it('is a well-formed test page', () => {
       if (!tests.length) {
         errors.push('the page has no data-test elements');
@@ -114,6 +89,7 @@ function declareSuite(file, rule, report) {
       });
     }
   });
+  return goals;
 }
 
 function fail(messages) {

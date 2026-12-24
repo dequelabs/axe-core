@@ -49,7 +49,10 @@ function collect(opts, done) {
     const doc = el.ownerDocument;
     let tag = '<' + el.localName;
     for (const attr of el.attributes) {
-      tag += ' ' + attr.name + '="' + attr.value + '"';
+      // The lock script's mark is not part of the page
+      if (attr.name !== 'data-lock-at') {
+        tag += ' ' + attr.name + '="' + attr.value + '"';
+      }
     }
     tag += '>';
     const test = testOf(el);
@@ -168,6 +171,32 @@ function collect(opts, done) {
       }
     }
     return null;
+  }
+
+  // Where an element sits in its document: the index among its parent's
+  // element children at each level, with "shadow" for a step from a host
+  // into its shadow root. A frame page loaded twice gives the same path, so
+  // the goals report counts its goals once.
+  function domPathOf(el) {
+    const steps = [];
+    for (let node = el; ;) {
+      const parent = node.parentNode;
+      if (!parent) {
+        return null;
+      }
+      steps.push(Array.prototype.indexOf.call(parent.children, node));
+      if (parent.nodeType === 9) {
+        return steps.reverse();
+      }
+      if (parent.nodeType === 11 && parent.host) {
+        steps.push('shadow');
+        node = parent.host;
+      } else if (parent.nodeType === 1) {
+        node = parent;
+      } else {
+        return null;
+      }
+    }
   }
 
   // Ids must be unique within each document and shadow root
@@ -322,6 +351,10 @@ function collect(opts, done) {
           test: test ? testIndex.get(test) : null,
           attrs,
           results: (found.get(el) || []).filter(r => r.rule === rule),
+          domPath: el.hasAttribute('data-goal') ? domPathOf(el) : null,
+          // The lock script marks each goal in the source with
+          // data-lock-at, its offset there, to find it again
+          lockAt: el.getAttribute('data-lock-at'),
           ...where(el)
         };
       });

@@ -58,4 +58,20 @@ describe('html-runner startServer', () => {
       await server.close();
     }
   });
+
+  it('applies its transform to test pages before adding axe', async () => {
+    const server = await startServer(root, {
+      transform: source => source.replace('<title>', '<title>marked ')
+    });
+    try {
+      const res = await fetch(
+        `${server.origin}/test/integration/html-runner/self-test/aria-hidden-focus/passing.test.html`
+      );
+      const html = await res.text();
+      assert.include(html, '<title>marked Every feature');
+      assert.include(html, tag);
+    } finally {
+      await server.close();
+    }
+  });
 });

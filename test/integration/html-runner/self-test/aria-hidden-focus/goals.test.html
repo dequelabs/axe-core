@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Goals: reported, never asserted</title>
+  </head>
+  <body>
+    <div data-test="a goal that is reached">
+      <div
+        id="goal-reached"
+        aria-hidden="true"
+        data-expect="passed"
+        data-goal="passed"
+      >
+        Text
+      </div>
+    </div>
+
+    <div data-test="a goal that is not reached, held by data-expect-not">
+      <div
+        id="goal-not-reached"
+        aria-hidden="true"
+        data-expect-not="incomplete"
+        data-goal="passed"
+      >
+        <button>Focusable</button>
+      </div>
+    </div>
+
+    <div data-test="a goal with nothing to hold its result">
+      <div id="goal-only" aria-hidden="true" data-goal="passed">
+        <button>Focusable</button>
+      </div>
+    </div>
+
+    <div data-test="a goal in a shadow root">
+      <div>
+        <template shadowrootmode="open">
+          <div id="goal-in-shadow" aria-hidden="true" data-goal="passed">
+            Text
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div data-test-skip="a goal in a skipped test is not counted">
+      <div aria-hidden="true" data-goal="passed">
+        <button>Focusable</button>
+      </div>
+    </div>
+  </body>
+</html>

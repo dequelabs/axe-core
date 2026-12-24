@@ -74,6 +74,7 @@ There are also a set of tests that are not considered unit tests that you can ru
 - `pnpm run test:apg` - Run the [aria-practices tests](../test/aria-practices)
 - `pnpm run test:examples` - Run the [example tests](../doc/examples)
 - `pnpm run test:integration:rules-html` - Run the [rule integration tests](../test/integration/rules/) written as `*.test.html` pages (`pnpm test` does not run them)
+- `pnpm run test:integration:rules-html:lock` - Write the results of `data-goal` elements on those pages into their `data-expect` attributes (see [Goals and the lock script](../test/integration/rules/README.md#goals-and-the-lock-script))
 - `pnpm run test:locales` - Run the [local tests](../test/test-locales.js)
 - `pnpm run test:node` - Run the [node tests](../test/node)
 - `pnpm run test:tsc` - Run the [typescript tests](../typeings/axe-core)

@@ -22,17 +22,17 @@ Each `test/integration/rules/<rule>/**/*.test.html` is loaded as a whole page in
 </div>
 ```
 
-| Attribute                     | Meaning                                                                                                                                                                        |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `data-test="title"`           | A test. Its title is the test name. It holds one or more expectations: on itself or on elements inside it, including inside shadow roots and frames.                           |
-| `data-test-skip="reason"`     | A known gap: the test is reported as pending with the reason and is not asserted. Put it next to `data-test` to keep the title, or use it alone, when the reason is the title. |
-| `data-expect`                 | The element's result: `passed`, `failed`, `incomplete` or `inapplicable` (no result for the rule).                                                                             |
-| `data-expect-not`             | Any result except this one.                                                                                                                                                    |
-| `data-expect-message`         | The failure summary includes this text.                                                                                                                                        |
-| `data-expect-message-partial` | The failure summary includes every comma-separated phrase.                                                                                                                     |
-| `data-expect-check`           | Check data, as YAML keyed by check id, matched partially: `target-offset: { closestOffset: 0, minOffset: 24 }`. Keys not listed are ignored.                                   |
-| `data-goal`                   | The result we would like. It is not asserted, but it claims the element, so a result there does not count as unexpected.                                                       |
-| `data-rule`                   | Check this element against another rule instead of the folder's.                                                                                                               |
+| Attribute                     | Meaning                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-test="title"`           | A test. Its title is the test name. It holds one or more expectations: on itself or on elements inside it, including inside shadow roots and frames.                                  |
+| `data-test-skip="reason"`     | A known gap: the test is reported as pending with the reason and is not asserted. Put it next to `data-test` to keep the title, or use it alone, when the reason is the title.        |
+| `data-expect`                 | The element's result: `passed`, `failed`, `incomplete` or `inapplicable` (no result for the rule).                                                                                    |
+| `data-expect-not`             | Any result except this one.                                                                                                                                                           |
+| `data-expect-message`         | The failure summary includes this text.                                                                                                                                               |
+| `data-expect-message-partial` | The failure summary includes every comma-separated phrase.                                                                                                                            |
+| `data-expect-check`           | Check data, as YAML keyed by check id, matched partially: `target-offset: { closestOffset: 0, minOffset: 24 }`. Keys not listed are ignored.                                          |
+| `data-goal`                   | The result we would like. It is not asserted, but it claims the element, so a result there does not count as unexpected. See [Goals and the lock script](#goals-and-the-lock-script). |
+| `data-rule`                   | Check this element against another rule instead of the folder's.                                                                                                                      |
 
 The rules are strict:
 
@@ -50,6 +50,45 @@ A failure names the element and its source line (for an element without an id, t
 ```
 #violation3 (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:96): expected passed, got failed
 ```
+
+### Goals and the lock script
+
+`data-goal` records the result a rule should reach, next to what it does today. A goal is never asserted. After the tests, the runner reports how many goals are reached, lists those that are not, and lists goals that no `data-expect` pins yet. For a page with two goals, one of them reached, it looks like this (an illustration: the aria-hidden-focus page has no goals):
+
+```
+goals reached: 1 of 2
+  not reached: #slotted-input (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:212): passed, got incomplete
+not pinned by data-expect: 1 (run pnpm run test:integration:rules-html:lock to pin them)
+  not pinned: #slotted-input (test/integration/rules/aria-hidden-focus/aria-hidden-focus.test.html:212)
+```
+
+To pin the results, run the lock script (name rules to limit it, as arguments or in `HTML_TEST_RULES`):
+
+```sh
+pnpm run test:integration:rules-html:lock aria-hidden-focus
+```
+
+It runs the pages and, for every goal, writes the result axe reported as `data-expect` (it replaces `data-expect-not`). A goal that is not reached stays, so `data-expect-not="failed" data-goal="passed"` becomes `data-expect="incomplete" data-goal="passed"`. A goal that is reached is dropped, leaving `data-expect="passed"`. So a change that reaches a goal shows up as a small diff on that element, and a change that moves away from it fails the test.
+
+To find each goal again, the test server marks every `data-goal` element with a `data-lock-at` attribute (its offset in the file) before the browser loads the page, so the result is written on the right element even when a script moved it. The script only edits those three attributes and leaves the rest of the file alone; run `pnpm run fmt` afterwards if a line got long. It refuses, and exits 1, when it would hide a problem:
+
+- the page has errors (a rule that threw, for example), so none of its goals are locked;
+- an element's expectation fails for another reason: a regression is never written down as the new expectation, and neither is a change that doesn't reach the goal (from `failed` to `incomplete` when the goal is `passed`, say);
+- an element whose other expectations (`data-expect-message`, `data-expect-check`) would still fail once it is locked;
+- an element with more than one result;
+- an element that is not in the source (a script built it), or whose `data-expect`, `data-expect-not` or `data-goal` a script changed;
+- an element in a frame page loaded more than once, when the loads give different results;
+- an element that writes `data-expect`, `data-expect-not` or `data-goal` twice.
+
+Pin those by hand. Goals in a `data-test-skip` test are neither counted nor locked.
+
+### Adding cases: append them at the bottom
+
+Add new tests at the end of the page's `<body>`, never between existing ones. `.gitattributes` gives `*.test.html` the `merge=union` driver, so when two branches each add cases to the same page, a local `git merge` keeps both without a conflict. GitHub's pull request page ignores `merge=union`, so it still shows a conflict there; merge the base branch locally to resolve it.
+
+`merge=union` never reports a conflict, also when both branches changed the same lines (both locked the same goal, say): it keeps both versions, one after the other, which can duplicate an element or break the markup. After merging, rebasing or cherry-picking a change to a page that the other side also changed, read the merged page, then run it; a duplicated element with an id fails as a duplicate id.
+
+### Running the pages
 
 To run the pages, build axe first, then:
 

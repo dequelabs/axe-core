@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const collect = require('./collect');
-const { checkExpectation } = require('./check');
+const { checkExpectation, actualResult } = require('./check');
 
 /**
  * Load one test page and collect what axe reported on it.
@@ -43,7 +43,8 @@ async function runPage(driver, url, rule) {
  * @return {{
  *   tests: Array<{ title: string, skip: string|false, location: string, failures: string[] }>,
  *   unmatched: string[],
- *   errors: string[]
+ *   errors: string[],
+ *   goals: Array<{ where: string, goal: string, actual: string|null, isPinned: boolean, expectation: Object }>
  * }}
  */
 function evaluateReport(report, root) {
@@ -62,12 +63,23 @@ function evaluateReport(report, root) {
     err.tag ? `${err.message}: ${err.tag} (${lines.locate(err)})` : err.message
   );
 
+  const goals = [];
   for (const expectation of report.expectations) {
     if (expectation.test === null) {
       continue; // already reported by collect() as an error
     }
     const test = tests[expectation.test];
     test.expectations++;
+    const { attrs } = expectation;
+    if ('data-goal' in attrs && !test.skip) {
+      goals.push({
+        where: `${label(expectation)} (${lines.locate(expectation)})`,
+        goal: attrs['data-goal'],
+        actual: actualResult(expectation),
+        isPinned: 'data-expect' in attrs,
+        expectation
+      });
+    }
     for (const failure of checkExpectation(expectation)) {
       test.failures.push(
         `${label(expectation)} (${lines.locate(expectation)}): ${failure}`
@@ -99,7 +111,7 @@ function evaluateReport(report, root) {
       `${label(item)} (${lines.locate(item)}) was ${item.type} but has no expectation`
   );
 
-  return { tests, unmatched, errors };
+  return { tests, unmatched, errors, goals };
 }
 
 function label(item) {

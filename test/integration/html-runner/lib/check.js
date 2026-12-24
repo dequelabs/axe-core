@@ -22,7 +22,7 @@ function checkExpectation(expectation) {
     ];
   }
 
-  const actual = results.length ? results[0].type : 'inapplicable';
+  const actual = actualResult(expectation);
   const result = results[0];
   const failures = [];
 
@@ -64,6 +64,20 @@ function checkExpectation(expectation) {
   }
 
   return failures;
+}
+
+/**
+ * The one result axe reported on an expectation's element, or inapplicable
+ * when it reported none.
+ *
+ * @param {Object} expectation From collect(): { results }
+ * @return {string|null} null when there is more than one result
+ */
+function actualResult({ results }) {
+  if (results.length > 1) {
+    return null;
+  }
+  return results.length ? results[0].type : 'inapplicable';
 }
 
 /**
@@ -163,6 +177,7 @@ function quote(summary) {
 
 module.exports = {
   checkExpectation,
+  actualResult,
   validateExpectation,
   findMismatch
 };

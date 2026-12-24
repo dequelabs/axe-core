@@ -11,9 +11,12 @@ const AXE_TAG = '<script src="/axe.js"></script>';
  * of its frames can run axe without loading it themselves.
  *
  * @param {string} root Repository root
+ * @param {Object} [options]
+ * @param {Function} [options.transform] Applied to each such page's source
+ *   before axe is added (the lock script marks its goals with it)
  * @return {Promise<{ origin: string, close: Function }>}
  */
-function startServer(root) {
+function startServer(root, { transform } = {}) {
   const server = http.createServer((req, res) => {
     let pathname;
     try {
@@ -28,7 +31,8 @@ function startServer(root) {
       const file = path.join(root, pathname);
       if (file.startsWith(root + path.sep) && fs.existsSync(file)) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(injectAxe(fs.readFileSync(file, 'utf8')));
+        const source = fs.readFileSync(file, 'utf8');
+        res.end(injectAxe(transform ? transform(source) : source));
         return;
       }
     }
