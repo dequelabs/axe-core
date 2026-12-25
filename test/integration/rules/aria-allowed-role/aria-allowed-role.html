@@ -188,6 +188,15 @@
 <ul>
   <li id="pass-li-role-sep" role="separator"></li>
 </ul>
+<ul id="pass-ul-presentation-li-parent" role="presentation">
+  <li id="pass-li-presentation-list-tabpanel" role="tabpanel">ok</li>
+</ul>
+<ul id="pass-ul-none-li-parent" role="none">
+  <li id="pass-li-none-list-tabpanel" role="tabpanel">ok</li>
+</ul>
+<div>
+  <li id="pass-li-no-list-parent" role="button">ok</li>
+</div>
 <iframe
   src="dummy.html"
   role="presentation"
@@ -349,3 +358,19 @@
 </map>
 
 <search role="form" id="pass-search-elm"></search>
+<ul>
+  <li id="fail-li-list-tabpanel" role="tabpanel">ok</li>
+</ul>
+<div id="pass-div-list-li-parent" role="list">
+  <li id="fail-li-role-list-tabpanel" role="tabpanel">ok</li>
+</div>
+<menu>
+  <li id="fail-li-menu-tabpanel" role="tabpanel">ok</li>
+</menu>
+<ul
+  id="pass-ul-conflicted-presentation-li-parent"
+  role="presentation"
+  aria-label="Slides"
+>
+  <li id="fail-li-conflicted-presentation-tabpanel" role="tabpanel">ok</li>
+</ul>

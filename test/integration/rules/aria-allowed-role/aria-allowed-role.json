@@ -105,7 +105,14 @@
     ["#pass-label-hidden"],
     ["#pass-label-standalone"],
     ["#pass-label-missing-target"],
-    ["#pass-label-hidden-input"]
+    ["#pass-label-hidden-input"],
+    ["#pass-li-presentation-list-tabpanel"],
+    ["#pass-li-none-list-tabpanel"],
+    ["#pass-li-no-list-parent"],
+    ["#pass-ul-presentation-li-parent"],
+    ["#pass-ul-none-li-parent"],
+    ["#pass-div-list-li-parent"],
+    ["#pass-ul-conflicted-presentation-li-parent"]
   ],
   "violations": [
     ["#fail-dd-no-role"],
@@ -140,7 +147,11 @@
     ["#fail-img-invalid-role-aria-labelledby"],
     ["#fail-img-no-accessible-name-present"],
     ["#fail-imgmap-1"],
-    ["#fail-imgmap-2"]
+    ["#fail-imgmap-2"],
+    ["#fail-li-list-tabpanel"],
+    ["#fail-li-role-list-tabpanel"],
+    ["#fail-li-menu-tabpanel"],
+    ["#fail-li-conflicted-presentation-tabpanel"]
   ],
   "incomplete": [["#incomplete1"], ["#incomplete2"]]
 }
