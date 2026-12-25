@@ -115,4 +115,39 @@ describe('aria-allowed-role virtual-rule', () => {
     assert.lengthOf(results.violations, 0);
     assert.lengthOf(results.incomplete, 1);
   });
+
+  it('should pass for any role on li when the parent is not a list', () => {
+    const ul = new axe.SerialVirtualNode({
+      nodeName: 'ul',
+      attributes: { role: 'presentation' }
+    });
+    const li = new axe.SerialVirtualNode({
+      nodeName: 'li',
+      attributes: { role: 'tabpanel' }
+    });
+    ul.children = [li];
+    li.parent = ul;
+
+    const results = axe.runVirtualRule('aria-allowed-role', li);
+
+    assert.lengthOf(results.passes, 1);
+    assert.lengthOf(results.violations, 0);
+    assert.lengthOf(results.incomplete, 0);
+  });
+
+  it('should fail for an unallowed role on li inside a list', () => {
+    const ul = new axe.SerialVirtualNode({ nodeName: 'ul' });
+    const li = new axe.SerialVirtualNode({
+      nodeName: 'li',
+      attributes: { role: 'tabpanel' }
+    });
+    ul.children = [li];
+    li.parent = ul;
+
+    const results = axe.runVirtualRule('aria-allowed-role', li);
+
+    assert.lengthOf(results.passes, 0);
+    assert.lengthOf(results.violations, 1);
+    assert.lengthOf(results.incomplete, 0);
+  });
 });
