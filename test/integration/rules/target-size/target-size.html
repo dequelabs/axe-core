@@ -212,6 +212,25 @@ this should not effect their outcome -->
   </button>
 </div>
 
+<!-- The first button is fully obscured by the other two together -->
+<div style="position: relative; margin: 40px 0">
+  <button id="pass-obscured-together" style="width: 80px; height: 40px">
+    X
+  </button>
+  <button
+    id="pass-obscurer-left"
+    style="width: 40px; height: 40px; position: absolute; left: 0; top: 0"
+  >
+    x
+  </button>
+  <button
+    id="pass-obscurer-right"
+    style="width: 40px; height: 40px; position: absolute; left: 40px; top: 0"
+  >
+    x
+  </button>
+</div>
+
 <p>
   <!-- These links touch, images overflow on the left and right -->
   <a href="#" id="incomplete5"
