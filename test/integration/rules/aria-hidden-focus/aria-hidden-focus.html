@@ -98,3 +98,18 @@
     style="pointer-events: none; position: fixed"
   ></div>
 </div>
+
+<div id="violation-editing-host" aria-hidden="true">
+  <div contenteditable="TRUE">Editable text</div>
+</div>
+<div id="violation-plaintext-host" aria-hidden="true">
+  <div contenteditable="plaintext-only">Editable text</div>
+</div>
+<div id="pass-negative-editing-host" aria-hidden="true">
+  <div contenteditable tabindex="-1">Editable text</div>
+</div>
+<div contenteditable>
+  <div id="pass-nested-editing-host" aria-hidden="true">
+    <div contenteditable>Nested editable text</div>
+  </div>
+</div>
