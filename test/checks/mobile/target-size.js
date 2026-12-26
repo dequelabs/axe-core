@@ -81,6 +81,37 @@ describe('target-size tests', () => {
       assert.deepEqual(elmIds(checkContext._relatedNodes), ['#obscurer']);
     });
 
+    it('returns true when several focusable widgets obscure it together', () => {
+      const checkArgs = checkSetup(
+        `<button id="target" style="display: inline-block; width:40px; height:30px;">x</button>` +
+          `<button id="obscurer1" style="display: inline-block; width:20px; height:30px; margin-left: -40px;">x</button>` +
+          `<button id="obscurer2" style="display: inline-block; width:20px; height:30px;">x</button>`
+      );
+      assert.isTrue(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, { messageKey: 'obscured' });
+      assert.deepEqual(elmIds(checkContext._relatedNodes), [
+        '#obscurer1',
+        '#obscurer2'
+      ]);
+    });
+
+    it('returns true when rounding leaves a gap next to those widgets', () => {
+      const third = `display: inline-block; width:calc(100px / 3); height:30px;`;
+      const checkArgs = checkSetup(
+        `<button id="target" style="display: inline-block; width:100px; height:30px;">x</button>` +
+          `<button id="obscurer1" style="${third} margin-left: -100px;">x</button>` +
+          `<button id="obscurer2" style="${third}">x</button>` +
+          `<button id="obscurer3" style="${third}">x</button>`
+      );
+      assert.isTrue(check.evaluate.apply(checkContext, checkArgs));
+      assert.deepEqual(checkContext._data, { messageKey: 'obscured' });
+      assert.deepEqual(elmIds(checkContext._relatedNodes), [
+        '#obscurer1',
+        '#obscurer2',
+        '#obscurer3'
+      ]);
+    });
+
     it('ignores obscuring element has pointer-events:none', () => {
       const checkArgs = checkSetup(
         `<a href="#" id="target" style="display: inline-block; width:20px; height:20px;">x</a>` +
@@ -238,6 +269,30 @@ describe('target-size tests', () => {
           assert.deepEqual(elmIds(checkContext._relatedNodes), [
             '#obscurer1',
             '#obscurer2'
+          ]);
+        });
+
+        it('reports the space that is left, not a larger gap from rounding', () => {
+          const third = `display:block; position:relative; height:calc(50px / 3);`;
+          const checkArgs = checkSetup(
+            `<div style="position:relative; width:1000px;">` +
+              `<button id="target" style="position:absolute; width:100%; height:50px;">x</button>` +
+              `<button id="obscurer1" style="${third} width:100%;">x</button>` +
+              `<button id="obscurer2" style="${third} width:calc(100% - 1px);">x</button>` +
+              `<button id="obscurer3" style="${third} width:100%;">x</button>` +
+              `</div>`
+          );
+          assert.isFalse(check.evaluate.apply(checkContext, checkArgs));
+          assert.deepEqual(checkContext._data, {
+            messageKey: 'partiallyObscured',
+            minSize: 24,
+            width: 1,
+            height: 16.7
+          });
+          assert.deepEqual(elmIds(checkContext._relatedNodes), [
+            '#obscurer1',
+            '#obscurer2',
+            '#obscurer3'
           ]);
         });
 
@@ -425,6 +480,20 @@ describe('target-size tests', () => {
           `<a href="#" id="target" style="font-size:24px;"><img width="24" height="36" style="vertical-align: bottom;" /> </a>` +
             `<br />` +
             `<a href="" style="margin-top:-40px; position:absolute; width:100px; height:100px;">&nbsp;</a>`
+        );
+        assert.isUndefined(check.evaluate.apply(checkContext, checkArgs));
+        assert.deepEqual(checkContext._data, {
+          minSize: 24,
+          messageKey: 'contentOverflow'
+        });
+      });
+
+      it('is undefined when several widgets obscure it together', () => {
+        const checkArgs = checkSetup(
+          `<a href="#" id="target" style="font-size:24px;"><img width="24" height="36" style="vertical-align: bottom;" /> </a>` +
+            `<br />` +
+            `<a href="" style="margin-top:-40px; position:absolute; width:12px; height:100px;">&nbsp;</a>` +
+            `<a href="" style="margin-top:-40px; margin-left:12px; position:absolute; width:100px; height:100px;">&nbsp;</a>`
         );
         assert.isUndefined(check.evaluate.apply(checkContext, checkArgs));
         assert.deepEqual(checkContext._data, {
