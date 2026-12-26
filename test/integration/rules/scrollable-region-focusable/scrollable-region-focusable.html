@@ -200,3 +200,20 @@
 <div id="inapplicable18" style="width: 300px; overflow-y: auto">
   <img src="#" width="100" height="100" />
 </div>
+
+<!-- Editing hosts inside scrollable regions -->
+<div id="pass-editing-host" style="height: 20px; overflow: auto">
+  <div contenteditable="true" style="height: 200px">
+    Editable text<br />Line two<br />Line three
+  </div>
+</div>
+<div id="pass-plaintext-host" style="height: 20px; overflow: auto">
+  <div contenteditable="plaintext-only" style="height: 200px">
+    Editable text<br />Line two<br />Line three
+  </div>
+</div>
+<div id="incomplete-negative-editing-host" style="height: 20px; overflow: auto">
+  <div contenteditable tabindex="-1" style="height: 200px">
+    Editable text<br />Line two<br />Line three
+  </div>
+</div>

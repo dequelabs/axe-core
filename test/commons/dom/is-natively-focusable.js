@@ -284,4 +284,73 @@ describe('dom.isNativelyFocusable', () => {
 
     assert.isFalse(isNativelyFocusable(el));
   });
+
+  [
+    '<div id="target" contenteditable></div>',
+    '<div id="target" contenteditable="TRUE"></div>',
+    '<div id="target" contenteditable="plaintext-only"></div>',
+    '<div id="target" contenteditable="true" tabindex="-1"></div>',
+    '<div contenteditable><div contenteditable="false"><div id="target" contenteditable></div></div></div>'
+  ].forEach(html => {
+    it('should recognize an editing host: ' + html, () => {
+      fixture.innerHTML = html;
+      flatTreeSetup(fixture);
+      assert.isTrue(isNativelyFocusable(document.getElementById('target')));
+    });
+  });
+
+  [
+    '<div id="target" contenteditable="false"></div>',
+    '<div id="target" contenteditable="invalid"></div>',
+    '<div id="target" contenteditable=" true "></div>',
+    '<div contenteditable><div id="target" contenteditable></div></div>',
+    '<div contenteditable><div id="target" contenteditable="invalid"></div></div>',
+    '<div contenteditable><div id="target" contenteditable tabindex="0"></div></div>',
+    '<div id="target" contenteditable hidden></div>',
+    '<div id="target" contenteditable style="display: contents">Text</div>',
+    '<input id="target" type="hidden" contenteditable>',
+    '<div inert><div id="target" contenteditable></div></div>',
+    '<svg id="target" contenteditable="true"></svg>'
+  ].forEach(html => {
+    it(
+      'should not treat a non-host or disabled editor as natively focusable: ' +
+        html,
+      () => {
+        fixture.innerHTML = html;
+        flatTreeSetup(fixture);
+        assert.isFalse(isNativelyFocusable(document.getElementById('target')));
+      }
+    );
+  });
+
+  it('should use the DOM parent for slotted editing hosts', () => {
+    fixture.innerHTML =
+      '<div id="host"><div id="target" contenteditable></div></div>';
+    const host = document.getElementById('host');
+    host.attachShadow({ mode: 'open' }).innerHTML =
+      '<div contenteditable><slot></slot></div>';
+    flatTreeSetup(fixture);
+    assert.isTrue(isNativelyFocusable(document.getElementById('target')));
+  });
+
+  it('should resolve editing hosts in serial virtual nodes', () => {
+    const outer = new axe.SerialVirtualNode({
+      nodeName: 'div',
+      attributes: { contenteditable: 'true' }
+    });
+    const inner = new axe.SerialVirtualNode({
+      nodeName: 'div',
+      attributes: { contenteditable: 'plaintext-only' }
+    });
+    inner.parent = outer;
+    assert.isTrue(isNativelyFocusable(outer));
+    assert.isFalse(isNativelyFocusable(inner));
+    const boundary = new axe.SerialVirtualNode({
+      nodeName: 'div',
+      attributes: { contenteditable: 'false' }
+    });
+    boundary.parent = outer;
+    inner.parent = boundary;
+    assert.isTrue(isNativelyFocusable(inner));
+  });
 });
