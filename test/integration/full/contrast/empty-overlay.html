@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Test Page</title>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="/node_modules/mocha/mocha.css"
+    />
+    <script src="/node_modules/mocha/mocha.js"></script>
+    <script src="/node_modules/chai/chai.js"></script>
+    <script src="/axe.js"></script>
+    <script>
+      mocha.setup({
+        timeout: 10000,
+        ui: 'bdd'
+      });
+      var assert = chai.assert;
+    </script>
+    <script src="/test/integration/no-ui-reporter.js"></script>
+    <style>
+      body {
+        background: #fff;
+        color: #000;
+      }
+
+      button {
+        position: relative;
+        padding: 10px;
+        border: 0;
+      }
+
+      .good {
+        background: #6200ee;
+        color: #fff;
+      }
+
+      .bad {
+        background: lightblue;
+        color: green;
+      }
+
+      .touch-target {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 48px;
+        transform: translateY(-50%);
+      }
+
+      .ripple,
+      .ripple::before {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .ripple::before {
+        content: '';
+        background: #fff;
+        opacity: 0;
+      }
+
+      .card {
+        position: relative;
+      }
+
+      .card a {
+        position: absolute;
+        inset: 0;
+      }
+
+      .visible::before {
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="fixture">
+      <button id="touch-target-good" class="good">
+        Button
+        <div class="touch-target"></div>
+      </button>
+      <button id="touch-target-bad" class="bad">
+        Button
+        <div class="touch-target"></div>
+      </button>
+      <button class="good">
+        <span id="ripple-good">Button</span>
+        <span class="ripple"></span>
+      </button>
+      <button class="bad">
+        <span id="ripple-bad">Button</span>
+        <span class="ripple"></span>
+      </button>
+      <button class="bad">
+        <span id="ripple-visible">Button</span>
+        <span class="ripple visible"></span>
+      </button>
+      <div class="card">
+        <p id="card-text">Some content</p>
+        <a href="#fixture" aria-hidden="true" tabindex="-1"></a>
+      </div>
+    </div>
+    <script src="empty-overlay.js"></script>
+    <script src="/test/integration/adapter.js"></script>
+  </body>
+</html>
