@@ -554,6 +554,7 @@ describe('color.getBackgroundColor', () => {
       'an input':
         '<input class="overlay" style="border: 0; background: none" value="x" />',
       'an SVG': '<svg class="overlay"></svg>',
+      'details without a summary': '<details class="overlay"></details>',
       'a dialog':
         '<dialog open class="overlay" style="margin: 0; border: 0; background: none"></dialog>'
     };
