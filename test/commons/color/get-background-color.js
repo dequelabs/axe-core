@@ -449,6 +449,142 @@ describe('color.getBackgroundColor', () => {
     );
   });
 
+  describe('with an element on top of the target', () => {
+    const { getBackgroundColor, incompleteData, Color } = axe.commons.color;
+
+    /**
+     * Get the background color of a text with an element on top of it
+     * @param {string} overlay HTML of the element
+     * @param {string} css Styles for the `.overlay` class
+     */
+    function getColorBelow(overlay, css = '') {
+      axe.testUtils.fixtureSetup(
+        html`
+          <style>
+            .overlay {
+              position: absolute;
+              inset: 0;
+              ${css}
+            }
+          </style>
+          <div style="position: relative; background: #00f; color: #fff">
+            <span id="target">Hello</span>
+            ${overlay}
+          </div>
+        `,
+        { shadow: true }
+      );
+      return getBackgroundColor(document.getElementById('target'));
+    }
+
+    function assertIgnored(...args) {
+      const actual = getColorBelow(...args);
+      assert.isNotNull(actual, incompleteData.get('bgColor'));
+      assertColorsClose(actual, new Color(0, 0, 255, 1));
+    }
+
+    function assertOverlap(...args) {
+      assert.isNull(getColorBelow(...args));
+      assert.equal(incompleteData.get('bgColor'), 'bgOverlap');
+    }
+
+    const emptyOverlays = {
+      'an empty element': ['<div class="overlay"></div>'],
+      'an element with only whitespace and comments': [
+        '<div class="overlay">\n  <!-- comment -->\n</div>'
+      ],
+      'an empty link': ['<a class="overlay" href="#" aria-hidden="true"></a>'],
+      'an undefined custom element': [
+        '<my-overlay class="overlay"></my-overlay>'
+      ],
+      'several empty elements': [
+        '<div class="overlay"></div><div class="overlay"></div>'
+      ],
+      'an element that covers part of the text': [
+        '<div class="overlay"></div>',
+        'right: auto; width: 10px;'
+      ],
+      'an outline without a style': [
+        '<div class="overlay"></div>',
+        'outline: 3px none red;'
+      ],
+      'a pseudo element with opacity: 0': [
+        '<div class="overlay"></div><style>.overlay::before { content: ""; position: absolute; inset: 0; background: red; opacity: 0; }</style>'
+      ],
+      'a pseudo element with display: none': [
+        '<div class="overlay"></div><style>.overlay::after { content: "x"; display: none; }</style>'
+      ]
+    };
+    for (const [name, args] of Object.entries(emptyOverlays)) {
+      it(`ignores ${name}`, () => {
+        assertIgnored(...args);
+      });
+    }
+
+    const visibleStyles = {
+      'a background color': 'background: rgba(255, 0, 0, 0.1);',
+      'a gradient': 'background: linear-gradient(red, blue);',
+      'a border': 'border-bottom: 1px solid red;',
+      'a border image':
+        'border: 0 solid; border-image: linear-gradient(red, blue) 1 / 5px;',
+      'an outline': 'outline: 1px dashed red;',
+      'a box-shadow': 'box-shadow: inset 0 0 0 99px red;',
+      'a filter': 'filter: drop-shadow(0 0 5px red);',
+      'a backdrop-filter': 'backdrop-filter: invert(1);',
+      'a scrollbar': 'overflow-y: scroll;',
+      'a list marker': 'display: list-item; list-style: inside disc;'
+    };
+    for (const [name, css] of Object.entries(visibleStyles)) {
+      it(`returns null for an element with ${name}`, () => {
+        assertOverlap('<div class="overlay"></div>', css);
+      });
+    }
+
+    const visibleElements = {
+      'an element with text': '<div class="overlay">x</div>',
+      'an element with a child element':
+        '<div class="overlay"><span></span></div>',
+      'an element with ::before':
+        '<div class="overlay"></div><style>.overlay::before { content: "x"; }</style>',
+      'an element with ::after':
+        '<div class="overlay"></div><style>.overlay::after { content: ""; background: red; }</style>',
+      'a canvas': '<canvas class="overlay"></canvas>',
+      'an image':
+        '<img class="overlay" style="width: 100%; height: 100%" alt="" />',
+      'an input':
+        '<input class="overlay" style="border: 0; background: none" value="x" />',
+      'an SVG': '<svg class="overlay"></svg>',
+      'a dialog':
+        '<dialog open class="overlay" style="margin: 0; border: 0; background: none"></dialog>'
+    };
+    for (const [name, overlay] of Object.entries(visibleElements)) {
+      it(`returns null for ${name}`, () => {
+        assertOverlap(overlay);
+      });
+    }
+
+    it('returns null for a custom element with a closed shadow root', () => {
+      if (!customElements.get('closed-overlay')) {
+        customElements.define(
+          'closed-overlay',
+          class extends HTMLElement {
+            constructor() {
+              super();
+              this.attachShadow({ mode: 'closed' }).innerHTML = 'x';
+            }
+          }
+        );
+      }
+      assertOverlap('<closed-overlay class="overlay"></closed-overlay>');
+    });
+
+    it('returns null for an element with content in an open shadow root', () => {
+      assertOverlap(
+        '<div class="overlay"><template shadowrootmode="open">x</template></div>'
+      );
+    });
+  });
+
   it('should count a TR as a background element for TD', () => {
     fixture.innerHTML = html`
       <div style="background-color:#007acc;">
