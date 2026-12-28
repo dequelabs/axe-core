@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Test Page</title>
+    <meta name="color-scheme" content="dark" />
+    <script src="/node_modules/mocha/mocha.js"></script>
+    <script src="/node_modules/chai/chai.js"></script>
+    <script src="/axe.js"></script>
+    <script>
+      mocha.setup({
+        timeout: 10000,
+        ui: 'bdd'
+      });
+      var assert = chai.assert;
+    </script>
+    <script src="/test/integration/no-ui-reporter.js"></script>
+  </head>
+
+  <body>
+    <!-- no element has a background, so the one of the browser is visible -->
+    <div id="fixture">
+      <p id="text">Text with the default color</p>
+      <p><a id="link" href="https://example.com">Link</a></p>
+      <p id="transparent" style="background: rgb(255 255 255 / 10%)">
+        Text on a transparent background
+      </p>
+      <p id="dark" style="color: #333">Text that is too dark</p>
+    </div>
+    <div id="mocha"></div>
+    <script src="dark-canvas.js"></script>
+    <script src="/test/integration/adapter.js"></script>
+  </body>
+</html>
