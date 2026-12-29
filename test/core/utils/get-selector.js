@@ -44,6 +44,19 @@ describe('axe.utils.getSelector', () => {
     axe._selectorData = undefined;
   });
 
+  it('does not use a form named host as the parent of the document element', () => {
+    fixture.innerHTML = '<form name="host"></form><p>Text</p>';
+    axe.setup(fixture);
+    try {
+      const data = axe._selectorData;
+      const documentElementRecord =
+        data._nodeRecords[data._elmToIdx.get(document.documentElement)];
+      assert.equal(documentElementRecord.parentIdx, -1);
+    } finally {
+      axe.teardown();
+    }
+  });
+
   it('should be a function', () => {
     assert.isFunction(axe.utils.getSelector);
   });
