@@ -85,4 +85,42 @@ describe('dom.getComposedParent', () => {
       assert.equal(actual, fixture.querySelector('#parent'));
     }
   );
+
+  ['form', 'img'].forEach(tag => {
+    it(
+      'returns null from the documentElement when a ' + tag + ' is named host',
+      () => {
+        const named = document.createElement(tag);
+        named.setAttribute('name', 'host');
+        fixture.appendChild(named);
+
+        assert.equal(document.host, named);
+        const parent = getComposedParent(document.documentElement);
+        assert.equal(parent === null ? null : parent.nodeName, null);
+      }
+    );
+  });
+
+  it('returns null for the child of a plain document fragment', () => {
+    const fragment = document.createDocumentFragment();
+    const child = document.createElement('div');
+    fragment.appendChild(child);
+
+    assert.isNull(getComposedParent(child));
+  });
+
+  (shadowSupport ? it : xit)(
+    'returns the shadow host when a form is named host',
+    () => {
+      fixture.innerHTML = '<form name="host"></form><div id="parent"></div>';
+      const host = fixture.querySelector('#parent');
+      const shadowRoot = host.attachShadow({ mode: 'open' });
+      shadowRoot.innerHTML = '<div id="target"></div>';
+
+      assert.equal(
+        getComposedParent(shadowRoot.querySelector('#target')),
+        host
+      );
+    }
+  );
 });

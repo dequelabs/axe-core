@@ -1,3 +1,4 @@
+/* global xit */
 // This method is mostly tested through color-contrast integrations
 describe('visually-sort', () => {
   const html = axe.testUtils.html;
@@ -114,4 +115,37 @@ describe('visually-sort', () => {
 
     assert.isAbove(visuallySort(vNodeA, vNodeB), 0);
   });
+
+  (axe.testUtils.shadowSupport.v1 ? it : xit)(
+    'sorts shadow DOM elements when a form is named host',
+    () => {
+      const light = queryDom(root, '#8')[0];
+      const otherLight = queryDom(root, '#10')[0];
+      const shadowChild = queryDom(root, '#shadow-host')[0].children[0];
+      visuallySort(light, otherLight); // Create the grid before limiting lookups.
+
+      const form = document.createElement('form');
+      form.name = 'host';
+      fixture.appendChild(form);
+      assert.equal(document.host, form);
+
+      // Stop the unfixed implementation quickly instead of exhausting memory.
+      const getRootNode = Node.prototype.getRootNode;
+      let calls = 0;
+      const stub = sinon
+        .stub(Node.prototype, 'getRootNode')
+        .callsFake(function (...args) {
+          if (++calls > 100) {
+            throw new Error('Too many root node lookups');
+          }
+          return getRootNode.apply(this, args);
+        });
+      try {
+        assert.isAbove(visuallySort(light, shadowChild), 0);
+        assert.isBelow(visuallySort(shadowChild, light), 0);
+      } finally {
+        stub.restore();
+      }
+    }
+  );
 });
