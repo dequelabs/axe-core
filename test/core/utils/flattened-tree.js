@@ -79,6 +79,13 @@ describe('axe.utils.getFlattenedTree', () => {
     assert(tree[0].actualNode === document.documentElement);
   });
 
+  it('should keep a form with a control named "documentElement"', () => {
+    fixture.innerHTML = '<form><input name="documentElement"></form>';
+    const form = fixture.querySelector('form');
+    const tree = axe.utils.getFlattenedTree(form);
+    assert.isTrue(tree[0].actualNode === form);
+  });
+
   it('should set `null` on the parent for the root node', () => {
     const tree = axe.utils.getFlattenedTree();
     assert(tree[0].parent === null);

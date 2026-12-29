@@ -144,6 +144,22 @@ describe('Context', () => {
       assert.deepEqual(result.include[0].actualNode, form);
     });
 
+    it('accepts a reference to a form with a control named "host"', () => {
+      fixture.innerHTML = html`
+        <form id="form"><input id="input" name="host" /></form>
+      `;
+      const result = new Context($id('form'));
+      assert.deepEqual(selectors(result.include), ['#form']);
+    });
+
+    it('accepts a reference to a form with a control named "documentElement"', () => {
+      fixture.innerHTML = html`
+        <form id="form"><input id="input" name="documentElement" /></form>
+      `;
+      const result = new Context($id('form'));
+      assert.deepEqual(selectors(result.include), ['#form']);
+    });
+
     it('accepts an array of node references', () => {
       fixture.innerHTML = '<div id="foo"><div id="bar"></div></div>';
       const result = new Context([$id('foo'), $id('bar')]);
@@ -280,6 +296,22 @@ describe('Context', () => {
       });
       assert.deepEqual(selectors(result.include), ['#foo', '#bar']);
       assert.deepEqual(selectors(result.exclude), ['#baz']);
+    });
+
+    it('excludes a form with a control named "host"', () => {
+      fixture.innerHTML = html`
+        <form id="form"><input id="input" name="host" /></form>
+      `;
+      const result = new Context({ exclude: $id('form') });
+      assert.deepEqual(selectors(result.exclude), ['#form']);
+    });
+
+    it('excludes a form with a control named "documentElement"', () => {
+      fixture.innerHTML = html`
+        <form id="form"><input id="input" name="documentElement" /></form>
+      `;
+      const result = new Context({ exclude: $id('form') });
+      assert.deepEqual(selectors(result.exclude), ['#form']);
     });
 
     it('should disregard bad input, non-matching selectors', () => {
