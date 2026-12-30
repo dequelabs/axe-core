@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>role-img-alt tests</title>
+  </head>
+  <body>
+    <div id="match">Bananas</div>
+    <div id="hidden-match" style="display: none">Banana bombs</div>
+
+    <div
+      role="img"
+      aria-label="blah"
+      id="pass1"
+      data-test="#pass1"
+      data-expect="passed"
+    ></div>
+    <div
+      role="img"
+      aria-labelledby="match"
+      id="pass2"
+      data-test="#pass2"
+      data-expect="passed"
+    ></div>
+    <div
+      role="img"
+      aria-labelledby="hidden-match"
+      id="pass3"
+      data-test="#pass3"
+      data-expect="passed"
+    ></div>
+    <div
+      role="img"
+      title="title"
+      id="pass4"
+      data-test="#pass4"
+      data-expect="passed"
+    ></div>
+    <div
+      role="image"
+      aria-label="blah"
+      id="pass5"
+      data-test="#pass5"
+      data-expect="passed"
+    ></div>
+
+    <div
+      role="img"
+      id="violation1"
+      data-test="#violation1"
+      data-expect="failed"
+    ></div>
+    <div
+      role="img"
+      aria-label=""
+      id="violation2"
+      data-test="#violation2"
+      data-expect="failed"
+    ></div>
+    <div
+      role="img"
+      alt="blah"
+      id="violation3"
+      data-test="#violation3"
+      data-expect="failed"
+    ></div>
+    <div
+      role="img"
+      aria-labelledby="no-match"
+      id="violation4"
+      data-test="#violation4"
+      data-expect="failed"
+    ></div>
+    <div
+      role="img"
+      title=""
+      id="violation5"
+      data-test="#violation5"
+      data-expect="failed"
+    ></div>
+    <div
+      role="image"
+      id="violation6"
+      data-test="#violation6"
+      data-expect="failed"
+    ></div>
+
+    <svg
+      id="inapplicable1"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+    >
+      <title>I am a circle</title>
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+  </body>
+</html>

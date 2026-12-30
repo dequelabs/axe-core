@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-text tests</title>
+  </head>
+  <body>
+    <h1>
+      <span role="text" id="pass1" data-test="#pass1" data-expect="passed"
+        >Digital accessibility, <br />
+        for everyone.
+      </span>
+    </h1>
+    <a href="#"
+      ><span role="text" id="pass2" data-test="#pass2" data-expect="passed"
+        >Buy <strong>t-shirts</strong> now</span
+      ></a
+    >
+    <div role="text" id="pass3" data-test="#pass3" data-expect="passed">
+      Some text<span> and some more text</span>
+    </div>
+
+    <div role="text" id="fail1" data-test="#fail1" data-expect="failed">
+      Still an <a href="#">interactive link</a> because of the author error.
+    </div>
+    <div role="text" id="fail2" data-test="#fail2" data-expect="failed">
+      <a href="#" role="none">Flattened text</a> because of the explicit role.
+    </div>
+    <div role="text" id="fail3" data-test="#fail3" data-expect="failed">
+      <a href="#" tabindex="-1" role="none">Flattened text</a> because of the
+      explicit role.
+    </div>
+    <p role="text" id="fail4" data-test="#fail4" data-expect="failed">
+      <button>Hello</button>
+    </p>
+    <p role="text" id="fail5" data-test="#fail5" data-expect="failed">
+      <button tabindex="-1">Hello</button>
+    </p>
+    <p role="text" id="pass4" data-test="#pass4" data-expect="passed">
+      <span tabindex="-1">Hello</span>
+    </p>
+    <div role="text" id="pass5" data-test="#pass5" data-expect="passed">
+      <a tabindex="-1"
+        >passes because no href makes this not have the implicit role of
+        'link'</a
+      >
+    </div>
+    <div role="text" id="pass6" data-test="#pass6" data-expect="passed">
+      <a
+        >passes because no href makes this not have the implicit role of
+        'link'</a
+      >
+    </div>
+  </body>
+</html>

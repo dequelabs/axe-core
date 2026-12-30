@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>object-alt tests</title>
+  </head>
+  <body>
+    <object
+      id="pass1"
+      title="This object has text"
+      data="data:text/html,Object%20content"
+      data-test="#pass1"
+      data-expect="passed"
+    ></object>
+    <object
+      id="pass2"
+      aria-label="this object has text"
+      data="data:text/html,Object%20content"
+      data-test="#pass2"
+      data-expect="passed"
+    ></object>
+    <span id="label1" data="data:text/html,Object%20content"
+      >this object has text</span
+    >
+    <object
+      id="pass3"
+      aria-labelledby="label1"
+      data="data:text/html,Object%20content"
+      data-test="#pass3"
+      data-expect="passed"
+    ></object>
+    <object
+      id="pass4"
+      role="presentation"
+      data="data:text/html,Object%20content"
+      data-test="#pass4"
+      data-expect="passed"
+    ></object>
+    <object
+      id="pass5"
+      role="none"
+      data="data:text/html,Object%20content"
+      data-test="#pass5"
+      data-expect="passed"
+    ></object>
+
+    <object
+      id="violation1"
+      data="data:text/html,Object%20content"
+      data-test="#violation1"
+      data-expect="failed"
+    ></object>
+    <object
+      id="violation2"
+      data="data:text/html,Object%20content"
+      data-test="#violation2"
+      data-expect="failed"
+    >
+      <div></div>
+    </object>
+    <object
+      id="violation3"
+      data="data:text/html,Object%20content"
+      data-test="#violation3"
+      data-expect="failed"
+    >
+      This object has text.
+    </object>
+    <object
+      id="violation4"
+      role="none"
+      tabindex="0"
+      data="data:text/html,Object%20content"
+      data-test="#violation4"
+      data-expect="failed"
+    ></object>
+    <object
+      id="violation5"
+      role="presentation"
+      tabindex="0"
+      data="data:text/html,Object%20content"
+      data-test="#violation5"
+      data-expect="failed"
+    ></object>
+    <object
+      id="violation6"
+      role="none"
+      aria-live="assertive"
+      data="data:text/html,Object%20content"
+      data-test="#violation6"
+      data-expect="failed"
+    ></object>
+    <object
+      id="violation7"
+      role="presentation"
+      aria-live="assertive"
+      data="data:text/html,Object%20content"
+      data-test="#violation7"
+      data-expect="failed"
+    ></object>
+    <object
+      id="violation8"
+      role="img"
+      data="data:text/html,Object%20content"
+      data-test="#violation8"
+      data-expect="failed"
+    ></object>
+    <object
+      id="violation9"
+      role="separator"
+      tabindex="0"
+      data="data:text/html,Object%20content"
+      data-test="#violation9"
+      data-expect="failed"
+    ></object>
+
+    <object id="inapplicable1"><!-- no data attribute --></object>
+    <object id="inapplicable2" data="">Fallback content</object>
+    <object
+      id="inapplicable3"
+      role="separator"
+      data="data:text/html,Object%20content"
+    ></object>
+  </body>
+</html>

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-required-children test</title>
+  </head>
+  <body>
+    <div role="list" id="pass1" data-test="#pass1" data-expect="passed">
+      <div role="listitem" id="ignore1">Item 1</div>
+    </div>
+    <div
+      role="list"
+      id="pass2"
+      aria-owns="ignore2"
+      data-test="#pass2"
+      data-expect="passed"
+    ></div>
+    <div role="listitem" id="ignore2"></div>
+    <div role="list" id="fail1" data-test="#fail1" data-expect="failed">
+      <div role="menuitem" id="ignore3"></div>
+    </div>
+    <div
+      role="list"
+      id="fail2"
+      aria-owns="ingore4"
+      data-test="#fail2"
+      data-expect="failed"
+    ></div>
+    <div role="row" id="fail3" data-test="#fail3" data-expect="failed"></div>
+    <div role="menuitem" id="ingore4"></div>
+    <div
+      role="list"
+      id="pass3"
+      aria-owns="parent"
+      data-test="#pass3"
+      data-expect="passed"
+    ></div>
+    <div id="parent">
+      <div role="listitem" id="ignore5"></div>
+    </div>
+    <div
+      role="grid"
+      id="incomplete1"
+      data-test="#incomplete1"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="list"
+      id="incomplete2"
+      data-test="#incomplete2"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="listbox"
+      id="incomplete3"
+      data-test="#incomplete3"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="table"
+      id="incomplete4"
+      data-test="#incomplete4"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="tablist"
+      id="incomplete5"
+      data-test="#incomplete5"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="tree"
+      id="incomplete6"
+      data-test="#incomplete6"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="treegrid"
+      id="incomplete7"
+      data-test="#incomplete7"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="rowgroup"
+      id="incomplete8"
+      data-test="#incomplete8"
+      data-expect="incomplete"
+    ></div>
+    <div
+      role="listbox"
+      id="incomplete9"
+      data-test="#incomplete9"
+      data-expect="incomplete"
+    >
+      <div></div>
+    </div>
+    <div
+      role="menu"
+      id="incomplete10"
+      data-test="#incomplete10"
+      data-expect="incomplete"
+    >
+      <!-- -->
+      <span role="menuitem" hidden></span>
+      <span role="none">
+        <span role="menuitem" aria-hidden="true">hidden</span>
+      </span>
+    </div>
+    <div
+      role="menubar"
+      id="incomplete11"
+      data-test="#incomplete11"
+      data-expect="incomplete"
+    ></div>
+    <div role="list" id="fail4" data-test="#fail4" data-expect="failed">
+      <div role="tabpanel" id="ignore6">
+        <div role="listitem" id="ignore7">List item 1</div>
+      </div>
+    </div>
+    <div role="grid" id="pass4" data-test="#pass4" data-expect="passed">
+      <div role="row" id="fail5" data-test="#fail5" data-expect="failed">
+        <span>Item 1</span>
+      </div>
+    </div>
+    <div role="grid" id="pass5" data-test="#pass5" data-expect="passed">
+      <div role="presentation" id="ignore8">
+        <div role="row" id="pass6" data-test="#pass6" data-expect="passed">
+          <div role="none" id="ingore9">
+            <span role="cell" id="ignore10">Item 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div role="menu" id="pass7" data-test="#pass7" data-expect="passed">
+      <ul role="group" id="ignore11">
+        <li role="menuitem" id="ignore12">>Inbox</li>
+        <li role="separator" id="ignored13"></li>
+        <li role="menuitem" id="ignore14">>Archive</li>
+        <li role="menuitem" id="ignore15">>Trash</li>
+      </ul>
+    </div>
+
+    <div role="suggestion" id="pass8" data-test="#pass8" data-expect="passed">
+      <span role="deletion">option</span>
+      <span role="insertion">option</span>
+    </div>
+
+    <div
+      role="suggestion"
+      id="fail6"
+      data-test="#fail6"
+      data-expect="failed"
+    ></div>
+
+    <div role="listbox" id="pass9" data-test="#pass9" data-expect="passed">
+      <div role="group">
+        <div role="option">option</div>
+      </div>
+    </div>
+
+    <div
+      role="list"
+      id="pass10"
+      aria-busy="true"
+      data-test="#pass10"
+      data-expect="passed"
+    ></div>
+    <div
+      role="suggestion"
+      id="pass11"
+      aria-busy="true"
+      data-test="#pass11"
+      data-expect="passed"
+    ></div>
+    <div
+      role="menu"
+      id="pass12"
+      aria-busy="true"
+      data-test="#pass12"
+      data-expect="passed"
+    ></div>
+    <div
+      role="listbox"
+      id="pass13"
+      aria-busy="true"
+      data-test="#pass13"
+      data-expect="passed"
+    ></div>
+
+    <div role="list" id="pass14" data-test="#pass14" data-expect="passed">
+      <script></script>
+      <style></style>
+      <canvas hidden></canvas>
+      <div><div role="listitem">Item 1</div></div>
+      <div role="generic"><div role="listitem">item 2</div></div>
+      <div role="presentation"><div role="listitem">item 2</div></div>
+      <div role="none"><div role="listitem">item 2</div></div>
+    </div>
+
+    <div role="suggestion" id="fail7" data-test="#fail7" data-expect="failed">
+      <div aria-busy="true"></div>
+    </div>
+    <div
+      role="suggestion"
+      id="fail8"
+      aria-busy="false"
+      data-test="#fail8"
+      data-expect="failed"
+    ></div>
+    <div role="list" id="fail9" data-test="#fail9" data-expect="failed">
+      <li>Item 1</li>
+      <span role="link">Item 2</span>
+    </div>
+    <div role="list" id="fail10" data-test="#fail10" data-expect="failed">
+      <div aria-live="polite">
+        <div role="listitem">List item 1</div>
+        <div role="listitem">List item 2</div>
+      </div>
+    </div>
+    <div role="list" id="fail11" data-test="#fail11" data-expect="failed">
+      <div tabindex="0">
+        <div role="listitem">List item 1</div>
+        <div role="listitem">List item 2</div>
+      </div>
+    </div>
+
+    <div role="list" id="fail12" data-test="#fail12" data-expect="failed">
+      <div aria-busy="true"></div>
+    </div>
+
+    <div
+      role="list"
+      id="fail13"
+      aria-busy="true"
+      data-test="#fail13"
+      data-expect="failed"
+    >
+      <div role="alert">unallowed role</div>
+    </div>
+
+    <div role="menu" id="fail14" data-test="#fail14" data-expect="failed">
+      <testutils-element with-role="listitem">List item 1</testutils-element>
+    </div>
+
+    <div role="list" id="fail15" data-test="#fail15" data-expect="failed">
+      <testutils-element with-role="alert">unallowed role</testutils-element>
+    </div>
+
+    <div role="list" id="fail16" data-test="#fail16" data-expect="failed">
+      <div role="caption">caption is not allowed in a list</div>
+      <div role="listitem">Item</div>
+    </div>
+
+    <div role="doc-bibliography" id="inapplicable1"></div>
+    <div role="doc-endnotes" id="inapplicable2"></div>
+    <div role="radiogroup" id="inapplicable3">
+      <div role="heading" aria-level="2">Heading</div>
+      <ul>
+        <li><div role="radio"></div></li>
+        <li><div role="radio"></div></li>
+      </ul>
+    </div>
+
+    <ul role="menu" id="pass15" data-test="#pass15" data-expect="passed">
+      <li role="none">
+        <a href="#" role="menuitem">Foo</a>
+        <ul role="menu" id="pass16" data-test="#pass16" data-expect="passed">
+          <li role="none">
+            <a href="#" role="menuitem">Bar</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+    <nav role="menubar" id="pass17" data-test="#pass17" data-expect="passed">
+      <a role="menuitem" href="">Item 1</a>
+      <a role="menuitem" href="">Item 2</a>
+      <span role="separator"></span>
+      <a role="menuitem" href="">Item 3</a>
+    </nav>
+
+    <div role="menu" id="pass18" data-test="#pass18" data-expect="passed">
+      <div role="menuitem">menu item</div>
+      <div aria-hidden="true">shouldn't be flagged but is</div>
+    </div>
+
+    <div role="list" id="pass19" data-test="#pass19" data-expect="passed">
+      <div role="presentation">
+        <div style="display: none">ignore</div>
+        <div style="visibility: hidden" aria-hidden="true">ignore</div>
+        <li>item 1</li>
+        <li>item 2</li>
+      </div>
+    </div>
+
+    <div role="menu" id="pass20" data-test="#pass20" data-expect="passed">
+      <testutils-element with-role="menuitem">List item 1</testutils-element>
+    </div>
+
+    <testutils-element
+      no-role
+      role="listbox"
+      with-aria-busy="true"
+      id="pass21"
+      data-test="#pass21"
+      data-expect="passed"
+    ></testutils-element>
+
+    <div role="table" id="pass22" data-test="#pass22" data-expect="passed">
+      <div role="caption">Contest Entrants</div>
+      <div role="rowgroup" id="pass23" data-test="#pass23" data-expect="passed">
+        <div role="row" id="pass24" data-test="#pass24" data-expect="passed">
+          <span role="columnheader">Contestant</span>
+          <span role="cell">Fred</span>
+        </div>
+      </div>
+    </div>
+
+    <div role="grid" id="pass25" data-test="#pass25" data-expect="passed">
+      <div role="caption">Caption</div>
+      <div role="row" id="pass26" data-test="#pass26" data-expect="passed">
+        <span role="gridcell">Cell</span>
+      </div>
+    </div>
+
+    <script src="/test/testutils-elements.js"></script>
+  </body>
+</html>

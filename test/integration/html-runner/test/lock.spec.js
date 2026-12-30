@@ -1,5 +1,11 @@
 const { assert } = require('chai');
-const { planLock, markGoals, lockSource, decideLoads } = require('../lib/lock');
+const {
+  planLock,
+  markGoals,
+  markAll,
+  lockSource,
+  decideLoads
+} = require('../lib/lock');
 
 function expectation(attrs, type, extra = {}) {
   return {
@@ -238,6 +244,18 @@ describe('html-runner lock', () => {
         }),
         {}
       );
+    });
+  });
+
+  describe('markAll', () => {
+    it('marks every element at its start tag, in <template> content too', () => {
+      const source =
+        PAGE_START + '<p>a<br></p><template><i></i></template>\n</body></html>';
+      const marked = markAll(source);
+      for (const tag of ['<p', '<br', '<template', '<i']) {
+        const at = source.indexOf(tag);
+        assert.include(marked, `${tag} data-lock-at="${at}"`, tag);
+      }
     });
   });
 

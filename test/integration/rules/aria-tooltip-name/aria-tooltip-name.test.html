@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-tooltip-name test</title>
+  </head>
+  <body>
+    <!-- PASS -->
+    <div id="pass1" role="tooltip" data-test="#pass1" data-expect="passed">
+      Copy this content
+    </div>
+    <div
+      id="pass2"
+      role="tooltip"
+      title="Copy this content"
+      data-test="#pass2"
+      data-expect="passed"
+    ></div>
+    <div
+      id="pass3"
+      role="tooltip"
+      aria-label="Copy this content"
+      data-test="#pass3"
+      data-expect="passed"
+    ></div>
+    <div
+      id="pass4"
+      role="tooltip"
+      aria-labelledby="copy"
+      data-test="#pass4"
+      data-expect="passed"
+    ></div>
+
+    <div id="copy">Copy this content</div>
+
+    <!-- FAIL -->
+    <div
+      id="fail1"
+      role="tooltip"
+      data-test="#fail1"
+      data-expect="failed"
+    ></div>
+    <div
+      id="fail2"
+      role="tooltip"
+      aria-labelledby="copy-non-existant"
+      data-test="#fail2"
+      data-expect="failed"
+    ></div>
+    <div
+      id="fail3"
+      role="tooltip"
+      aria-labelledby="copy-empty"
+      data-test="#fail3"
+      data-expect="failed"
+    ></div>
+
+    <div id="copy-empty"></div>
+
+    <!-- INAPPLICABLE -->
+    <img role="tooltip" alt="Label" id="inapplicable1" />
+    <input role="tooltip" title="Label" id="inapplicable2" />
+    <button role="tooltip" title="Label" id="inapplicable3"></button>
+    <a href="#" role="tooltip" title="Label" id="inapplicable4"></a>
+    <select role="tooltip" title="Label" id="inapplicable5">
+      <option value="volvo">Volvo</option>
+      <option value="saab">Saab</option>
+      <option value="opel">Opel</option>
+    </select>
+    <textarea role="tooltip" id="inapplicable6" title="Label"></textarea>
+  </body>
+</html>

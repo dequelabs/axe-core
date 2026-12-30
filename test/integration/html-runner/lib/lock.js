@@ -59,13 +59,39 @@ function planLock(expectation) {
  * @return {string} The page with the marks added
  */
 function markGoals(source) {
+  return markElements(source, attrs => !!attrs['data-goal']);
+}
+
+/**
+ * Mark every element in a page's source with data-lock-at, as markGoals()
+ * does for data-goal elements. The fixture converter uses it to find the
+ * elements a rule reports that have no expectation.
+ *
+ * @param {string} source The page as it is on disk
+ * @return {string} The page with the marks added
+ */
+function markAll(source) {
+  return markElements(source, () => true);
+}
+
+/**
+ * Add data-lock-at, the offset of its start tag, to each element in a page's
+ * source that shouldMark() picks.
+ *
+ * @param {string} source The page as it is on disk
+ * @param {(attrs: Object) => boolean} shouldMark Given the attributes on the
+ *   element's start tag (parse5 locations, by name)
+ * @return {string} The page with the marks added
+ */
+function markElements(source, shouldMark) {
   const inserts = [];
   const marked = new Set();
   for (const { el, at, dom } of sourceElements(source)) {
-    // Only data-goal on the element's own start tag: a repeated <body> tag
+    // Only attributes on the element's own start tag: a repeated <body> tag
     // adds its attributes to the first one, and the parser can rebuild an
     // element (an unclosed <b>) at the same offset
-    if (dom.nodeLocation(el).attrs?.['data-goal'] && !marked.has(at)) {
+    const attrs = dom.nodeLocation(el).attrs || {};
+    if (shouldMark(attrs) && !marked.has(at)) {
       marked.add(at);
       const tagEnd = at + /^<[^\s/>]+/.exec(source.slice(at))[0].length;
       inserts.push({ offset: tagEnd, text: ` ${LOCK_AT}="${at}"` });
@@ -333,4 +359,11 @@ function decideLoads({ loads, hasPageError }) {
   return { goal: { ...first, plan } };
 }
 
-module.exports = { planLock, markGoals, lockSource, decideLoads };
+module.exports = {
+  planLock,
+  markGoals,
+  markAll,
+  sourceElements,
+  lockSource,
+  decideLoads
+};

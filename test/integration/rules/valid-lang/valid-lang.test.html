@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>valid-lang test</title>
+  </head>
+  <body>
+    <p lang="en-US" id="pass1" data-test="#pass1" data-expect="passed">
+      English
+    </p>
+    <p xml:lang="en-US" id="pass2" data-test="#pass2" data-expect="passed">
+      English
+    </p>
+    <p
+      xml:lang="en-US"
+      lang="en-US"
+      id="pass3"
+      data-test="#pass3"
+      data-expect="passed"
+    >
+      Mix
+    </p>
+    <p
+      xml:lang="de"
+      lang="de"
+      id="pass4"
+      data-test="#pass4"
+      data-expect="passed"
+    >
+      Deutsch
+    </p>
+    <p lang="af" id="pass5" data-test="#pass5" data-expect="passed">
+      Afrikaans
+    </p>
+    <p lang="oma" id="pass6" data-test="#pass6" data-expect="passed">
+      Omaha (3 letter)
+    </p>
+    <p lang="isv" id="pass7" data-test="#pass7" data-expect="passed">
+      Interslavic
+    </p>
+
+    <p lang="gibberish-US" id="fail1" data-test="#fail1" data-expect="failed">
+      Not English
+    </p>
+    <p
+      xml:lang="gibberish-US"
+      id="fail2"
+      data-test="#fail2"
+      data-expect="failed"
+    >
+      Not English
+    </p>
+    <p
+      xml:lang="en-US"
+      lang="gibberish-US"
+      id="fail3"
+      data-test="#fail3"
+      data-expect="failed"
+    >
+      Mix
+    </p>
+    <p lang=" " id="fail4" data-test="#fail4" data-expect="failed">English</p>
+
+    <p lang="invalid" id="pass8" data-test="#pass8" data-expect="passed">
+      <!-- ignore -->
+    </p>
+    <p lang="invalid" id="pass9" data-test="#pass9" data-expect="passed">
+      <img alt="" />
+    </p>
+    <p lang="invalid" id="pass10" data-test="#pass10" data-expect="passed">
+      <span lang="en" id="pass11" data-test="#pass11" data-expect="passed"
+        >English</span
+      >
+    </p>
+    <p lang="hidden" id="pass12" data-test="#pass12" data-expect="passed">
+      <span hidden>English</span>
+    </p>
+
+    <article lang="english" id="fail5" data-test="#fail5" data-expect="failed">
+      <p aria-hidden="true">
+        They wandered into a strange Tiki bar on the edge of the small beach
+        town.
+      </p>
+    </article>
+  </body>
+</html>

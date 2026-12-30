@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>table-duplicate-name test</title>
+  </head>
+  <body>
+    <table id="pass1" data-test="#pass1" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass2" summary="" data-test="#pass2" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table
+      id="fail1"
+      summary="some table"
+      data-test="#fail1"
+      data-expect="failed"
+    >
+      <caption>
+        some table
+      </caption>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+    </table>
+  </body>
+</html>

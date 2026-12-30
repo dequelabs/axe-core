@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>autocomplete-valid tests</title>
+  </head>
+  <body>
+    <input
+      autocomplete="username"
+      id="pass1"
+      data-test="#pass1"
+      data-expect="passed"
+    />
+
+    <select
+      autocomplete="bday-month"
+      id="pass2"
+      data-test="#pass2"
+      data-expect="passed"
+    >
+      <option>January</option>
+      <option>...</option>
+    </select>
+
+    <textarea
+      autocomplete="Street-Address"
+      id="pass3"
+      data-test="#pass3"
+      data-expect="passed"
+    ></textarea>
+
+    <input
+      autocomplete="Work EMail"
+      id="pass4"
+      data-test="#pass4"
+      data-expect="passed"
+    />
+
+    <input
+      autocomplete="section-partner email"
+      id="pass5"
+      data-test="#pass5"
+      data-expect="passed"
+    />
+
+    <input
+      autocomplete="section-primary shipping work email"
+      id="pass6"
+      data-test="#pass6"
+      data-expect="passed"
+    />
+
+    <!-- Unknown autocomplete term -->
+    <input
+      autocomplete="badterm"
+      id="fail1"
+      data-test="#fail1"
+      data-expect="failed"
+    />
+
+    <!-- "work" not allowed before "photo" -->
+    <input
+      autocomplete="work photo"
+      id="fail2"
+      data-test="#fail2"
+      data-expect="failed"
+    />
+
+    <!-- invalid order of terms -->
+    <input
+      autocomplete="work shipping email"
+      id="fail3"
+      data-test="#fail3"
+      data-expect="failed"
+    />
+
+    <!-- comma seperated rather than space separated list -->
+    <input
+      autocomplete="work,email"
+      id="fail4"
+      data-test="#fail4"
+      data-expect="failed"
+    />
+
+    <!-- webauthn goes at the end -->
+    <input
+      autocomplete="webauthn email"
+      id="fail5"
+      data-test="#fail5"
+      data-expect="failed"
+    />
+
+    <!-- Incorrect element -->
+    <button autocomplete="username" id="inapplicable1"></button>
+
+    <!-- Empty attribute -->
+    <input autocomplete="" id="inapplicable2" />
+
+    <!-- Hidden through display:none -->
+    <input autocomplete="username" style="display: none" id="inapplicable3" />
+
+    <!-- Off screen and not focusable -->
+    <input
+      autocomplete="username"
+      tabindex="-1"
+      aria-hidden="true"
+      style="position: absolute; top: -9999em"
+      id="inapplicable4"
+    />
+
+    <!-- input button -->
+    <input type="button" autocomplete="username" id="inapplicable5" />
+
+    <!-- hidden -->
+    <input type="hidden" autocomplete="username" id="inapplicable6" />
+
+    <!-- native disabled -->
+    <input autocomplete="username" disabled id="inapplicable7" />
+
+    <!-- ARIA disabled -->
+    <input autocomplete="username" aria-disabled="true" id="inapplicable8" />
+
+    <!-- non-widget element -->
+    <input
+      type="button"
+      role="none"
+      tabindex="-1"
+      autocomplete="username"
+      id="inapplicable9"
+    />
+    <input autocomplete="  " id="inapplicable10" />
+
+    <input
+      autocomplete="on"
+      id="pass7"
+      data-test="#pass7"
+      data-expect="passed"
+    />
+    <input
+      autocomplete=" on "
+      id="pass8"
+      data-test="#pass8"
+      data-expect="passed"
+    />
+    <input
+      autocomplete=" OFF "
+      id="pass9"
+      data-test="#pass9"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="   name   "
+      id="pass10"
+      data-test="#pass10"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="honorific-prefix"
+      id="pass11"
+      data-test="#pass11"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="GIVEN-NAME"
+      id="pass12"
+      data-test="#pass12"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="additional-name"
+      id="pass13"
+      data-test="#pass13"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo billing family-name"
+      id="pass14"
+      data-test="#pass14"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="honorific-suffix"
+      id="pass15"
+      data-test="#pass15"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="nickname"
+      id="pass16"
+      data-test="#pass16"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="USERNAME"
+      id="pass17"
+      data-test="#pass17"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo new-password"
+      id="pass18"
+      data-test="#pass18"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="shipping current-password"
+      id="pass19"
+      data-test="#pass19"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="organization-title"
+      id="pass20"
+      data-test="#pass20"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="organization"
+      id="pass21"
+      data-test="#pass21"
+      data-expect="passed"
+    />
+    <textarea
+      autocomplete="section-foo street-address"
+      id="pass22"
+      data-test="#pass22"
+      data-expect="passed"
+    ></textarea>
+    <input
+      autocomplete="address-line1"
+      id="pass23"
+      data-test="#pass23"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="billing address-line2"
+      id="pass24"
+      data-test="#pass24"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="address-line3"
+      id="pass25"
+      data-test="#pass25"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo address-level4"
+      id="pass26"
+      data-test="#pass26"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="address-level3"
+      id="pass27"
+      data-test="#pass27"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="address-level2"
+      id="pass28"
+      data-test="#pass28"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="SHIPPING address-level1"
+      id="pass29"
+      data-test="#pass29"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo country"
+      id="pass30"
+      data-test="#pass30"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="country-name"
+      id="pass31"
+      data-test="#pass31"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="postal-code"
+      id="pass32"
+      data-test="#pass32"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="CC-name"
+      id="pass33"
+      data-test="#pass33"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo billing cc-given-name"
+      id="pass34"
+      data-test="#pass34"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-additional-name"
+      id="pass35"
+      data-test="#pass35"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-family-name"
+      id="pass36"
+      data-test="#pass36"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-number"
+      id="pass37"
+      data-test="#pass37"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo cc-exp"
+      id="pass38"
+      data-test="#pass38"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="shipping CC-Exp-Month"
+      id="pass39"
+      data-test="#pass39"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-exp-year"
+      id="pass40"
+      data-test="#pass40"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-csc"
+      id="pass41"
+      data-test="#pass41"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo cc-type"
+      id="pass42"
+      data-test="#pass42"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="transaction-currency"
+      id="pass43"
+      data-test="#pass43"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="billing transaction-amount"
+      id="pass44"
+      data-test="#pass44"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="language"
+      id="pass45"
+      data-test="#pass45"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo bday"
+      id="pass46"
+      data-test="#pass46"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="bday-day"
+      id="pass47"
+      data-test="#pass47"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="bday-month"
+      id="pass48"
+      data-test="#pass48"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo shipping bday-year"
+      id="pass49"
+      data-test="#pass49"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="sex"
+      id="pass50"
+      data-test="#pass50"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="url"
+      id="pass51"
+      data-test="#pass51"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="photo"
+      id="pass52"
+      data-test="#pass52"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo photo"
+      id="pass53"
+      data-test="#pass53"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="HOME TEL"
+      id="pass54"
+      data-test="#pass54"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo shipping work tel-country-code"
+      id="pass55"
+      data-test="#pass55"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="mobile tel-national"
+      id="pass56"
+      data-test="#pass56"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="fax tel-area-code"
+      id="pass57"
+      data-test="#pass57"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="pager tel-local"
+      id="pass58"
+      data-test="#pass58"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="home tel-local-prefix"
+      id="pass59"
+      data-test="#pass59"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="work tel-local-suffix"
+      id="pass60"
+      data-test="#pass60"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="SECTION-foo mobile tel-extension"
+      id="pass61"
+      data-test="#pass61"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="fax email"
+      id="pass62"
+      data-test="#pass62"
+      data-expect="passed"
+    />
+    <input
+      type="username"
+      autocomplete="email"
+      id="pass83"
+      data-test="#pass83"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="pager impp"
+      id="pass63"
+      data-test="#pass63"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="off"
+      id="pass64"
+      name="input_1"
+      placeholder="Numeric Input Field"
+      value="42"
+      type="tel"
+      data-test="#pass64"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="on"
+      id="pass65"
+      value=""
+      type="url"
+      data-test="#pass65"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="off"
+      id="pass66"
+      value="42"
+      type="datetime-local"
+      data-test="#pass66"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="street-address"
+      id="pass67"
+      type="text"
+      data-test="#pass67"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="on"
+      id="pass68"
+      value=""
+      type="url     "
+      data-test="#pass68"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="off"
+      id="pass69"
+      value="42"
+      type="   DateTime-Local"
+      data-test="#pass69"
+      data-expect="passed"
+    />
+
+    <input
+      autocomplete="tel-country-code"
+      id="pass70"
+      type="tel"
+      data-test="#pass70"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="tel-national"
+      id="pass71"
+      type="tel"
+      data-test="#pass71"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="tel-area-code"
+      id="pass72"
+      type="tel"
+      data-test="#pass72"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="tel-local"
+      id="pass73"
+      type="tel"
+      data-test="#pass73"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="tel-local-prefix"
+      id="pass74"
+      type="tel"
+      data-test="#pass74"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="tel-local-suffix"
+      id="pass75"
+      type="tel"
+      data-test="#pass75"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="tel-extension"
+      id="pass76"
+      type="tel"
+      data-test="#pass76"
+      data-expect="passed"
+    />
+
+    <input
+      autocomplete="one-time-code"
+      id="pass77"
+      data-test="#pass77"
+      data-expect="passed"
+    />
+
+    <input
+      autocomplete="cc-number"
+      type="tel"
+      id="pass78"
+      data-test="#pass78"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-exp"
+      type="tel"
+      id="pass79"
+      data-test="#pass79"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-exp-month"
+      type="tel"
+      id="pass80"
+      data-test="#pass80"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-exp-year"
+      type="tel"
+      id="pass81"
+      data-test="#pass81"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="cc-csc"
+      type="tel"
+      id="pass82"
+      data-test="#pass82"
+      data-expect="passed"
+    />
+
+    <!-- Attribute values that contains synonyms of on/off -->
+    <input
+      autocomplete="none"
+      id="pass84"
+      data-test="#pass84"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="false"
+      id="pass85"
+      data-test="#pass85"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="true"
+      id="pass86"
+      data-test="#pass86"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="disabled"
+      id="pass87"
+      data-test="#pass87"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="enabled"
+      id="pass88"
+      data-test="#pass88"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="undefined"
+      id="pass89"
+      data-test="#pass89"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="null"
+      id="pass90"
+      data-test="#pass90"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="xon"
+      id="pass91"
+      data-test="#pass91"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="xoff"
+      id="pass92"
+      data-test="#pass92"
+      data-expect="passed"
+    />
+
+    <!-- Webauthn tokens -->
+    <input
+      autocomplete="email webauthn"
+      id="pass93"
+      data-test="#pass93"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo email webauthn"
+      id="pass94"
+      data-test="#pass94"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo work email webauthn"
+      id="pass95"
+      data-test="#pass95"
+      data-expect="passed"
+    />
+    <input
+      autocomplete="section-foo billing work email webauthn"
+      id="pass96"
+      data-test="#pass96"
+      data-expect="passed"
+    />
+
+    <!-- Incomplete, ignored values -->
+    <input
+      autocomplete="text"
+      id="incomplete1"
+      data-test="#incomplete1"
+      data-expect="incomplete"
+    />
+    <input
+      autocomplete="pronouns"
+      id="incomplete2"
+      data-test="#incomplete2"
+      data-expect="incomplete"
+    />
+    <input
+      autocomplete="gender"
+      id="incomplete3"
+      data-test="#incomplete3"
+      data-expect="incomplete"
+    />
+    <input
+      autocomplete="message"
+      id="incomplete4"
+      data-test="#incomplete4"
+      data-expect="incomplete"
+    />
+    <input
+      autocomplete="content"
+      id="incomplete5"
+      data-test="#incomplete5"
+      data-expect="incomplete"
+    />
+
+    <!-- When readonly attributes placed, should be ignored -->
+    <input autocomplete="badterm" readonly id="inapplicable11" />
+    <input autocomplete="badterm" aria-readonly="true" id="inapplicable12" />
+  </body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>select-name test</title>
+  </head>
+  <body>
+    <form action="#">
+      <select id="fail1" data-test="#fail1" data-expect="failed"></select>
+      <select
+        aria-label="label"
+        id="pass1"
+        data-test="#pass1"
+        data-expect="passed"
+      ></select>
+      <select
+        aria-labelledby="label"
+        id="pass2"
+        data-test="#pass2"
+        data-expect="passed"
+      ></select>
+      <div id="label">Label</div>
+      <label>
+        Label
+        <select id="pass3" data-test="#pass3" data-expect="passed"></select>
+      </label>
+
+      <label
+        ><select id="fail2" data-test="#fail2" data-expect="failed"></select
+      ></label>
+      <label for="fail3">
+        <select id="fail3" data-test="#fail3" data-expect="failed">
+          <option>Thing</option>
+        </select>
+      </label>
+      <label for="pass4">Label</label>
+      <select id="pass4" data-test="#pass4" data-expect="passed"></select>
+
+      <select
+        id="pass5"
+        title="Label"
+        data-test="#pass5"
+        data-expect="passed"
+      ></select>
+
+      <div>
+        <label>
+          <select id="fail4" data-test="#fail4" data-expect="failed">
+            <option selected="selected">Chosen</option>
+            <option>Not Selected</option>
+          </select>
+        </label>
+      </div>
+
+      <select
+        id="fail5"
+        role="presentation"
+        data-test="#fail5"
+        data-expect="failed"
+      ></select>
+      <select
+        id="fail6"
+        role="none"
+        data-test="#fail6"
+        data-expect="failed"
+      ></select>
+
+      <select
+        id="pass6"
+        role="presentation"
+        disabled
+        data-test="#pass6"
+        data-expect="passed"
+      ></select>
+      <select
+        id="pass7"
+        role="none"
+        disabled
+        data-test="#pass7"
+        data-expect="passed"
+      ></select>
+
+      <label>
+        <select id="fail7" data-test="#fail7" data-expect="failed">
+          <option>val</option>
+        </select>
+      </label>
+      <label for="fail8">
+        <select id="fail8" data-test="#fail8" data-expect="failed">
+          <option>val</option>
+        </select>
+      </label>
+      <div id="lbl-f9">
+        <select
+          id="fail9"
+          aria-labelledby="lbl-f9"
+          data-test="#fail9"
+          data-expect="failed"
+        >
+          <option>val</option>
+        </select>
+      </div>
+    </form>
+  </body>
+</html>

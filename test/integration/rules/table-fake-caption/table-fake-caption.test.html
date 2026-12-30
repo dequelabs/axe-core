@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>table-fake-caption test</title>
+  </head>
+  <body>
+    <table id="pass1" role="grid" data-test="#pass1" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass2" role="grid" data-test="#pass2" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+        <th>AXE</th>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr></tr>
+    </table>
+
+    <table id="fail1" role="grid" data-test="#fail1" data-expect="failed">
+      <tr>
+        <th colspan="2">AXE</th>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr></tr>
+    </table>
+
+    <table id="fail2" role="grid" data-test="#fail2" data-expect="failed">
+      <tr>
+        <td colspan="2">AXE</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr></tr>
+    </table>
+
+    <table id="ignored1" role="presentation">
+      <tr>
+        <td colspan="2">AXE</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr></tr>
+    </table>
+  </body>
+</html>

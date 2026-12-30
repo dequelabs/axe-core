@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>td-has-header test</title>
+  </head>
+  <body>
+    <table id="ignored1">
+      <tr>
+        <th>AXE</th>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="ignored2">
+      <tr>
+        <th>AXE</th>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass1" data-test="#pass1" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+        <th>AXE</th>
+        <th>AXE</th>
+        <th>AXE</th>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass2" data-test="#pass2" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass3" data-test="#pass3" data-expect="passed">
+      <tr>
+        <th>AXE</th>
+        <th>AXE</th>
+        <th>AXE</th>
+        <th>AXE</th>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass4" data-test="#pass4" data-expect="passed">
+      <tr>
+        <td role="columnheader">AXE</td>
+        <td role="columnheader">AXE</td>
+        <td role="columnheader">AXE</td>
+        <td role="columnheader">AXE</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="pass5" data-test="#pass5" data-expect="passed">
+      <tr>
+        <td role="rowheader">AXE</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td role="rowheader">AXE</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td role="rowheader">AXE</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td role="rowheader">AXE</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="fail1" data-test="#fail1" data-expect="failed">
+      <tr>
+        <th>AXE</th>
+        <th>AXE</th>
+        <th>AXE</th>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+
+    <table id="fail2" data-test="#fail2" data-expect="failed">
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <th>AXE</th>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+      <tr>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+        <td>axe</td>
+      </tr>
+    </table>
+  </body>
+</html>

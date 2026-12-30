@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-braille-equivalent tests</title>
+  </head>
+  <body>
+    <button
+      id="pass1"
+      aria-braillelabel="hello"
+      data-test="#pass1"
+      data-expect="passed"
+    >
+      Hello
+    </button>
+    <button
+      id="pass2"
+      aria-braillelabel=""
+      data-test="#pass2"
+      data-expect="passed"
+    ></button>
+    <button
+      id="incomplete1"
+      aria-braillelabel="hello"
+      data-test="#incomplete1"
+      data-expect="incomplete"
+    ></button>
+
+    <aside
+      id="pass3"
+      aria-roledescription="table of contents"
+      aria-brailleroledescription=""
+      data-test="#pass3"
+      data-expect="passed"
+    ></aside>
+
+    <aside
+      id="pass4"
+      aria-roledescription="table of contents"
+      aria-brailleroledescription="table of contents"
+      data-test="#pass4"
+      data-expect="passed"
+    ></aside>
+
+    <aside
+      id="pass5"
+      aria-roledescription=""
+      aria-brailleroledescription=""
+      data-test="#pass5"
+      data-expect="passed"
+    ></aside>
+
+    <aside
+      id="incomplete2"
+      aria-roledescription=""
+      aria-brailleroledescription="table of contents"
+      data-test="#incomplete2"
+      data-expect="incomplete"
+    ></aside>
+  </body>
+</html>

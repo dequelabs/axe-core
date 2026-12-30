@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>presentation-role-conflict tests</title>
+  </head>
+  <body>
+    <h1 id="pass1" role="none" data-test="#pass1" data-expect="passed">
+      Just some big text
+    </h1>
+    <h1 id="pass2" role="presentation" data-test="#pass2" data-expect="passed">
+      Just some big text
+    </h1>
+    <img
+      id="pass3"
+      alt=""
+      src="img.png"
+      data-test="#pass3"
+      data-expect="passed"
+    />
+
+    <li
+      id="fail1"
+      role="presentation"
+      aria-label="My Heading"
+      data-test="#fail1"
+      data-expect="failed"
+    >
+      Hello
+    </li>
+    <h1
+      id="fail2"
+      role="none"
+      aria-label="My Heading"
+      data-test="#fail2"
+      data-expect="failed"
+    >
+      Hello
+    </h1>
+    <img
+      id="fail3"
+      alt
+      aria-label="foo"
+      src="img.png"
+      data-test="#fail3"
+      data-expect="failed"
+    />
+    <img
+      id="fail4"
+      alt=""
+      tabindex="0"
+      src="img.png"
+      data-test="#fail4"
+      data-expect="failed"
+    />
+    <img
+      id="fail5"
+      alt=""
+      aria-live="assertive"
+      src="img.png"
+      data-test="#fail5"
+      data-expect="failed"
+    />
+
+    <div id="inapplicable1" role="presentation">Test</div>
+    <div id="inapplicable2" role="presentation">Test Button</div>
+    <img id="inapplicable3" alg="foo" src="img.png" />
+    <img id="inapplicable4" aria-label="foo" src="img.png" />
+  </body>
+</html>

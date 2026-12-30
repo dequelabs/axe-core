@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>server-side-image-map test</title>
+  </head>
+  <body>
+    <p>
+      <img
+        ismap
+        src="image.jpg"
+        id="incomplete"
+        data-test="#incomplete"
+        data-expect="incomplete"
+      />
+    </p>
+    <p><img src="image.jpg" id="pass" /></p>
+  </body>
+</html>

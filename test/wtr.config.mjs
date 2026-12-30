@@ -256,6 +256,9 @@ const testRunnerHtml = testFramework => /* html */ `
       var expect = chai.expect;
     </script>
 
+    <!-- testutils-element and testutils-form-element -->
+    <script src="/test/testutils-elements.js"></script>
+
     <!-- axe test utilities (MockCheckContext, fixtures, etc.) -->
     <!-- Loaded as a module so it can use top-level import statements.
          Module scripts execute after classic scripts, so axe/chai/sinon globals

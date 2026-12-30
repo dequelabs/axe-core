@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>list test</title>
+  </head>
+  <body>
+    <ul id="emptyul" data-test="#emptyul" data-expect="passed"></ul>
+    <ul id="scriptemptyul" data-test="#scriptemptyul" data-expect="passed">
+      <script></script>
+      <template></template>
+    </ul>
+    <ul id="divul" data-test="#divul" data-expect="failed">
+      <div>This shouldn't be here.</div>
+    </ul>
+    <ul id="mixedul" data-test="#mixedul" data-expect="failed">
+      <li>Correct.</li>
+      <div>Wrong.</div>
+    </ul>
+    <ul id="properul" data-test="#properul" data-expect="passed">
+      <li>One.</li>
+      <li>Two.</li>
+    </ul>
+    <ul id="scriptproperul" data-test="#scriptproperul" data-expect="passed">
+      <script></script>
+      <template></template>
+      <li>One.</li>
+      <li>Two.</li>
+    </ul>
+    <ul id="internalul" data-test="#internalul" data-expect="passed">
+      <li>One.</li>
+      <testutils-element with-role="listitem">Two</testutils-element>
+    </ul>
+    <ul
+      id="ulrolledinternal"
+      data-test="#ulrolledinternal"
+      data-expect="failed"
+    >
+      <li>One.</li>
+      <testutils-element>Two</testutils-element>
+    </ul>
+    <ol id="emptyol" data-test="#emptyol" data-expect="passed"></ol>
+    <ol id="scriptemptyol" data-test="#scriptemptyol" data-expect="passed">
+      <script></script>
+      <template></template>
+    </ol>
+    <ol id="divol" data-test="#divol" data-expect="failed">
+      <div>This shouldn't be here.</div>
+    </ol>
+    <ol id="mixedol" data-test="#mixedol" data-expect="failed">
+      <li>Correct.</li>
+      <div>Wrong.</div>
+    </ol>
+    <ol id="properol" data-test="#properol" data-expect="passed">
+      <li>One.</li>
+      <li>Two.</li>
+    </ol>
+    <ol id="scriptproperol" data-test="#scriptproperol" data-expect="passed">
+      <script></script>
+      <template></template>
+      <li>One.</li>
+      <li>Two.</li>
+    </ol>
+    <ul id="ulrolledallli" data-test="#ulrolledallli" data-expect="failed">
+      <li role="menuitem">One.</li>
+      <li role="menuitem">Two.</li>
+    </ul>
+    <ul id="ulrolledli" data-test="#ulrolledli" data-expect="failed">
+      <li>One.</li>
+      <li role="menuitem">Two</li>
+    </ul>
+    <ol id="olrolledallli" data-test="#olrolledallli" data-expect="failed">
+      <li role="menuitem">One.</li>
+      <li role="menuitem">Two.</li>
+    </ol>
+    <ol id="olrolledli" data-test="#olrolledli" data-expect="failed">
+      <li>One.</li>
+      <li role="menuitem">Two</li>
+    </ol>
+    <ol id="internalol" data-test="#internalol" data-expect="passed">
+      <li>One.</li>
+      <testutils-element with-role="listitem">Two</testutils-element>
+    </ol>
+    <ol
+      id="olrolledinternal"
+      data-test="#olrolledinternal"
+      data-expect="failed"
+    >
+      <li>One.</li>
+      <testutils-element>Two</testutils-element>
+    </ol>
+
+    <script src="/test/testutils-elements.js"></script>
+  </body>
+</html>

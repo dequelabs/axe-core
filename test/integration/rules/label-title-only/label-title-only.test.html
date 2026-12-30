@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>label-title-only test</title>
+  </head>
+  <body>
+    <form action="#">
+      <input
+        type="text"
+        id="fail1"
+        title="Label"
+        data-test="#fail1"
+        data-expect="failed"
+      />
+      <select
+        id="fail2"
+        title="Label"
+        data-test="#fail2"
+        data-expect="failed"
+      ></select>
+      <textarea
+        id="fail3"
+        title="Label"
+        data-test="#fail3"
+        data-expect="failed"
+      ></textarea>
+      <input
+        type="text"
+        id="fail4"
+        aria-describedby="hi"
+        data-test="#fail4"
+        data-expect="failed"
+      />
+
+      <label for="pass1">Hi</label>
+      <input
+        type="text"
+        id="pass1"
+        title="Hello"
+        data-test="#pass1"
+        data-expect="passed"
+      />
+
+      <label>
+        Hi
+        <input
+          type="text"
+          id="pass2"
+          title="Hello"
+          data-test="#pass2"
+          data-expect="passed"
+        />
+      </label>
+
+      <input
+        type="text"
+        id="pass3"
+        title="Hello"
+        aria-label="Hi"
+        data-test="#pass3"
+        data-expect="passed"
+      />
+
+      <div id="hi">Hi</div>
+      <input
+        type="text"
+        id="pass4"
+        title="Hello"
+        aria-labelledby="hi"
+        data-test="#pass4"
+        data-expect="passed"
+      />
+
+      <label for="pass5">Hi</label>
+      <input
+        type="text"
+        id="pass5"
+        aria-describedby="hi"
+        data-test="#pass5"
+        data-expect="passed"
+      />
+
+      <label>
+        Hi
+        <input
+          type="text"
+          id="pass6"
+          aria-describedby="hi"
+          data-test="#pass6"
+          data-expect="passed"
+        />
+      </label>
+
+      <input
+        type="text"
+        id="pass7"
+        aria-describedby="hi"
+        aria-label="Hi"
+        data-test="#pass7"
+        data-expect="passed"
+      />
+      <input
+        id="pass8"
+        aria-describedby="hi"
+        aria-labelledby="hi"
+        data-test="#pass8"
+        data-expect="passed"
+      />
+
+      <div id="hihidden" aria-hidden="true">Hi hidden</div>
+      <input
+        type="text"
+        id="pass9"
+        aria-labelledby="hihidden"
+        data-test="#pass9"
+        data-expect="passed"
+      />
+      <input
+        type="text"
+        id="pass10"
+        title="Hello"
+        aria-labelledby="hihidden"
+        data-test="#pass10"
+        data-expect="passed"
+      />
+      <input
+        type="text"
+        id="pass11"
+        title="Hello"
+        aria-describedby="hi"
+        aria-labelledby="hihidden"
+        data-test="#pass11"
+        data-expect="passed"
+      />
+    </form>
+  </body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-command-name test</title>
+  </head>
+  <body>
+    <!-- PASS -->
+    <div id="pass1" role="link" data-test="#pass1" data-expect="passed">
+      Home
+    </div>
+    <div
+      id="pass2"
+      role="link"
+      title="About"
+      data-test="#pass2"
+      data-expect="passed"
+    ></div>
+    <div
+      id="pass3"
+      role="link"
+      aria-label="Products"
+      data-test="#pass3"
+      data-expect="passed"
+    ></div>
+    <div
+      id="pass4"
+      role="link"
+      aria-labelledby="contact"
+      data-test="#pass4"
+      data-expect="passed"
+    ></div>
+    <div id="contact">Contact us</div>
+
+    <div id="pass5" role="button" data-test="#pass5" data-expect="passed">
+      Submit
+    </div>
+    <div
+      id="pass6"
+      role="button"
+      title="Upload"
+      data-test="#pass6"
+      data-expect="passed"
+    ></div>
+    <div
+      id="pass7"
+      role="button"
+      aria-label="Download"
+      data-test="#pass7"
+      data-expect="passed"
+    ></div>
+    <div
+      id="pass8"
+      role="button"
+      aria-labelledby="print"
+      data-test="#pass8"
+      data-expect="passed"
+    ></div>
+
+    <div role="menu">
+      <div id="pass9" role="menuitem" data-test="#pass9" data-expect="passed">
+        New
+      </div>
+      <div
+        id="pass10"
+        role="menuitem"
+        title="Open"
+        data-test="#pass10"
+        data-expect="passed"
+      ></div>
+      <div
+        id="pass11"
+        role="menuitem"
+        aria-label="Save"
+        data-test="#pass11"
+        data-expect="passed"
+      ></div>
+      <div
+        id="pass12"
+        role="menuitem"
+        aria-labelledby="print"
+        data-test="#pass12"
+        data-expect="passed"
+      ></div>
+    </div>
+
+    <div id="print">print file</div>
+
+    <!-- FAIL -->
+    <div id="fail1" role="link" data-test="#fail1" data-expect="failed"></div>
+    <div
+      id="fail2"
+      role="link"
+      aria-labelledby="non-existant"
+      data-test="#fail2"
+      data-expect="failed"
+    ></div>
+    <div
+      id="fail3"
+      role="link"
+      aria-labelledby="div-empty"
+      data-test="#fail3"
+      data-expect="failed"
+    ></div>
+
+    <div id="fail4" role="button" data-test="#fail4" data-expect="failed"></div>
+    <div
+      id="fail5"
+      role="button"
+      aria-labelledby="non-existant"
+      data-test="#fail5"
+      data-expect="failed"
+    ></div>
+    <div
+      id="fail6"
+      role="button"
+      aria-labelledby="div-empty"
+      data-test="#fail6"
+      data-expect="failed"
+    ></div>
+
+    <div role="menu">
+      <div
+        id="fail7"
+        role="menuitem"
+        data-test="#fail7"
+        data-expect="failed"
+      ></div>
+      <div
+        id="fail8"
+        role="menuitem"
+        aria-labelledby="non-existant"
+        data-test="#fail8"
+        data-expect="failed"
+      ></div>
+      <div
+        id="fail9"
+        role="menuitem"
+        aria-labelledby="div-empty"
+        data-test="#fail9"
+        data-expect="failed"
+      ></div>
+    </div>
+
+    <div id="div-empty"></div>
+
+    <!-- INAPPLICABLE -->
+    <a href="/" role="link">Home</a>
+    <button role="button">Save</button>
+    <img role="button" alt="Send" id="inapplicable1" />
+    <div role="menu">
+      <input role="menuitem" title="Label" id="inapplicable2" />
+      <button role="menuitem" title="Label" id="inapplicable3"></button>
+      <a href="#" role="menuitem" title="Label" id="inapplicable4"></a>
+      <select role="menuitem" title="Label" id="inapplicable5">
+        <option value="volvo">Volvo</option>
+        <option value="saab">Saab</option>
+        <option value="opel">Opel</option>
+      </select>
+      <textarea role="menuitem" id="inapplicable6" title="Label"></textarea>
+    </div>
+  </body>
+</html>

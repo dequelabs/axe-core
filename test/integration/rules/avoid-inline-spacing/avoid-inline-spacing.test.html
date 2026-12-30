@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>avoid-inline-spacing tests</title>
+  </head>
+  <body>
+    <!-- Pass -->
+    <p
+      id="pass1"
+      style="font-size: 200%"
+      data-test="#pass1"
+      data-expect="passed"
+    >
+      I stepped on a Corn Flake, now I'm a Cereal Killer
+    </p>
+    <p
+      id="pass2"
+      style="line-height: 1.5"
+      data-test="#pass2"
+      data-expect="passed"
+    >
+      On a scale from one to ten what is your favourite colour of the alphabet.
+    </p>
+    <p
+      id="pass3"
+      style="letter-spacing: 50px"
+      data-test="#pass3"
+      data-expect="passed"
+    >
+      The quick brown fox jumped over the lazy dog
+    </p>
+    <p
+      id="pass4"
+      style="word-spacing: 10px"
+      data-test="#pass4"
+      data-expect="passed"
+    >
+      A group of 24 Caterpillars have 694 legs
+    </p>
+    <p
+      id="pass5"
+      style="word-spacing: 20ch; letter-spacing: 50rem; line-height: 3"
+      data-test="#pass5"
+      data-expect="passed"
+    >
+      Look, a distraction!
+    </p>
+    <p
+      id="pass6"
+      style="line-height: 1.5em !important"
+      data-test="#pass6"
+      data-expect="passed"
+    >
+      Banana<br />pass
+    </p>
+    <!-- one-liner   -->
+    <p
+      id="pass7"
+      style="line-height: 1.4em !important"
+      data-test="#pass7"
+      data-expect="passed"
+    >
+      Banana
+    </p>
+    <p
+      id="pass8"
+      style="letter-spacing: 0.12em !important"
+      data-test="#pass8"
+      data-expect="passed"
+    >
+      We need more cheeeeeeessseeeee!!!
+    </p>
+    <p
+      id="pass9"
+      style="word-spacing: 0.16em !important"
+      data-test="#pass9"
+      data-expect="passed"
+    >
+      The cheese grater is in the way!
+    </p>
+
+    <!-- CSS keywords -->
+    <p
+      id="pass10"
+      style="letter-spacing: unset !important"
+      data-test="#pass10"
+      data-expect="passed"
+    >
+      Banana
+    </p>
+    <p
+      id="pass11"
+      style="word-spacing: inherit !important"
+      data-test="#pass11"
+      data-expect="passed"
+    >
+      Banana
+    </p>
+    <p
+      id="pass12"
+      style="line-height: revert !important"
+      data-test="#pass12"
+      data-expect="passed"
+    >
+      Banana<br />pass
+    </p>
+    <p
+      id="pass13"
+      style="line-height: revert-layer !important"
+      data-test="#pass13"
+      data-expect="passed"
+    >
+      Banana<br />pass
+    </p>
+
+    <div
+      id="pass14"
+      style="word-spacing: 0.1em !important"
+      data-test="#pass14"
+      data-expect="passed"
+    >
+      <p
+        id="pass15"
+        style="word-spacing: 0.2em !important"
+        data-test="#pass15"
+        data-expect="passed"
+      >
+        The toy brought back fond memories of being lost in the rain forest.
+      </p>
+    </div>
+    <div
+      id="pass16"
+      style="font-size: 16px; word-spacing: 2px !important"
+      data-test="#pass16"
+      data-expect="passed"
+    >
+      <p
+        id="pass17"
+        style="font-size: 10px"
+        data-test="#pass17"
+        data-expect="passed"
+      >
+        The toy brought back fond memories of being lost in the rain forest.
+      </p>
+    </div>
+
+    <!-- Fail -->
+    <p
+      id="fail1"
+      style="line-height: 1.4em !important"
+      data-test="#fail1"
+      data-expect="failed"
+    >
+      Banana<br />error
+    </p>
+    <p
+      id="fail2"
+      style="letter-spacing: 0.1em !important"
+      data-test="#fail2"
+      data-expect="failed"
+    >
+      We need more cheeeeeeessseeeee!!!
+    </p>
+    <p
+      id="fail3"
+      style="word-spacing: 0.15em !important"
+      data-test="#fail3"
+      data-expect="failed"
+    >
+      The cheese grater is in the way!
+    </p>
+    <p
+      id="fail4"
+      style="word-spacing: 200%; letter-spacing: 1px !important; line-height: 3"
+      data-test="#fail4"
+      data-expect="failed"
+    >
+      Yo Darth Vader
+    </p>
+
+    <!-- Inapplicable -->
+    <p id="inapplicable1">I am so blue I'm greener than purple.</p>
+    <p id="inapplicable2" style="word-spacing: 0.15em; opacity: 0">
+      Some hidden text
+    </p>
+    <div id="inapplicable3" style="letter-spacing: 0.1em !important"></div>
+    <div id="inapplicable4" style="letter-spacing: 0.1em !important">
+      <p id="inapplicable5" style="display: none">
+        The toy brought back fond memories of being lost in the rain forest.
+      </p>
+    </div>
+    <div
+      id="fail5"
+      style="word-spacing: 0.1em !important"
+      data-test="#fail5"
+      data-expect="failed"
+    >
+      <p>
+        The toy brought back fond memories of being lost in the rain forest.
+      </p>
+    </div>
+  </body>
+</html>

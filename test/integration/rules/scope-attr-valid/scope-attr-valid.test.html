@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>scope-attr-valid test</title>
+  </head>
+  <body>
+    <table>
+      <tr>
+        <th
+          id="badvalue"
+          scope="whatever"
+          data-test="#badvalue"
+          data-expect="failed"
+        ></th>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <td id="tdrow" scope="row" data-test="#tdrow" data-expect="failed"></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <th id="throw" scope="row" data-test="#throw" data-expect="passed"></th>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <td id="tdcol" scope="col" data-test="#tdcol" data-expect="failed"></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <th
+          id="thcol"
+          scope="colgroup"
+          data-test="#thcol"
+          data-expect="passed"
+        ></th>
+      </tr>
+    </table>
+  </body>
+</html>
