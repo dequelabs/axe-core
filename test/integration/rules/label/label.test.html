@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>label test</title>
+  </head>
+  <body>
+    <form action="#">
+      <input type="hidden" id="na1" />
+      <input type="image" id="na2" />
+      <input type="button" id="na3" />
+      <input type="submit" id="na4" />
+      <input type="reset" id="na5" />
+      <input type="text" id="fail1" data-test="#fail1" data-expect="failed" />
+      <textarea id="fail2" data-test="#fail2" data-expect="failed"></textarea>
+      <input
+        type="text"
+        aria-label="label"
+        id="pass1"
+        data-test="#pass1"
+        data-expect="passed"
+      />
+      <textarea
+        aria-label="label"
+        id="pass2"
+        data-test="#pass2"
+        data-expect="passed"
+      ></textarea>
+      <input
+        type="text"
+        aria-labelledby="label"
+        id="pass3"
+        data-test="#pass3"
+        data-expect="passed"
+      />
+      <textarea
+        aria-labelledby="label"
+        id="pass4"
+        data-test="#pass4"
+        data-expect="passed"
+      ></textarea>
+      <div id="label">Label</div>
+      <label
+        >Label
+        <input type="text" id="pass5" data-test="#pass5" data-expect="passed"
+      /></label>
+      <label
+        >Label
+        <textarea id="pass6" data-test="#pass6" data-expect="passed"></textarea>
+      </label>
+
+      <label
+        ><input type="text" id="fail3" data-test="#fail3" data-expect="failed"
+      /></label>
+      <label>
+        <textarea id="fail4" data-test="#fail4" data-expect="failed"></textarea>
+      </label>
+      <label for="fail5"></label
+      ><input type="text" id="fail5" data-test="#fail5" data-expect="failed" />
+      <label for="fail6"></label
+      ><textarea id="fail6" data-test="#fail6" data-expect="failed"></textarea>
+
+      <label for="fail7" style="display: none">Text</label
+      ><input type="text" id="fail7" data-test="#fail7" data-expect="failed" />
+      <label for="pass7">Label</label
+      ><input
+        type="text"
+        id="pass7"
+        data-test="#pass7"
+        data-expect="passed"
+      /><label for="pass8">Label</label
+      ><textarea id="pass8" data-test="#pass8" data-expect="passed"></textarea>
+
+      <input id="pass9" title="Label" data-test="#pass9" data-expect="passed" />
+      <textarea
+        id="pass10"
+        title="Label"
+        data-test="#pass10"
+        data-expect="passed"
+      ></textarea>
+
+      <label
+        ><label
+          ><input
+            type="text"
+            id="fail8"
+            data-test="#fail8"
+            data-expect="failed" /></label
+      ></label>
+
+      <div>
+        <select id="pass11-label">
+          <option selected="selected">Chosen</option>
+          <option>Not Selected</option>
+        </select>
+        <input
+          aria-labelledby="pass11-label"
+          type="text"
+          id="pass11"
+          data-test="#pass11"
+          data-expect="passed"
+        />
+      </div>
+
+      <div>
+        <label for="pass12">
+          <select>
+            <option selected="selected">Chosen</option>
+            <option>Not Selected</option>
+          </select>
+        </label>
+        <input
+          type="text"
+          id="pass12"
+          data-test="#pass12"
+          data-expect="passed"
+        />
+      </div>
+
+      <div>
+        <label for="pass13" style="display: none"> Hello world </label>
+        <input
+          id="pass13"
+          title="Hi"
+          data-test="#pass13"
+          data-expect="passed"
+        />
+      </div>
+
+      <input
+        id="pass14"
+        role="none"
+        disabled
+        data-test="#pass14"
+        data-expect="passed"
+      />
+      <input
+        id="pass15"
+        role="presentation"
+        disabled
+        data-test="#pass15"
+        data-expect="passed"
+      />
+
+      <div id="hiddenlabel" aria-hidden="true">Hidden label</div>
+      <input
+        type="text"
+        id="pass16"
+        aria-labelledby="hiddenlabel"
+        data-test="#pass16"
+        data-expect="passed"
+      />
+
+      <label>
+        <input id="fail9" value="val" data-test="#fail9" data-expect="failed"
+      /></label>
+      <label for="fail10">
+        <input id="fail10" value="val" data-test="#fail10" data-expect="failed"
+      /></label>
+      <div id="lbl-f13">
+        <input
+          id="fail11"
+          value="val"
+          aria-labelledby="lbl-f13"
+          data-test="#fail11"
+          data-expect="failed"
+        />
+      </div>
+      <label>
+        <textarea id="fail12" data-test="#fail12" data-expect="failed">
+ value</textarea>
+      </label>
+
+      <table>
+        <tr>
+          <th id="pass17-label">Named from author elm</th>
+          <td>
+            <input
+              id="pass17"
+              aria-labelledby="pass17-label"
+              data-test="#pass17"
+              data-expect="passed"
+            />
+          </td>
+        </tr>
+      </table>
+
+      <div id="fail13-label">
+        <span role="progressbar" aria-valuenow="23">23%</span>
+      </div>
+      <input
+        type="text"
+        id="fail13"
+        aria-labelledby="fail13-label"
+        data-test="#fail13"
+        data-expect="failed"
+      />
+
+      <div id="fail14-label">
+        <select>
+          <option selected></option>
+          <option>Option 2</option>
+        </select>
+      </div>
+      <input
+        type="text"
+        id="fail14"
+        aria-labelledby="fail14-label"
+        data-test="#fail14"
+        data-expect="failed"
+      />
+    </form>
+  </body>
+</html>

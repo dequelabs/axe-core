@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>definition-list test</title>
+  </head>
+  <body>
+    <dl id="emptydl" data-test="#emptydl" data-expect="passed"></dl>
+    <dl id="divdl" data-test="#divdl" data-expect="failed">
+      <div>This shouldn't be here.</div>
+    </dl>
+    <dl id="mixeddl" data-test="#mixeddl" data-expect="failed">
+      <dt>Correct.</dt>
+      <dd>Correct.</dd>
+      <div>Wrong.</div>
+    </dl>
+    <dl id="repeatdl" data-test="#repeatdl" data-expect="passed">
+      <dt>Thing 1</dt>
+      <dd>Thingy 1</dd>
+      <dt>Thing</dt>
+      <dd>Thingy</dd>
+      <dd>Thingy 2</dd>
+    </dl>
+    <dl id="properdl" data-test="#properdl" data-expect="passed">
+      <dt>Thing</dt>
+      <dd>Thingy</dd>
+    </dl>
+    <dl id="unordereddl" data-test="#unordereddl" data-expect="failed">
+      <dd>Thingy</dd>
+      <dt>Thing</dt>
+    </dl>
+    <dl id="scriptdl" data-test="#scriptdl" data-expect="passed">
+      <script></script>
+      <template> </template>
+      <dt>thang</dt>
+      <dd>thangy</dd>
+    </dl>
+    <dl id="emptyscriptdl" data-test="#emptyscriptdl" data-expect="passed">
+      <script></script>
+      <template> </template>
+    </dl>
+    <dl id="mixedscriptdl" data-test="#mixedscriptdl" data-expect="failed">
+      <script></script>
+      <template> </template>
+      <p>para</p>
+    </dl>
+    <dl id="ddrolechanged" data-test="#ddrolechanged" data-expect="failed">
+      <dd role="menuitem">Thingy</dd>
+      <dt>Thing</dt>
+    </dl>
+    <dl id="dtrolechanged" data-test="#dtrolechanged" data-expect="failed">
+      <dd>Thingy</dd>
+      <dt role="menuitem">Thing</dt>
+    </dl>
+  </body>
+</html>

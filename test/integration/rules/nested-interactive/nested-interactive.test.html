@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>nested-interactive tests</title>
+  </head>
+  <body>
+    <button id="pass1" data-test="#pass1" data-expect="passed">pass</button>
+    <button id="pass2" data-test="#pass2" data-expect="passed">
+      <span tabindex="-1">pass</span>
+    </button>
+    <div role="button" id="pass3" data-test="#pass3" data-expect="passed">
+      pass
+    </div>
+    <div role="tab" id="pass4" data-test="#pass4" data-expect="passed">
+      pass
+    </div>
+    <div role="checkbox" id="pass5" data-test="#pass5" data-expect="passed">
+      pass
+    </div>
+    <div role="radio" id="pass6" data-test="#pass6" data-expect="passed">
+      <span>pass</span>
+    </div>
+    <div role="radio" id="pass7" data-test="#pass7" data-expect="passed">
+      <span tabindex="-1">pass</span>
+    </div>
+
+    <button id="pass8" data-test="#pass8" data-expect="passed">
+      <span tabindex="0">pass</span>
+    </button>
+    <div role="button" id="fail1" data-test="#fail1" data-expect="failed">
+      <input />
+    </div>
+    <div role="tab" id="fail2" data-test="#fail2" data-expect="failed">
+      <button id="pass9" data-test="#pass9" data-expect="passed">
+        div fails, button passes
+      </button>
+    </div>
+    <div role="checkbox" id="fail3" data-test="#fail3" data-expect="failed">
+      <a href="foo.html">fail</a>
+    </div>
+    <div role="radio" id="pass10" data-test="#pass10" data-expect="passed">
+      <span tabindex="0">pass</span>
+    </div>
+    <div role="radio" id="fail4" data-test="#fail4" data-expect="failed">
+      <button
+        id="pass11"
+        tabindex="-1"
+        data-test="#pass11"
+        data-expect="passed"
+      >
+        not really hidden
+      </button>
+    </div>
+    <div role="radio" id="fail5" data-test="#fail5" data-expect="failed">
+      <button aria-hidden="true" tabindex="-1">not really hidden</button>
+    </div>
+
+    <a id="ignored1" href="foo.html">ignored</a>
+    <span id="ignored2">ignored</span>
+  </body>
+</html>

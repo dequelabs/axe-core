@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>focus-order-semantics</title>
+  </head>
+  <body>
+    <h2>Elements placed in the tab order with tabindex</h2>
+    <div>
+      <h3>Non-interactive elements</h3>
+      <div>
+        <span
+          id="violation1"
+          tabindex="0"
+          data-test="#violation1"
+          data-expect="failed"
+          >Shouldn't be in the focus order</span
+        >
+        <div
+          id="violation2"
+          tabindex="1"
+          data-test="#violation2"
+          data-expect="failed"
+        >
+          Shouldn't be in the focus order
+        </div>
+      </div>
+
+      <h3>Elements placed in focus order and given valid interactive roles</h3>
+      <div>
+        <div
+          id="pass1"
+          role="listbox"
+          tabindex="0"
+          data-test="#pass1"
+          data-expect="passed"
+        ></div>
+        <ol role="radiogroup" tabindex="0"></ol>
+        <a role="button" tabindex="0">Click me, I'm a button!</a>
+      </div>
+
+      <h3>Scrollable elements</h3>
+      <div>
+        <h4>Invalid landmark roles for scrollable containers</h4>
+        <div>
+          <div
+            id="violation3"
+            role="banner"
+            tabindex="0"
+            data-test="#violation3"
+            data-expect="failed"
+          ></div>
+          <div
+            id="violation4"
+            role="search"
+            tabindex="0"
+            data-test="#violation4"
+            data-expect="failed"
+          ></div>
+          <div
+            id="violation5"
+            role="marquee"
+            tabindex="0"
+            data-test="#violation5"
+            data-expect="failed"
+          ></div>
+          <div
+            id="violation6"
+            role="timer"
+            tabindex="0"
+            data-test="#violation6"
+            data-expect="failed"
+          ></div>
+        </div>
+        <h4>Valid landmark roles for scrollable containers</h4>
+        <div>
+          <div
+            id="pass2"
+            role="form"
+            tabindex="0"
+            data-test="#pass2"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass3"
+            role="navigation"
+            tabindex="0"
+            data-test="#pass3"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass4"
+            role="complementary"
+            tabindex="0"
+            data-test="#pass4"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass5"
+            role="contentinfo"
+            tabindex="0"
+            data-test="#pass5"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass6"
+            role="main"
+            tabindex="0"
+            data-test="#pass6"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass7"
+            role="region"
+            tabindex="0"
+            data-test="#pass7"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass8"
+            role="application"
+            tabindex="0"
+            data-test="#pass8"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass9"
+            role="tooltip"
+            tabindex="0"
+            data-test="#pass9"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass10"
+            role="article"
+            tabindex="0"
+            data-test="#pass10"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass11"
+            role="alert"
+            tabindex="0"
+            data-test="#pass11"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass12"
+            role="log"
+            tabindex="0"
+            data-test="#pass12"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass13"
+            role="status"
+            tabindex="0"
+            data-test="#pass13"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass14"
+            role="tabpanel"
+            tabindex="0"
+            data-test="#pass14"
+            data-expect="passed"
+          ></div>
+        </div>
+        <h4>Valid window roles for scrollable containers</h4>
+        <div>
+          <div
+            id="pass15"
+            role="alertdialog"
+            tabindex="0"
+            data-test="#pass15"
+            data-expect="passed"
+          ></div>
+          <div
+            id="pass16"
+            role="dialog"
+            tabindex="0"
+            data-test="#pass16"
+            data-expect="passed"
+          ></div>
+        </div>
+        <h4>
+          Valid scrollable HTML tags for scrollable regions, not selected by
+          this rule
+        </h4>
+        <div>
+          <nav tabindex="0"></nav>
+          <section tabindex="0"></section>
+          <article tabindex="0"></article>
+          <aside tabindex="0"></aside>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

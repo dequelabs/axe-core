@@ -138,20 +138,28 @@ All code changes should include tests to validate that the code works as expecte
 
 All changes that affect a rule should include an integration test. Most rules integration tests can be found in `test/integration/rules`. Rules that have a `<rule-name>.test.html` page record the expected result on each element as a `data-expect` attribute; see `test/integration/rules/README.md`. For rules that still use an HTML + JSON pair, you'll need to write the new HTML code to be tested and give the element that should trigger the rule a unique `id`. Then you'll need to update the companion JSON file to add the id to either the `violations` or `passes` array.
 
-For example, if we were updating the `aria-roles` rule to fail when using the `command` role, the changes would look as follows:
+For example, if we were updating the `aria-roles` rule to fail when using the `command` role, the change to its test page would look as follows:
 
-`test/integration/rules/aria-roles/aria-roles.html`
+`test/integration/rules/aria-roles/aria-roles.test.html`
+
+```diff
++<div role="command" data-test="command role" data-expect="failed">fail</div>
+```
+
+With an HTML + JSON pair, the same change would look as follows:
+
+`test/integration/rules/<rule-name>/<rule-name>.html`
 
 ```diff
 +<div role="command" id="fail-command">fail</div>
 ```
 
-`test/integration/rules/aria-roles/aria-roles.json`
+`test/integration/rules/<rule-name>/<rule-name>.json`
 
 ```diff
 {
-  "description": "aria-roles tests",
-  "rule": "aria-roles",
+  "description": "<rule-name> tests",
+  "rule": "<rule-name>",
   "violations": [
      ["#fail1"],
 -    ["#fail2"]

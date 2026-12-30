@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>blink test</title>
+  </head>
+  <body>
+    <p style="display: none">
+      <blink id="pass1" data-test="#pass1" data-expect="passed">text</blink>
+    </p>
+    <p>
+      <blink id="fail1" data-test="#fail1" data-expect="failed">text</blink>
+    </p>
+    <p aria-hidden="true">
+      <blink id="fail2" data-test="#fail2" data-expect="failed">text</blink>
+    </p>
+  </body>
+</html>

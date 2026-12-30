@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>video-caption test</title>
+  </head>
+  <body>
+    <video
+      id="incomplete1"
+      data-test="#incomplete1"
+      data-expect="incomplete"
+    ></video>
+    <video id="incomplete2" data-test="#incomplete2" data-expect="incomplete">
+      <track kind="descriptions" />
+    </video>
+    <video id="pass1" data-test="#pass1" data-expect="passed">
+      <track kind="captions" />
+    </video>
+    <video id="pass2" data-test="#pass2" data-expect="passed">
+      <track kind="descriptions" />
+      <track kind="captions" />
+    </video>
+
+    <!-- Inapplicable -->
+    <!-- inapplicable 1 -->
+    <video src="" controls style="display: none"></video>
+  </body>
+</html>

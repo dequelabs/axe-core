@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>summary-name test</title>
+  </head>
+  <body>
+    <details>
+      <summary
+        id="empty-fail"
+        data-test="#empty-fail"
+        data-expect="failed"
+      ></summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary id="text-pass" data-test="#text-pass" data-expect="passed">
+        name
+      </summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="aria-label-pass"
+        aria-label="Name"
+        data-test="#aria-label-pass"
+        data-expect="passed"
+      ></summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="aria-label-fail"
+        aria-label=""
+        data-test="#aria-label-fail"
+        data-expect="failed"
+      ></summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="aria-labelledby-pass"
+        aria-labelledby="labeldiv"
+        data-test="#aria-labelledby-pass"
+        data-expect="passed"
+      ></summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="aria-labelledby-fail"
+        aria-labelledby="nonexistent"
+        data-test="#aria-labelledby-fail"
+        data-expect="failed"
+      ></summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="aria-labelledby-empty-fail"
+        aria-labelledby="emptydiv"
+        data-test="#aria-labelledby-empty-fail"
+        data-expect="failed"
+      ></summary>
+      Hello world
+    </details>
+    <div id="labeldiv">summary label</div>
+    <div id="emptydiv"></div>
+
+    <details>
+      <summary
+        id="combo-pass"
+        aria-label="Aria Name"
+        data-test="#combo-pass"
+        data-expect="passed"
+      >
+        Name
+      </summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="title-pass"
+        title="Title"
+        data-test="#title-pass"
+        data-expect="passed"
+      ></summary>
+      Hello world
+    </details>
+
+    <details>
+      <summary
+        id="presentation-role-fail"
+        role="presentation"
+        data-test="#presentation-role-fail"
+        data-expect="failed"
+      ></summary>
+      Conflict resolution gets this to be ignored
+    </details>
+
+    <details>
+      <summary
+        id="none-role-fail"
+        role="none"
+        data-test="#none-role-fail"
+        data-expect="failed"
+      ></summary>
+      Conflict resolution gets this to be ignored
+    </details>
+
+    <details>
+      <summary
+        id="heading-role-fail"
+        role="heading"
+        data-test="#heading-role-fail"
+        data-expect="failed"
+      ></summary>
+      Conflict resolution gets this to be ignored
+    </details>
+
+    <details>
+      <summary
+        id="button-role-fail"
+        role="button"
+        data-test="#button-role-fail"
+        data-expect="failed"
+      ></summary>
+      Hello world
+    </details>
+
+    <!-- Invalid naming methods -->
+
+    <details>
+      <summary
+        id="value-attr-fail"
+        value="Button Name"
+        data-test="#value-attr-fail"
+        data-expect="failed"
+      ></summary>
+      Not a valid method for giving a name
+    </details>
+
+    <details>
+      <summary
+        id="alt-attr-fail"
+        alt="Button Name"
+        data-test="#alt-attr-fail"
+        data-expect="failed"
+      ></summary>
+      Not a valid method for giving a name
+    </details>
+
+    <label>
+      <details>
+        <summary
+          id="label-elm-fail"
+          data-test="#label-elm-fail"
+          data-expect="failed"
+        ></summary>
+        Text here
+      </details>
+      Not a valid method for giving a name
+    </label>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>audio-caption test</title>
+  </head>
+  <body>
+    <audio id="empty" data-test="#empty" data-expect="incomplete"></audio>
+    <audio id="caption" data-test="#caption" data-expect="passed">
+      <track kind="captions" />
+    </audio>
+  </body>
+</html>

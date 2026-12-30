@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>dlitem test</title>
+  </head>
+  <body>
+    <dd id="uncontained" data-test="#uncontained" data-expect="failed">
+      Should belong to a list.
+    </dd>
+    <dt id="alsouncontained" data-test="#alsouncontained" data-expect="failed">
+      Should belong to a list.
+    </dt>
+    <dl>
+      <dt id="contained" data-test="#contained" data-expect="passed">
+        Does belong to a list.
+      </dt>
+      <dd id="alsocontained" data-test="#alsocontained" data-expect="passed">
+        Also belongs to a list.
+      </dd>
+      <div>
+        <dt id="grouped" data-test="#grouped" data-expect="passed">
+          Grouped in a div.
+        </dt>
+        <dd id="alsogrouped" data-test="#alsogrouped" data-expect="passed">
+          Also grouped in a div.
+        </dd>
+      </div>
+      <div role="main">
+        <dt
+          id="incorrectlygrouped"
+          data-test="#incorrectlygrouped"
+          data-expect="failed"
+        >
+          Grouped in a div with role.
+        </dt>
+        <dd
+          id="alsoincorrectlygrouped"
+          data-test="#alsoincorrectlygrouped"
+          data-expect="failed"
+        >
+          Also grouped in a div with role.
+        </dd>
+      </div>
+    </dl>
+    <dl role="menubar">
+      <dt
+        id="uncontainedbyrole"
+        data-test="#uncontainedbyrole"
+        data-expect="failed"
+      >
+        Not part of a list.
+      </dt>
+      <dd
+        id="alsouncontainedbyrole"
+        data-test="#alsouncontainedbyrole"
+        data-expect="failed"
+      >
+        Also not part of a list.
+      </dd>
+    </dl>
+  </body>
+</html>

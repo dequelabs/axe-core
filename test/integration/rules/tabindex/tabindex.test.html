@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>tabindex test</title>
+  </head>
+  <body>
+    <p tabindex="-1" id="negative" data-test="#negative" data-expect="passed">
+      Paragraph.
+    </p>
+    <p tabindex="0" id="zero" data-test="#zero" data-expect="passed">
+      Paragraph.
+    </p>
+    <p tabindex="1" id="positive" data-test="#positive" data-expect="failed">
+      Paragraph.
+    </p>
+  </body>
+</html>

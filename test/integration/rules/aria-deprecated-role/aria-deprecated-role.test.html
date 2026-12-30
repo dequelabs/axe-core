@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-deprecated-role tests</title>
+  </head>
+  <body>
+    <div role="alert" id="pass1" data-test="#pass1" data-expect="passed">
+      ok
+    </div>
+    <div role="alertdialog" id="pass2" data-test="#pass2" data-expect="passed">
+      ok
+    </div>
+    <div role="application" id="pass3" data-test="#pass3" data-expect="passed">
+      ok
+    </div>
+    <!-- fallback roles -->
+    <div role="button alert" id="pass4" data-test="#pass4" data-expect="passed">
+      fail
+    </div>
+    <!-- abstract roles -->
+    <div role="command" id="pass5" data-test="#pass5" data-expect="passed">
+      fail
+    </div>
+    <div role="composite" id="pass6" data-test="#pass6" data-expect="passed">
+      fail
+    </div>
+    <!-- invalid roles -->
+    <div role="lol" id="pass7" data-test="#pass7" data-expect="passed">
+      fail
+    </div>
+
+    <!-- deprecated roles-->
+    <div
+      role="doc-biblioentry"
+      id="fail1"
+      data-test="#fail1"
+      data-expect="failed"
+    >
+      fail
+    </div>
+    <div role="doc-endnote" id="fail2" data-test="#fail2" data-expect="failed">
+      fail
+    </div>
+    <div role="directory" id="fail3" data-test="#fail3" data-expect="failed">
+      ok
+    </div>
+
+    <!-- inapplicable  -->
+    <div id="inapplicable1">no role attribute</div>
+    <div id="inapplicable2" role>role not defined</div>
+  </body>
+</html>

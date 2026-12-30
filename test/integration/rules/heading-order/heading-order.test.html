@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>heading-order test</title>
+  </head>
+  <body>
+    <h1 id="heading1" data-test="#heading1" data-expect="passed">Header</h1>
+    <h1 id="heading2" data-test="#heading2" data-expect="passed">Header</h1>
+    <h2 id="heading3" data-test="#heading3" data-expect="passed">Header</h2>
+    <h3 id="heading4" data-test="#heading4" data-expect="passed">Header</h3>
+    <h1 id="heading5" data-test="#heading5" data-expect="passed">Header</h1>
+    <h3 id="heading6" data-test="#heading6" data-expect="failed">Header</h3>
+    <h3 id="heading7" data-test="#heading7" data-expect="passed">Header</h3>
+
+    <h6 role="banner">Ignore</h6>
+
+    <testutils-element
+      no-role
+      role="heading"
+      with-aria-level="2"
+      id="heading8"
+      data-test="#heading8"
+      data-expect="passed"
+      >Heading via internals level 2</testutils-element
+    >
+    <testutils-element
+      no-role
+      role="heading"
+      with-aria-level="4"
+      id="heading9"
+      data-test="#heading9"
+      data-expect="failed"
+      >Heading via internals level 4</testutils-element
+    >
+
+    <script src="/test/testutils-elements.js"></script>
+  </body>
+</html>

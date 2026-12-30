@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>listitem test</title>
+  </head>
+  <body>
+    <li id="uncontained" data-test="#uncontained" data-expect="failed">
+      Should belong to a list.
+    </li>
+    <ul>
+      <li id="contained" data-test="#contained" data-expect="passed">
+        Does belong to a list.
+      </li>
+    </ul>
+    <ol>
+      <li id="alsocontained" data-test="#alsocontained" data-expect="passed">
+        Also belongs to a list.
+      </li>
+    </ol>
+    <ul role="presentation">
+      <li id="presentation" data-test="#presentation" data-expect="passed">
+        Does belong to a list.
+      </li>
+    </ul>
+    <ul role="none">
+      <li id="none" data-test="#none" data-expect="passed">
+        Does belong to a list.
+      </li>
+    </ul>
+    <ul role="menubar">
+      <li id="ulrolechanged" data-test="#ulrolechanged" data-expect="failed">
+        Also does not belong to a list.
+      </li>
+    </ul>
+    <ol role="menubar">
+      <li id="olrolechanged" data-test="#olrolechanged" data-expect="failed">
+        I too do not belong to a list.
+      </li>
+    </ol>
+
+    <menu>
+      <li id="menuitem" data-test="#menuitem" data-expect="passed">
+        <button>Copy</button>
+      </li>
+    </menu>
+    <testutils-element with-role="list">
+      <li id="internal" data-test="#internal" data-expect="passed">
+        I too do not belong to a list.
+      </li>
+    </testutils-element>
+    <testutils-element>
+      <li
+        id="internalrolechanged"
+        data-test="#internalrolechanged"
+        data-expect="failed"
+      >
+        I too do not belong to a list.
+      </li>
+    </testutils-element>
+
+    <script src="/test/testutils-elements.js"></script>
+  </body>
+</html>

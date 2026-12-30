@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-roledescription test</title>
+  </head>
+  <body>
+    <button
+      aria-roledescription="my button"
+      id="pass1"
+      data-test="#pass1"
+      data-expect="passed"
+    >
+      button
+    </button>
+    <img
+      aria-roledescription="my img"
+      src="foo.png"
+      id="pass2"
+      data-test="#pass2"
+      data-expect="passed"
+    />
+    <div
+      role="checkbox"
+      aria-roledescription="my checkbox"
+      id="pass3"
+      data-test="#pass3"
+      data-expect="passed"
+    ></div>
+    <div
+      role="radio"
+      aria-roledescription="my radio"
+      id="pass4"
+      data-test="#pass4"
+      data-expect="passed"
+    ></div>
+    <div
+      role="combobox"
+      aria-roledescription="my combobox"
+      id="pass5"
+      data-test="#pass5"
+      data-expect="passed"
+    ></div>
+    <div
+      role="menuitemcheckbox"
+      aria-roledescription="my menuitemcheckbox"
+      id="pass6"
+      data-test="#pass6"
+      data-expect="passed"
+    ></div>
+    <div
+      role="menuitemradio"
+      aria-roledescription="my menuitemradio"
+      id="pass7"
+      data-test="#pass7"
+      data-expect="passed"
+    ></div>
+    <input
+      type="checkbox"
+      aria-roledescription="my checkbox"
+      id="pass8"
+      data-test="#pass8"
+      data-expect="passed"
+    />
+    <input
+      type="radio"
+      aria-roledescription="my radio"
+      id="pass9"
+      data-test="#pass9"
+      data-expect="passed"
+    />
+
+    <h1
+      aria-roledescription="my heading"
+      id="incomplete1"
+      data-test="#incomplete1"
+      data-expect="incomplete"
+    >
+      heading
+    </h1>
+    <div
+      role="rowgroup"
+      aria-roledescription="my row"
+      id="incomplete2"
+      data-test="#incomplete2"
+      data-expect="incomplete"
+    ></div>
+
+    <p
+      aria-roledescription="my paragraph"
+      id="fail1"
+      data-test="#fail1"
+      data-expect="failed"
+    >
+      paragraph
+    </p>
+    <div
+      aria-roledescription="my div"
+      id="fail2"
+      data-test="#fail2"
+      data-expect="failed"
+    >
+      div
+    </div>
+    <div
+      role="presentation"
+      aria-roledescription="my presentation"
+      id="fail3"
+      data-test="#fail3"
+      data-expect="failed"
+    ></div>
+    <div
+      role="none"
+      aria-roledescription="my none"
+      id="fail4"
+      data-test="#fail4"
+      data-expect="failed"
+    ></div>
+  </body>
+</html>

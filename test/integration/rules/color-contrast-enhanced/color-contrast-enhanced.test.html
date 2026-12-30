@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>color-contrast test</title>
+  </head>
+  <body>
+    <div
+      id="pass1"
+      style="background-color: white; color: black"
+      data-test="#pass1"
+      data-expect="passed"
+    >
+      This is a pass.
+    </div>
+
+    <div
+      id="fail1"
+      style="background-color: #666; color: white; font-size: 20px"
+      data-test="#fail1"
+      data-expect="failed"
+    >
+      This is a fail.
+      <b id="pass2" data-test="#pass2" data-expect="passed"
+        >But this is a pass.</b
+      >
+    </div>
+
+    <p
+      style="color: #666; -webkit-text-stroke: 0.03em #444"
+      id="pass3"
+      data-test="#pass3"
+      data-expect="passed"
+    >
+      Text-stroke 0.03em
+    </p>
+    <p
+      style="color: #666; -webkit-text-stroke: 0.02em #444"
+      id="fail2"
+      data-test="#fail2"
+      data-expect="failed"
+    >
+      Text-stroke 0.02em
+    </p>
+  </body>
+</html>

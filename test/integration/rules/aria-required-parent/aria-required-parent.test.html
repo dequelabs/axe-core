@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>aria-required-parent test</title>
+  </head>
+  <body>
+    <div role="list" id="ignore1">
+      <div role="listitem" id="pass1" data-test="#pass1" data-expect="passed">
+        Item 1
+      </div>
+    </div>
+    <div role="list" id="ignore2" aria-owns="pass2"></div>
+    <div
+      role="listitem"
+      id="pass2"
+      data-test="#pass2"
+      data-expect="passed"
+    ></div>
+    <div
+      role="listitem"
+      id="fail1"
+      data-test="#fail1"
+      data-expect="failed"
+    ></div>
+    <div role="menu" id="ignore3">
+      <div
+        role="listitem"
+        id="fail2"
+        data-test="#fail2"
+        data-expect="failed"
+      ></div>
+    </div>
+    <div role="menu" id="ignore4" aria-owns="fail3"></div>
+    <div
+      role="listitem"
+      id="fail3"
+      data-test="#fail3"
+      data-expect="failed"
+    ></div>
+    <div role="list" id="ignore5" aria-owns="parent"></div>
+    <div id="parent">
+      <div
+        role="listitem"
+        id="pass3"
+        data-test="#pass3"
+        data-expect="passed"
+      ></div>
+    </div>
+    <div role="grid" id="ignore6">
+      <div role="rowgroup" id="pass4" data-test="#pass4" data-expect="passed">
+        Item 1
+      </div>
+    </div>
+    <div role="table" id="ignore7">
+      <div role="rowgroup" id="pass5" data-test="#pass5" data-expect="passed">
+        Item 1
+      </div>
+    </div>
+    <div role="treegrid" id="ignore8">
+      <div role="rowgroup" id="pass6" data-test="#pass6" data-expect="passed">
+        Item 1
+      </div>
+    </div>
+
+    <div role="treegrid" id="ignore9">
+      <div role="listitem" id="fail4" data-test="#fail4" data-expect="failed">
+        <div role="rowgroup" id="fail5" data-test="#fail5" data-expect="failed">
+          Item 1
+        </div>
+      </div>
+    </div>
+
+    <div role="treegrid" id="ignore10">
+      <div role="presentation" id="ignore11">
+        <div role="rowgroup" id="pass7" data-test="#pass7" data-expect="passed">
+          Item 1
+        </div>
+      </div>
+    </div>
+
+    <div role="treegrid" id="ignore12">
+      <div role="none" id="ignore13">
+        <div role="rowgroup" id="pass8" data-test="#pass8" data-expect="passed">
+          Item 1
+        </div>
+      </div>
+    </div>
+
+    <div role="treegrid" id="ignore14" aria-owns="pass9">
+      <div role="list" id="ignore15">
+        <div role="rowgroup" id="pass9" data-test="#pass9" data-expect="passed">
+          Item 1
+        </div>
+      </div>
+    </div>
+
+    <div role="tree">
+      <div role="treeitem" id="pass10" data-test="#pass10" data-expect="passed">
+        <div role="group">
+          <div
+            role="treeitem"
+            id="pass11"
+            data-test="#pass11"
+            data-expect="passed"
+          >
+            tree item
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div role="group">
+      <div role="treeitem" id="fail6" data-test="#fail6" data-expect="failed">
+        tree item
+      </div>
+    </div>
+
+    <div role="menu">
+      <div role="menuitem" id="pass12" data-test="#pass12" data-expect="passed">
+        <div role="group">
+          <div
+            role="menuitem"
+            id="fail7"
+            data-test="#fail7"
+            data-expect="failed"
+          >
+            menu item
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div role="listbox">
+      <div role="group">
+        <div role="option" id="pass13" data-test="#pass13" data-expect="passed">
+          option
+        </div>
+      </div>
+    </div>
+
+    <div role="tree">
+      <ul role="group">
+        <li role="none">
+          <ul role="group">
+            <li role="none">
+              <div
+                role="treeitem"
+                id="pass14"
+                data-test="#pass14"
+                data-expect="passed"
+              >
+                tree item
+              </div>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <testutils-element with-role="list">
+      <div role="listitem" id="pass15" data-test="#pass15" data-expect="passed">
+        hello
+      </div>
+    </testutils-element>
+    <testutils-element no-role>
+      <div role="listitem" id="fail8" data-test="#fail8" data-expect="failed">
+        hello
+      </div>
+    </testutils-element>
+
+    <script src="/test/testutils-elements.js"></script>
+  </body>
+</html>

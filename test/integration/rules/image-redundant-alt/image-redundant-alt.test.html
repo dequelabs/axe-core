@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>image-redundant-alt test</title>
+  </head>
+  <body>
+    <button>
+      <img
+        id="pass1"
+        alt="Img alt text"
+        data-test="#pass1"
+        data-expect="passed"
+      />Link text
+    </button>
+    <a href="#"
+      ><img
+        id="pass2"
+        alt="Img alt text"
+        data-test="#pass2"
+        data-expect="passed"
+      />Link text</a
+    >
+    <a href="#"
+      ><img
+        id="pass3"
+        alt="Link text"
+        role="presentation"
+        data-test="#pass3"
+        data-expect="passed"
+      />Link text</a
+    >
+
+    <button>
+      <img
+        id="fail1"
+        alt="button text"
+        data-test="#fail1"
+        data-expect="failed"
+      />Button text
+    </button>
+    <a href="#"
+      ><img
+        id="fail2"
+        alt="Link text"
+        data-test="#fail2"
+        data-expect="failed"
+      />Link text</a
+    >
+    <p>
+      <img
+        id="fail3"
+        alt="paragraph text"
+        data-test="#fail3"
+        data-expect="failed"
+      />paragraph text
+    </p>
+    <table>
+      <tr>
+        <th>
+          <img
+            id="fail4"
+            alt="header cell text"
+            data-test="#fail4"
+            data-expect="failed"
+          />header cell text
+        </th>
+        <td>
+          <img
+            id="fail5"
+            alt="data cell text"
+            data-test="#fail5"
+            data-expect="failed"
+          />data cell text
+        </td>
+      </tr>
+    </table>
+
+    <ul>
+      <li>
+        <img
+          id="fail6"
+          alt="list text"
+          data-test="#fail6"
+          data-expect="failed"
+        />list text
+      </li>
+    </ul>
+
+    <!-- ignore -->
+    <a href="#"><img alt="Link text" aria-hidden="true" />Link text</a>
+  </body>
+</html>

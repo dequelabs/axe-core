@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>svg-img-alt tests</title>
+  </head>
+  <body>
+    <h2>Passed</h2>
+
+    <svg
+      id="pass1"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      data-test="#pass1"
+      data-expect="passed"
+    >
+      <title>I am a circle</title>
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      id="pass2"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      aria-label="I am a circle"
+      data-test="#pass2"
+      data-expect="passed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      id="pass3"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      title="I am a circle"
+      data-test="#pass3"
+      data-expect="passed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <span id="circle-label1">I am a circle</span>
+    <svg
+      id="pass4"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      aria-labelledby="circle-label1"
+      data-test="#pass4"
+      data-expect="passed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      id="pass5"
+      role="graphics-document"
+      width="100"
+      height="100"
+      data-test="#pass5"
+      data-expect="passed"
+    >
+      <title>I am a circle</title>
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="pass6"
+        role="graphics-symbol"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        aria-label="I am a circle"
+        data-test="#pass6"
+        data-expect="passed"
+      ></circle>
+    </svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="pass7"
+        role="graphics-symbol"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        aria-labelledby="circle-label1"
+        data-test="#pass7"
+        data-expect="passed"
+      ></circle>
+    </svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="pass8"
+        role="graphics-symbol"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        title="I am a circle"
+        data-test="#pass8"
+        data-expect="passed"
+      ></circle>
+    </svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="pass9"
+        role="graphics-symbol"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        data-test="#pass9"
+        data-expect="passed"
+      >
+        <title>I am a circle</title>
+      </circle>
+    </svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="pass10"
+        role="img"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        data-test="#pass10"
+        data-expect="passed"
+      >
+        <title>I am a circle</title>
+      </circle>
+    </svg>
+
+    <svg
+      id="pass11"
+      xmlns="http://www.w3.org/2000/svg"
+      role="image"
+      width="100"
+      height="100"
+      data-test="#pass11"
+      data-expect="passed"
+    >
+      <title>I am a circle</title>
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="pass12"
+        role="image"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        aria-label="I am a circle"
+        data-test="#pass12"
+        data-expect="passed"
+      ></circle>
+    </svg>
+
+    <h2>Failed</h2>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      id="violation1"
+      data-test="#violation1"
+      data-expect="failed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      id="violation2"
+      data-test="#violation2"
+      data-expect="failed"
+    >
+      <title></title>
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      id="violation3"
+      aria-label=" "
+      data-test="#violation3"
+      data-expect="failed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      id="violation4"
+      aria-labelledby="not-an-id"
+      data-test="#violation4"
+      data-expect="failed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      id="violation5"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      data-test="#violation5"
+      data-expect="failed"
+    >
+      <text>I am a circle</text>
+    </svg>
+
+    <svg
+      id="violation6"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      data-test="#violation6"
+      data-expect="failed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow">
+        <!-- Title must be a child -->
+        <title>I am a circle</title>
+      </circle>
+    </svg>
+
+    <svg
+      id="violation7"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      data-test="#violation7"
+      data-expect="failed"
+    >
+      <metadata>
+        <!-- Title must be a child -->
+        <title>I am a circle</title>
+      </metadata>
+    </svg>
+
+    <svg
+      id="violation8"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      width="100"
+      height="100"
+      data-test="#violation8"
+      data-expect="failed"
+    >
+      <desc>I am a circle</desc>
+    </svg>
+
+    <svg
+      id="violation9"
+      xmlns="http://www.w3.org/2000/svg"
+      role="graphics-document"
+      width="100"
+      height="100"
+      data-test="#violation9"
+      data-expect="failed"
+    ></svg>
+
+    <svg xmlns="https://www.w3.org/2000/svg">
+      <circle
+        id="violation10"
+        role="img"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        data-test="#violation10"
+        data-expect="failed"
+      ></circle>
+    </svg>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      role="image"
+      id="violation11"
+      width="100"
+      height="100"
+      data-test="#violation11"
+      data-expect="failed"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <h2>Inapplicable</h2>
+
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <circle id="inapplicable1" cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-hidden="true"
+      id="inapplicable2"
+    >
+      <circle cx="50" cy="50" r="40" fill="yellow"></circle>
+    </svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <circle
+        role="graphics-object"
+        cx="50"
+        cy="50"
+        r="40"
+        fill="yellow"
+        id="inapplicable3"
+      ></circle>
+    </svg>
+
+    <div id="inapplicable4" role="img">
+      <h1>Hello world</h1>
+    </div>
+  </body>
+</html>
