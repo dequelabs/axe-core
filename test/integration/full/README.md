@@ -10,4 +10,6 @@ To run the full integration tests, run `pnpm run test:integration`. Different br
 
 Because the full integration tests are not run using Mocha, Mocha styles and scripts, Chai, axe-core, [testutils.js](../../tesstutils.js), and the [adapter.js](../adapter.js) file will need to be loaded on the page.
 
+A page that uses `testutils-element` or `testutils-form-element` also loads [testutils-elements.js](../../testutils-elements.js), after those elements, so their `with-aria-*` idrefs resolve.
+
 If the Mocha output would interfere with the axe-core results, you can load the [no-ui-reporter.js](../no-ui-reporter.js) to hide the Mocha test output in the browser UI and instead report the results in the browsers devtools console.
