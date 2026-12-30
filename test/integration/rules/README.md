@@ -45,6 +45,8 @@ The rules are strict:
 
 Frames are ordinary `<iframe src>` pages next to the test page (for example in a `frames/` folder); give them a name that doesn't end in `.test.html`. The test server adds `axe.js` to every `.html` page it serves from `test/`, so pages and frames don't load it themselves. Frames must be same-origin. A frame that did not load (including a `loading="lazy"` frame out of view), or whose `src` is a missing page or one outside `test/`, is an error; so are tests and expectations in a frame axe doesn't run in (`srcdoc`).
 
+The custom elements the unit tests use, `testutils-element` and `testutils-form-element`, work on a page that loads their definitions with `<script src="/test/testutils-elements.js"></script>` as the last element of its `<body>`, after the elements, so that their `with-aria-*` idrefs resolve.
+
 A failure names the element and its source line (for an element without an id, the line of its test):
 
 ```
@@ -84,7 +86,7 @@ Pin those by hand. Goals in a `data-test-skip` test are neither counted nor lock
 
 ### Adding cases: append them at the bottom
 
-Add new tests at the end of the page's `<body>`, never between existing ones. `.gitattributes` gives `*.test.html` the `merge=union` driver, so when two branches each add cases to the same page, a local `git merge` keeps both without a conflict. GitHub's pull request page ignores `merge=union`, so it still shows a conflict there; merge the base branch locally to resolve it.
+Add new tests at the end of the page's `<body>`, never between existing ones (but before the `testutils-elements.js` script, on a page that has one). `.gitattributes` gives `*.test.html` the `merge=union` driver, so when two branches each add cases to the same page, a local `git merge` keeps both without a conflict. GitHub's pull request page ignores `merge=union`, so it still shows a conflict there; merge the base branch locally to resolve it.
 
 `merge=union` never reports a conflict, also when both branches changed the same lines (both locked the same goal, say): it keeps both versions, one after the other, which can duplicate an element or break the markup. After merging, rebasing or cherry-picking a change to a page that the other side also changed, read the merged page, then run it; a duplicated element with an id fails as a duplicate id.
 
@@ -114,3 +116,14 @@ The JSON file for a rule integration test contains the following information:
 - `incomplete` array(optional). List of axe-core selectors of nodes that should return as Needs Review
 
 The JSON file should have at least one of the `violations`, `passes`, or `incomplete` arrays. Only the arrays a JSON file lists are checked: a node found in a listed array that is not explicitly listed fails the test, but results of a type the file doesn't list are not checked.
+
+### Converting a fixture to a test page
+
+[build/convert-integration-fixture.mjs](../../../build/convert-integration-fixture.mjs) turns `<name>.html` plus `<name>.json` into `<name>.test.html` and deletes the pair. Each listed element gets a `data-test` (its old selector) and a `data-expect`, and the page is formatted with prettier. `--pin` loads the pages in a browser, so build axe first:
+
+```sh
+node build/convert-integration-fixture.mjs --pin <rule>...
+node build/convert-integration-fixture.mjs --check origin/develop <rule>...
+```
+
+`--pin` pins each result a new page reports that the JSON file did not list (a type it had no array for) with `data-expect` set to what axe reports today, and prints them. It finds those elements with the lock script's `data-lock-at` marks. It also confirms that every listed element gives the result the JSON file listed when it is in a full page. A page it cannot pin (one where a listed element does not, say, or when axe is not built) is removed again and its pair kept. `--check <git-ref>` reads the JSON files at that ref and confirms that every target they list is one element of the page with the same expected result. The converter checks that too before it writes a page. It refuses, with the reason, a fixture that needs a person: a target in a frame or a shadow root, `#fixture` anywhere in the fixture, `<meta>`, `<noscript>`, a frame, a full document, a declarative shadow root, a script that runs, a repeated id, the test page's own attributes (`data-test`, `data-expect`, `data-rule`, `data-goal`, `data-lock-at`), the JSON runner's server address (`localhost:9876`), a folder with more than one JSON file, a JSON file with no HTML file, or a `.test.html` page that already exists.

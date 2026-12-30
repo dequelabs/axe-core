@@ -372,6 +372,8 @@ function collect(opts, done) {
           if (!isCovered) {
             unmatched.push({
               type: result.type,
+              // The fixture converter's mark (see markAll() in lock.js)
+              lockAt: el.getAttribute('data-lock-at'),
               ...where(el)
             });
           }

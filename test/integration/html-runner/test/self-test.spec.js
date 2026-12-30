@@ -1,8 +1,10 @@
+const fs = require('fs');
 const path = require('path');
 const { assert } = require('chai');
 const { startServer } = require('../lib/server');
 const { buildDriver } = require('../lib/driver');
 const { runPage, evaluateReport } = require('../lib/page');
+const { markAll, sourceElements } = require('../lib/lock');
 
 const root = path.resolve(__dirname, '../../../..');
 const pages = 'test/integration/html-runner/self-test/aria-hidden-focus';
@@ -193,6 +195,37 @@ describe('html-runner self-test pages', function () {
         unmatched,
         /#other-rule-only \(.*failing\.test\.html:98\) was failed but has no expectation/
       );
+    });
+  });
+
+  describe('a page marked by markAll()', () => {
+    let unmatched;
+
+    before(async () => {
+      const server = await startServer(root, { transform: markAll });
+      let driver;
+      try {
+        driver = await buildDriver();
+        const url = `${server.origin}/${pages}/failing.test.html`;
+        const report = await runPage(driver, url, 'aria-hidden-focus');
+        assert.isUndefined(report.fatal, report.fatal);
+        unmatched = report.unmatched;
+      } finally {
+        await driver?.quit();
+        await server.close();
+      }
+    });
+
+    it('gives each unmatched result the mark of its element', () => {
+      const source = fs.readFileSync(
+        path.join(root, pages, 'failing.test.html'),
+        'utf8'
+      );
+      const entry = sourceElements(source).find(
+        ({ el }) => el.id === 'no-expectation'
+      );
+      const result = unmatched.find(item => item.id === 'no-expectation');
+      assert.equal(result.lockAt, String(entry.at));
     });
   });
 });
