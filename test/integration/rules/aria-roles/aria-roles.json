@@ -17,6 +17,7 @@
     ["#fail13"]
   ],
   "passes": [
+    ["#pass-tab-role"],
     ["#pass1"],
     ["#pass2"],
     ["#pass3"],

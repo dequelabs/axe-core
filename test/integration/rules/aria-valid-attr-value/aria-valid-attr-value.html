@@ -412,3 +412,17 @@
   with-aria-expanded="false"
   id="internals-pass"
 ></testutils-element>
+
+<button id="pass-ascii-whitespace" aria-controls="token-ref-a&#10;token-ref-b">
+  Toggle
+</button>
+<div id="token-ref-a">One</div>
+<div id="token-ref-b">Two</div>
+
+<button
+  id="pass-nbsp-reference"
+  aria-controls="nbsp-left-5664&nbsp;&nbsp;nbsp-right-5664"
+>
+  Toggle
+</button>
+<div id="nbsp-left-5664&nbsp;&nbsp;nbsp-right-5664">Two</div>

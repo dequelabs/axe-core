@@ -49,6 +49,8 @@
     ["#violation48"]
   ],
   "passes": [
+    ["#pass-nbsp-reference"],
+    ["#pass-ascii-whitespace"],
     ["#pass1"],
     ["#pass2"],
     ["#pass3"],
