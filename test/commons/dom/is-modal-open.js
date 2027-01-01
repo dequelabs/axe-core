@@ -65,6 +65,102 @@ describe('dom.isModalOpen', () => {
     assert.isTrue(isModalOpen());
   });
 
+  it('returns undefined for a fixed background behind a short page', () => {
+    fixtureSetup(html`
+      <style>
+        body {
+          margin: 0;
+          height: 5vh;
+        }
+      </style>
+      <div
+        style="position: fixed; inset: 0; z-index: -1; background: black;"
+      ></div>
+      <div>Page content</div>
+    `);
+    assert.isUndefined(isModalOpen());
+  });
+
+  it('returns undefined for an overlay inside a negative stacking context', () => {
+    fixtureSetup(html`
+      <div style="position: relative; z-index: -1;">
+        <div style="position: fixed; inset: 0; z-index: 1;"></div>
+      </div>
+      <div style="height: 300vh;">Page content</div>
+    `);
+    assert.isUndefined(isModalOpen());
+  });
+
+  it('returns true for a negative z-index backdrop inside a foreground modal', () => {
+    fixtureSetup(html`
+      <div style="position: fixed; z-index: 1;">
+        <div style="position: fixed; inset: 0; z-index: -1;"></div>
+        <button>Close</button>
+      </div>
+    `);
+    assert.isTrue(isModalOpen());
+  });
+
+  it('returns true for a backdrop in a translated container above the page', () => {
+    fixtureSetup(html`
+      <button style="position: absolute;">Page content</button>
+      <div style="translate: 0; width: 100vw; height: 100vh;">
+        <div style="position: fixed; inset: 0; z-index: -1;"></div>
+        <button>Close</button>
+      </div>
+    `);
+    assert.isTrue(isModalOpen());
+  });
+
+  it('returns true when a display: contents wrapper has a negative z-index', () => {
+    fixtureSetup(html`
+      <button>Page content</button>
+      <div style="display: contents; position: relative; z-index: -1;">
+        <div style="position: fixed; inset: 0; z-index: 1;">Modal</div>
+      </div>
+    `);
+    assert.isTrue(isModalOpen());
+  });
+
+  it('returns true for a backdrop below a form named body', () => {
+    fixtureSetup(html`
+      <div style="position: fixed; inset: 0; z-index: 1;"></div>
+      <form name="body" style="position: fixed; inset: 35%; z-index: 2;">
+        <button>Close</button>
+      </form>
+    `);
+    assert.isTrue(isModalOpen());
+  });
+
+  ['visibility: visible', 'visibility: hidden', 'pointer-events: none'].forEach(
+    bodyStyle => {
+      it(`returns true for a backdrop below body::before when body has ${bodyStyle}`, () => {
+        fixtureSetup(html`
+          <style>
+            body {
+              min-height: 100vh;
+              ${bodyStyle};
+            }
+            body::before {
+              content: 'Preview';
+              position: fixed;
+              inset: 10%;
+              z-index: 2;
+              visibility: visible;
+              pointer-events: auto;
+            }
+          </style>
+          <div
+            style="position: fixed; inset: 0; z-index: 1; visibility: visible; pointer-events: auto;"
+          >
+            Modal
+          </div>
+        `);
+        assert.isTrue(isModalOpen());
+      });
+    }
+  );
+
   it('returns undefined if there is no modal', () => {
     fixtureSetup('<div>Modal</div>');
     assert.isUndefined(isModalOpen());
