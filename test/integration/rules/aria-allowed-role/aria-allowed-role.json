@@ -108,6 +108,7 @@
     ["#pass-label-hidden-input"]
   ],
   "violations": [
+    ["#fail-newline-role"],
     ["#fail-dd-no-role"],
     ["#fail-dt-no-role"],
     ["#fail-label-explicit-control"],

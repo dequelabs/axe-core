@@ -9,5 +9,12 @@
     ["#fail5"],
     ["#fail6"]
   ],
-  "passes": [["#pass1"], ["#pass2"], ["#pass3"], ["#pass4"], ["#pass5"]]
+  "passes": [
+    ["#pass1"],
+    ["#pass2"],
+    ["#pass3"],
+    ["#pass4"],
+    ["#pass5"],
+    ["#pass-tab-headers"]
+  ]
 }

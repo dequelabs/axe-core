@@ -42,6 +42,18 @@ describe('dom.idrefs', () => {
     );
   });
 
+  it('should tokenize ASCII whitespace without changing non-breaking spaces in ids', () => {
+    fixture.innerHTML = html`
+      <div aria-cats="target1&#9;left&nbsp;&nbsp;right" id="start"></div>
+      <div id="target1"></div>
+      <div id="left&nbsp;&nbsp;right"></div>
+    `;
+    assert.deepEqual(
+      axe.commons.dom.idrefs(fixture.querySelector('#start'), 'aria-cats'),
+      [fixture.children[1], fixture.children[2]]
+    );
+  });
+
   it('should find only referenced nodes within the current root: shadow DOM', () => {
     // shadow DOM v1 - note: v0 is compatible with this code, so no need
     // to specifically test this

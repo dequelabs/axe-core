@@ -40,6 +40,16 @@ describe('utils.selector-cache', () => {
       assert.deepEqual(map[' [idsMap]'].target, [vNode]);
     });
 
+    it('should index an id containing whitespace as a single value', () => {
+      vNode.actualNode.setAttribute('id', 'a b');
+      vNode = new axe.VirtualNode(vNode.actualNode);
+      const map = {};
+      cacheNodeSelectors(vNode, map);
+      assert.deepEqual(map[' [idsMap]']['a b'], [vNode]);
+      assert.isUndefined(map[' [idsMap]'].a);
+      assert.isUndefined(map[' [idsMap]'].b);
+    });
+
     it('should not add the node to selectors it does not match', () => {
       const map = {};
       cacheNodeSelectors(vNode, map);
