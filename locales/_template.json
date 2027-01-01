@@ -517,7 +517,8 @@
         "noRolePlural": "${data.prohibited} attributes are not well supported on \"${data.nodeName}\" elements with no valid role attribute.",
         "visibleLabelSingular": "${data.prohibited} attribute is not well supported, but the elements referenced by aria-labelledby are visible in the page. Verify the label is not necessary.",
         "visibleLabelPlural": "${data.prohibited} attributes are not well supported, but the elements referenced by aria-labelledby are visible in the page. Verify the labels are not necessary.",
-        "unresolvedLabel": "${data.prohibited} attribute is not well supported, and does not reference an existing element. Verify the label is not necessary."
+        "unresolvedLabel": "${data.prohibited} attribute is not well supported, and does not reference an existing element. Verify the label is not necessary.",
+        "emptyLabel": "${data.prohibited} attribute is not well supported, and does not reference an element with accessible text. Verify the label is not necessary."
       }
     },
     "aria-required-attr": {

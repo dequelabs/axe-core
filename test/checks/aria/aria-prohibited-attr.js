@@ -384,6 +384,42 @@ describe('aria-prohibited-attr', () => {
         <p id="hd"></p>
       `);
       assert.isUndefined(checkEvaluate.apply(checkContext, params));
+      assert.deepEqual(checkContext._data, {
+        nodeName: 'div',
+        role: null,
+        messageKey: 'emptyLabel',
+        prohibited: ['aria-labelledby']
+      });
+    });
+
+    it('should use the emptyLabel message when all references are empty', () => {
+      const params = checkSetup(html`
+        <div id="target" aria-labelledby="a b">Hello world</div>
+        <h1 id="a"></h1>
+        <h1 id="b">&nbsp;</h1>
+      `);
+      assert.isUndefined(checkEvaluate.apply(checkContext, params));
+      assert.deepEqual(checkContext._data, {
+        nodeName: 'div',
+        role: null,
+        messageKey: 'emptyLabel',
+        prohibited: ['aria-labelledby']
+      });
+    });
+
+    it('should use the visibleLabel message when only some references are empty', () => {
+      const params = checkSetup(html`
+        <div id="target" aria-labelledby="a b"></div>
+        <h1 id="a"></h1>
+        <h1 id="b">Hello world</h1>
+      `);
+      assert.isUndefined(checkEvaluate.apply(checkContext, params));
+      assert.deepEqual(checkContext._data, {
+        nodeName: 'div',
+        role: null,
+        messageKey: 'visibleLabelSingular',
+        prohibited: ['aria-labelledby']
+      });
     });
 
     it('should return true for a visible empty reference and aria-label', () => {
@@ -419,7 +455,7 @@ describe('aria-prohibited-attr', () => {
       assert.deepEqual(checkContext._data, {
         nodeName: 'div',
         role: null,
-        messageKey: 'visibleLabelSingular',
+        messageKey: 'emptyLabel',
         prohibited: ['aria-labelledby']
       });
     });
