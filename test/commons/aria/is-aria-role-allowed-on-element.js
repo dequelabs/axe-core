@@ -62,6 +62,63 @@ describe('aria.isAriaRoleAllowedOnElement', () => {
     assert.isTrue(axe.commons.aria.isAriaRoleAllowedOnElement(node, role));
   });
 
+  // @see https://www.w3.org/TR/html-aria/#el-input-button
+  const inputButtonRoles = [
+    'checkbox',
+    'gridcell',
+    'link',
+    'menuitem',
+    'menuitemcheckbox',
+    'menuitemradio',
+    'option',
+    'radio',
+    'separator',
+    'slider',
+    'switch',
+    'tab',
+    'treeitem'
+  ];
+
+  ['button', 'submit', 'reset', 'image'].forEach(type => {
+    inputButtonRoles.forEach(role => {
+      it(`returns true for INPUT type=${type} with role ${role}`, () => {
+        const vNode = axe.testUtils.queryFixture(
+          `<input id="target" type="${type}" role="${role}">`
+        );
+        assert.isTrue(axe.commons.aria.isAriaRoleAllowedOnElement(vNode, role));
+      });
+    });
+
+    it(`returns false for INPUT type=${type} with role textbox`, () => {
+      const vNode = axe.testUtils.queryFixture(
+        `<input id="target" type="${type}" role="textbox">`
+      );
+      assert.isFalse(
+        axe.commons.aria.isAriaRoleAllowedOnElement(vNode, 'textbox')
+      );
+    });
+  });
+
+  ['button', 'submit', 'reset'].forEach(type => {
+    it(`returns true for INPUT type=${type} with role combobox`, () => {
+      const vNode = axe.testUtils.queryFixture(
+        `<input id="target" type="${type}" role="combobox">`
+      );
+      assert.isTrue(
+        axe.commons.aria.isAriaRoleAllowedOnElement(vNode, 'combobox')
+      );
+    });
+  });
+
+  it('returns false for INPUT type=image with role combobox', () => {
+    const vNode = axe.testUtils.queryFixture(
+      '<input id="target" type="image" role="combobox">'
+    );
+    assert.isFalse(
+      axe.commons.aria.isAriaRoleAllowedOnElement(vNode, 'combobox')
+    );
+  });
+
   it('returns true for IFRAME with role document', () => {
     const node = document.createElement('iframe');
     const role = 'document';
